@@ -1,0 +1,271 @@
+package com.hamrahman.mylife.ui;
+
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
+import android.widget.TextView;
+
+import com.hamrahman.mylife.core.AiClient;
+import com.hamrahman.mylife.core.BackupManager;
+import com.hamrahman.mylife.core.Crypto;
+import com.hamrahman.mylife.core.Db;
+import com.hamrahman.mylife.core.Models;
+import com.hamrahman.mylife.core.PersianDate;
+import com.hamrahman.mylife.core.Prefs;
+
+import java.util.List;
+
+/** تنظیمات امنیت، ظاهر، دستیار و پشتیبانگیری. */
+public class SettingsActivity extends BaseActivity {
+    private String pendingPassword;
+    private boolean pendingIsExport;
+    private LinearLayout root;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        if (!ready()) return;
+        Ui.init(this); setTitle("تنظیمات");
+        root = Ui.column(this);
+        root.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
+        ScrollView s = Ui.scroll(this); s.addView(root);
+        LinearLayout outer = new LinearLayout(this);
+        outer.setOrientation(LinearLayout.VERTICAL); outer.setBackgroundColor(Ui.BG); outer.addView(s);
+        setContentView(outer); Ui.rtl(outer);
+        render();
+    }
+
+    @Override protected void onResume() { super.onResume(); if (root != null) render(); }
+
+    private void render() {
+        root.removeAllViews();
+        root.addView(security());
+        root.addView(appearance());
+        root.addView(ai());
+        root.addView(backup());
+        root.addView(info());
+    }
+
+    private View security() {
+        LinearLayout c = Ui.card(this);
+        c.addView(Ui.tv(this, "امنیت و قفل", 17, Ui.TEXT, true));
+        final CheckBox lock = new CheckBox(this);
+        lock.setText("فعالسازی قفل با PIN"); lock.setTextColor(Ui.TEXT);
+        lock.setChecked(Prefs.getBool(this, Prefs.KEY_PIN_LOCK, false));
+        lock.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
+                if (checked && !Crypto.hasPin(this$())) {
+                    Ui.toast(SettingsActivity.this, "ابتدا PIN بسازید"); lock.setChecked(false); return;
+                }
+                Prefs.putBool(SettingsActivity.this, Prefs.KEY_PIN_LOCK, checked);
+                if (checked) com.hamrahman.mylife.App.locked = true;
+            }
+        });
+        c.addView(lock);
+        Button changePin = Ui.ghostBtn(this, "تغییر PIN");
+        changePin.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { changePin(); } });
+        c.addView(changePin);
+        c.addView(Ui.tv(this, "قفل خودکار (دقیقه)", 12, Ui.MUTED, true));
+        final String[] mins = {"غیرفعال", "۱", "۳", "۵", "۱۰", "۳۰"};
+        final int[] vals = {0, 1, 3, 5, 10, 30};
+        int sel = 0; int cur = Prefs.getInt(this, Prefs.KEY_AUTO_LOCK, 5);
+        for (int i = 0; i < vals.length; i++) if (vals[i] == cur) sel = i;
+        Spinner sp = new Spinner(this);
+        ArrayAdapter<String> ad = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, mins);
+        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        sp.setAdapter(ad); sp.setSelection(sel);
+        sp.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(android.widget.AdapterView<?> p, View v, int i, long id) {
+                Prefs.putInt(SettingsActivity.this, Prefs.KEY_AUTO_LOCK, vals[i]);
+            }
+            public void onNothingSelected(android.widget.AdapterView<?> p) {}
+        });
+        c.addView(sp);
+        c.addView(Ui.tv(this, "قفل بیومتریک در صفحهٔ قفل در دسترس است (اگر دستگاه پشتیبانی کند).", 12, Ui.MUTED, false));
+        return c;
+    }
+
+    private android.content.Context this$() { return this; }
+
+    private void changePin() {
+        final EditText old = Ui.edit(this, "PIN فعلی", false);
+        final EditText nw = Ui.edit(this, "PIN جدید", false);
+        old.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        nw.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        LinearLayout b = Ui.column(this); b.addView(old); b.addView(nw);
+        new AlertDialog.Builder(this).setTitle("تغییر PIN").setView(b)
+                .setPositiveButton("ذخیره", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int i) {
+                        if (!Crypto.checkPin(SettingsActivity.this, old.getText().toString())) {
+                            Ui.toast(SettingsActivity.this, "PIN فعلی نادرست است"); return;
+                        }
+                        String p = nw.getText().toString();
+                        if (p.length() < 4) { Ui.toast(SettingsActivity.this, "PIN جدید کوتاه است"); return; }
+                        Crypto.setPin(SettingsActivity.this, p);
+                        Ui.toast(SettingsActivity.this, "PIN تغییر یافت");
+                    }
+                }).setNegativeButton("لغو", null).show();
+    }
+
+    private View appearance() {
+        LinearLayout c = Ui.card(this);
+        c.addView(Ui.tv(this, "ظاهر", 17, Ui.TEXT, true));
+        final String[] labels = {"سیستمی", "روشن", "تاریک"};
+        final String[] vals = {"system", "light", "dark"};
+        String cur = Prefs.get(this, Prefs.KEY_THEME, "system");
+        int sel = 0; for (int i = 0; i < vals.length; i++) if (vals[i].equals(cur)) sel = i;
+        Spinner sp = new Spinner(this);
+        ArrayAdapter<String> ad = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, labels);
+        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        sp.setAdapter(ad); sp.setSelection(sel);
+        sp.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(android.widget.AdapterView<?> p, View v, int i, long id) {
+                Prefs.put(SettingsActivity.this, Prefs.KEY_THEME, vals[i]);
+                recreate();
+            }
+            public void onNothingSelected(android.widget.AdapterView<?> p) {}
+        });
+        c.addView(sp);
+        return c;
+    }
+
+    private View ai() {
+        LinearLayout c = Ui.card(this);
+        c.addView(Ui.tv(this, "دستیار هوشمند (اختیاری)", 17, Ui.TEXT, true));
+        final CheckBox on = new CheckBox(this); on.setText("فعالسازی دستیار");
+        on.setTextColor(Ui.TEXT); on.setChecked(Prefs.getBool(this, Prefs.KEY_AI_ENABLED, false));
+        on.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
+                Prefs.putBool(SettingsActivity.this, Prefs.KEY_AI_ENABLED, checked);
+            }
+        });
+        c.addView(on);
+        final EditText base = Ui.edit(this, "API Base URL (سازگار با OpenAI)", false);
+        base.setText(Prefs.get(this, Prefs.KEY_AI_BASE, ""));
+        final EditText model = Ui.edit(this, "نام مدل", false);
+        model.setText(Prefs.get(this, Prefs.KEY_AI_MODEL, ""));
+        final EditText key = Ui.edit(this, "API Key", false);
+        key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        key.setText(""); key.setHint(Crypto.hasApiKey(this) ? "ذخیرهشده (برای تغییر وارد کنید)" : "وارد نشده");
+        final EditText limit = Ui.edit(this, "حداکثر درخواست در روز (۰ = نامحدود)", false);
+        limit.setInputType(InputType.TYPE_CLASS_NUMBER);
+        limit.setText(String.valueOf(Prefs.getInt(this, "ai_daily_limit", 0)));
+        c.addView(base); c.addView(model); c.addView(key); c.addView(limit);
+        Button test = Ui.btn(this, "تست اتصال", Ui.ACCENT);
+        test.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            Prefs.put(SettingsActivity.this, Prefs.KEY_AI_BASE, base.getText().toString().trim());
+            Prefs.put(SettingsActivity.this, Prefs.KEY_AI_MODEL, model.getText().toString().trim());
+            String k = key.getText().toString().trim();
+            if (k.length() > 0) Crypto.saveApiKey(SettingsActivity.this, k);
+            new Thread(new Runnable() { public void run() {
+                try { final String r = AiClient.test(SettingsActivity.this);
+                    runOnUiThread(new Runnable() { public void run() { Ui.toast(SettingsActivity.this, "اتصال موفق: " + r); } });
+                } catch (final Exception e) {
+                    runOnUiThread(new Runnable() { public void run() { Ui.toast(SettingsActivity.this, "خطا: " + e.getMessage()); } });
+                }
+            } }).start();
+        } });
+        c.addView(test);
+        Button save = Ui.ghostBtn(this, "ذخیرهٔ تنظیمات اتصال");
+        save.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            Prefs.put(SettingsActivity.this, Prefs.KEY_AI_BASE, base.getText().toString().trim());
+            Prefs.put(SettingsActivity.this, Prefs.KEY_AI_MODEL, model.getText().toString().trim());
+            String k = key.getText().toString().trim();
+            if (k.length() > 0) Crypto.saveApiKey(SettingsActivity.this, k);
+            try { Prefs.putInt(SettingsActivity.this, "ai_daily_limit", Integer.parseInt(limit.getText().toString().trim())); }
+            catch (Exception ignored) {}
+            Ui.toast(SettingsActivity.this, "ذخیره شد");
+        } });
+        c.addView(save);
+        c.addView(Ui.tv(this, "کلید در Android Keystore رمزگذاری میشود و در پشتیبان ذخیره نمیشود.", 12, Ui.MUTED, false));
+        return c;
+    }
+
+    private View backup() {
+        LinearLayout c = Ui.card(this);
+        c.addView(Ui.tv(this, "پشتیبانگیری و بازیابی", 17, Ui.TEXT, true));
+        Button exp = Ui.btn(this, "ساخت پشتیبان", Ui.ACCENT);
+        exp.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            askPassword(true);
+        } });
+        c.addView(exp);
+        Button imp = Ui.btn(this, "بازیابی از پشتیبان", Ui.OK);
+        imp.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            askPassword(false);
+        } });
+        c.addView(imp);
+        List<Models.BackupInfo> list = Db.get(this).backups();
+        if (list.isEmpty()) c.addView(Ui.tv(this, "هنوز پشتیبانی ساخته نشده است", 13, Ui.MUTED, false));
+        for (final Models.BackupInfo b : list) {
+            c.addView(Ui.tv(this, BackupManager.displayDate(b.createdAt) + "  ·  " + b.records + " رکورد  ·  نسخه " + b.version,
+                    12, Ui.MUTED, false));
+        }
+        c.addView(Ui.tv(this, "فایل پشتیبان رمزگذاری است و پس از حذف و نصب مجدد قابل بازیابی است.", 12, Ui.MUTED, false));
+        return c;
+    }
+
+    private void askPassword(final boolean isExport) {
+        final EditText e = Ui.edit(this, "رمز پشتیبان (حداقل ۶ کاراکتر)", false);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        new AlertDialog.Builder(this).setTitle(isExport ? "رمز پشتیبان" : "رمز بازیابی")
+                .setMessage("این رمز فقط شما میدانید و در فایل ذخیره نمیشود. بدون آن بازیابی ممکن نیست.")
+                .setView(e)
+                .setPositiveButton("ادامه", new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int i) {
+                        String p = e.getText().toString();
+                        if (p.length() < 6) { Ui.toast(SettingsActivity.this, "رمز باید حداقل ۶ کاراکتر باشد"); return; }
+                        pendingPassword = p; pendingIsExport = isExport;
+                        if (isExport) BackupManager.pickExport(SettingsActivity.this);
+                        else BackupManager.pickImport(SettingsActivity.this);
+                    }
+                }).setNegativeButton("لغو", null).show();
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (res != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        try {
+            if (req == BackupManager.REQ_EXPORT) {
+                String r = BackupManager.exportTo(this, uri, pendingPassword.toCharArray());
+                Ui.toast(this, r);
+            } else if (req == BackupManager.REQ_IMPORT) {
+                BackupManager.validate(this, uri, pendingPassword.toCharArray());
+                final Uri target = uri;
+                new AlertDialog.Builder(this).setTitle("تأیید بازیابی")
+                        .setMessage("همهٔ اطلاعات فعلی با پشتیبان جایگزین میشوند. ادامه؟")
+                        .setPositiveButton("بازیابی", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int i) {
+                                try {
+                                    String r = BackupManager.restore(SettingsActivity.this, target, pendingPassword.toCharArray());
+                                    Ui.toast(SettingsActivity.this, r); render();
+                                } catch (Exception ex) { Ui.toast(SettingsActivity.this, "بازیابی ناموفق: " + ex.getMessage()); }
+                            }
+                        }).setNegativeButton("لغو", null).show();
+            }
+        } catch (Exception e) {
+            Ui.toast(this, (pendingIsExport ? "ساخت پشتیبان" : "بررسی پشتیبان") + " ناموفق: " + e.getMessage());
+        } finally {
+            pendingPassword = null;
+        }
+    }
+
+    private View info() {
+        LinearLayout c = Ui.card(this);
+        c.addView(Ui.tv(this, "همراه من", 17, Ui.TEXT, true));
+        c.addView(Ui.tv(this, "دستیار شخصی آفلاین — نسخه ۱.۰.۰", 13, Ui.MUTED, false));
+        c.addView(Ui.tv(this, "تمام اطلاعات در فضای خصوصی همین دستگاه نگهداری میشود.", 12, Ui.MUTED, false));
+        c.addView(Ui.tv(this, "هیچ حساب کاربری، سرور اجباری یا ارسال خودکار داده وجود ندارد.", 12, Ui.MUTED, false));
+        return c;
+    }
+}
