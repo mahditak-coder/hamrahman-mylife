@@ -55,9 +55,58 @@ public class CalendarActivity extends BaseActivity {
         outer.addView(days);
         grid = new LinearLayout(this); grid.setOrientation(LinearLayout.VERTICAL);
         outer.addView(grid);
+        Button addEvent = Ui.btn(this, "افزودن رویداد یا قرار", Ui.ACCENT);
+        addEvent.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { addEventDialog(); } });
+        outer.addView(addEvent);
         s.addView(outer);
         setThemedPage("تقویم", "تقویم شمسی کارها و عادتها", s, null);
         render();
+    }
+
+    private void addEventDialog() {
+        final android.widget.LinearLayout box = Ui.column(this);
+        final android.widget.EditText title = Ui.edit(this, "عنوان رویداد *", false);
+        final android.widget.EditText note = Ui.edit(this, "توضیح", true);
+        final Calendar cal = Calendar.getInstance();
+        final Button date = Ui.ghostBtn(this, "زمان: " + PersianDate.formatShort(cal.getTimeInMillis()));
+        date.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new android.app.DatePickerDialog(CalendarActivity.this,
+                        new android.app.DatePickerDialog.OnDateSetListener() {
+                            public void onDateSet(android.widget.DatePicker p, int y, int m, int d) {
+                                cal.set(y, m, d);
+                                new android.app.TimePickerDialog(CalendarActivity.this,
+                                        new android.app.TimePickerDialog.OnTimeSetListener() {
+                                            public void onTimeSet(android.widget.TimePicker p, int h, int mi) {
+                                                cal.set(Calendar.HOUR_OF_DAY, h); cal.set(Calendar.MINUTE, mi);
+                                                date.setText("زمان: " + PersianDate.formatShort(cal.getTimeInMillis()));
+                                            }
+                                        }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show();
+                            }
+                        }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
+            }
+        });
+        box.addView(title); box.addView(note); box.addView(date);
+        final android.app.AlertDialog d = new android.app.AlertDialog.Builder(this)
+                .setTitle("رویداد یا قرار").setView(box)
+                .setPositiveButton("ذخیره", null).setNegativeButton("لغو", null).create();
+        d.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
+            public void onShow(android.content.DialogInterface di) {
+                d.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) {
+                        String s = title.getText().toString().trim();
+                        if (s.length() == 0) { Ui.toast(CalendarActivity.this, "عنوان لازم است"); return; }
+                        Models.Event e = new Models.Event();
+                        e.title = s; e.body = note.getText().toString(); e.startAt = cal.getTimeInMillis();
+                        e.reminderMinutes = 60;
+                        db.addEvent(e);
+                        com.hamrahman.mylife.core.ReminderScheduler.reschedule(CalendarActivity.this);
+                        d.dismiss(); render();
+                    }
+                });
+            }
+        });
+        d.show();
     }
 
     private void shift(int n) {
@@ -116,6 +165,10 @@ public class CalendarActivity extends BaseActivity {
         List<Models.Task> ts = db.tasks("archived=0 AND due_at>0", null, "due_at");
         for (Models.Task t : ts) if (PersianDate.dateKey(t.dueAt).equals(key))
             sb.append("• ").append(t.title).append(t.done ? " (انجامشده)" : "").append("\n");
+        for (Models.Event e : db.events(0, Long.MAX_VALUE)) {
+            if (PersianDate.dateKey(e.startAt).equals(key))
+                sb.append("• ").append(e.title).append("\n");
+        }
         String todayKey = PersianDate.dateKey(System.currentTimeMillis());
         if (key.equals(todayKey)) {
             for (Models.Habit h : db.habits(true)) {

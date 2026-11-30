@@ -43,12 +43,29 @@ public final class ReminderScheduler {
                     set(c, am, 200000 + (int) h.id * 2 + day, at);
             }
         }
+        for (Models.Event e : db.events(now, now + 30L * 86400000L)) {
+            if (e.reminderMinutes <= 0) continue;
+            long at = e.startAt - e.reminderMinutes * 60000L;
+            if (SettingsGuard.isFutureAlarm(at, now)) set(c, am, 300000 + (int) (e.id % 100000), at);
+        }
+        for (Models.FinanceTx t : db.transactions(null, 0, 0)) {
+            if (t.paid || t.dueAt <= 0) continue;
+            if (SettingsGuard.isFutureAlarm(t.dueAt, now))
+                set(c, am, 500000 + (int) (t.id % 100000), t.dueAt);
+        }
     }
 
     /** لغو یادآور یک کار هنگام تکمیل یا حذف. */
     public static void cancelTask(Context c, long taskId) {
         cancel(c, (int) (taskId % 100000));
     }
+
+    public static void scheduleFocus(Context c, long at) {
+        if (SettingsGuard.isFutureAlarm(at, System.currentTimeMillis())) set(c,
+                (AlarmManager) c.getSystemService(Context.ALARM_SERVICE), 400001, at);
+    }
+
+    public static void cancelFocus(Context c) { cancel(c, 400001); }
 
     public static void cancel(Context c, int id) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);

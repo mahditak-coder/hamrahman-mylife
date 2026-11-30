@@ -22,6 +22,7 @@ public final class Models {
         public String tags = "";
         public boolean archived = false;
         public String projectName = "";
+        public int estimatedMin = 0;
     }
 
     public static class Habit {

@@ -2,11 +2,14 @@ package tests;
 
 import com.hamrahman.mylife.core.ActionParser;
 import com.hamrahman.mylife.core.Crypto;
+import com.hamrahman.mylife.core.Models;
 import com.hamrahman.mylife.core.PersianDate;
+import com.hamrahman.mylife.core.Planner;
 import com.hamrahman.mylife.core.SettingsGuard;
 
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -30,6 +33,7 @@ public final class TestRunner {
         backupCrypto();
         aiActions();
         settingsGuards();
+        planner();
         System.out.println("\nJVM TESTS: PASS=" + pass + " FAIL=" + fail);
         if (fail > 0) System.exit(1);
     }
@@ -98,6 +102,27 @@ public final class TestRunner {
         try { Crypto.decryptBackup(java.util.Arrays.copyOf(blob, 30), correct); }
         catch (Exception e) { truncatedRejected = true; }
         ok("Truncated backup rejected", truncatedRejected);
+    }
+
+    private static void planner() {
+        List<Models.Task> tasks = new ArrayList<Models.Task>();
+        Models.Task urgent = new Models.Task();
+        urgent.id = 1; urgent.title = "فوری"; urgent.priority = 3; urgent.dueAt = 1000; urgent.estimatedMin = 45;
+        Models.Task normal = new Models.Task();
+        normal.id = 2; normal.title = "عادی"; normal.priority = 1; normal.dueAt = 9000;
+        Models.Task done = new Models.Task();
+        done.id = 3; done.title = "انجامشده"; done.done = true; done.priority = 3;
+        tasks.add(normal); tasks.add(done); tasks.add(urgent);
+        Planner.Result r = Planner.build(tasks, 480, 5000);
+        ok("planner skips completed task", r.slots.size() == 2);
+        eq("planner sorts by priority", r.slots.get(0).title, "فوری");
+        eq("planner keeps estimated duration", r.slots.get(0).durationMin, 45);
+        eq("planner marks overdue", r.slots.get(0).overdue, true);
+        eq("planner free time", r.freeMinutes, 480 - 75);
+        ok("planner not overloaded", !r.overloaded);
+        Planner.Result small = Planner.build(tasks, 60, 5000);
+        ok("planner detects overload", small.overloaded);
+        eq("planner clock format", Planner.clock(555), "09:15");
     }
 
     private static void settingsGuards() {

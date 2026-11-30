@@ -40,6 +40,15 @@ public class Db extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT)");
         db.execSQL("CREATE TABLE backups (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, display_name TEXT, records INTEGER DEFAULT 0, version TEXT, uri TEXT)");
         createV2Tables(db);
+        addV2Columns(db);
+    }
+
+    private static void addV2Columns(SQLiteDatabase db) {
+        addColumn(db, "habits", "paused_until INTEGER DEFAULT 0");
+        addColumn(db, "habits", "ease INTEGER DEFAULT 0");
+        addColumn(db, "goals", "paused INTEGER DEFAULT 0");
+        addColumn(db, "projects", "description TEXT");
+        addColumn(db, "tasks", "estimated_min INTEGER DEFAULT 0");
     }
 
     /** جداول نسخهٔ ۲ — بدون حذف یا بازنویسی هیچ رکورد قبلی. */
@@ -63,11 +72,7 @@ public class Db extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
         if (oldV < 2) {
             createV2Tables(db);
-            addColumn(db, "habits", "paused_until INTEGER DEFAULT 0");
-            addColumn(db, "habits", "ease INTEGER DEFAULT 0");
-            addColumn(db, "goals", "paused INTEGER DEFAULT 0");
-            addColumn(db, "projects", "description TEXT");
-            addColumn(db, "tasks", "estimated_min INTEGER DEFAULT 0");
+            addV2Columns(db);
         }
     }
 
@@ -122,6 +127,7 @@ public class Db extends SQLiteOpenHelper {
         cv.put("priority", t.priority); cv.put("due_at", t.dueAt); cv.put("done", t.done ? 1 : 0);
         cv.put("repeat_rule", t.repeatRule); cv.put("reminder_minutes", t.reminderMinutes);
         cv.put("goal_id", t.goalId); cv.put("tags", t.tags); cv.put("archived", t.archived ? 1 : 0);
+        cv.put("estimated_min", t.estimatedMin);
         return cv;
     }
     public long addTask(Task t) {
@@ -157,6 +163,7 @@ public class Db extends SQLiteOpenHelper {
         i = c.getColumnIndex("tags"); t.tags = i < 0 ? "" : nvl(c.getString(i));
         i = c.getColumnIndex("archived"); t.archived = i >= 0 && c.getInt(i) == 1;
         i = c.getColumnIndex("pname"); t.projectName = i < 0 ? "" : nvl(c.getString(i));
+        i = c.getColumnIndex("estimated_min"); t.estimatedMin = i < 0 ? 0 : c.getInt(i);
         return t;
     }
     private static String nvl(String s) { return s == null ? "" : s; }

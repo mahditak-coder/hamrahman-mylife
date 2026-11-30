@@ -15,6 +15,20 @@ public final class Permissions {
     private Permissions() {}
 
     public static final int REQ_NOTIFICATIONS = 771;
+    public static final int REQ_AUDIO = 772;
+
+    public static boolean audio(Context c) {
+        return c.checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    public static void requestAudio(Activity a) {
+        if (audio(a)) return;
+        if (!SettingsGuard.shouldRequestPermission(
+                Prefs.getBool(a, "perm_audio_requested", false), audio(a))) return;
+        Prefs.putBool(a, "perm_audio_requested", true);
+        a.requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_AUDIO);
+    }
 
     public static boolean notifications(Context c) {
         if (Build.VERSION.SDK_INT < 33) return true;
