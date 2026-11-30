@@ -1,0 +1,12 @@
+{
+  "name": "همراه من",
+  "type": "android-native",
+  "description": "دستیار شخصی فارسی، RTL، آفلاینمحور و امن — Offline First با پشتیبانی اختیاری از API سازگار با OpenAI",
+  "created": "2026-11-30T13:59:17",
+  "modified": "2026-11-30T14:45:00",
+  "version": "1.0.0",
+  "package": "com.hamrahman.mylife",
+  "minSdk": 24,
+  "targetSdk": 35,
+  "build": "framework-only Java (aapt2 → javac → d8 → zipalign-mini → apksigner)"
+}

@@ -1,0 +1,15 @@
+build/
+artifacts/
+.factory/
+*.apk
+*.aab
+*.idsig
+.env
+*.jks
+*.keystore
+/backups/
+tests/jvm/out/
+tests/jvm/sources.txt
+__pycache__/
+*.pyc
+.DS_Store
