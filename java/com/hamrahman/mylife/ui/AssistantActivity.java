@@ -36,9 +36,11 @@ public class AssistantActivity extends BaseActivity {
         outer.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
 
         LinearLayout modes = new LinearLayout(this); modes.setOrientation(LinearLayout.HORIZONTAL);
-        addMode(modes, "تبدیل متن", "text"); addMode(modes, "برنامهٔ روز", "plan");
-        addMode(modes, "تقسیم کار", "split"); addMode(modes, "تحلیل عادت", "habits");
-        addMode(modes, "توضیح گزارش", "report");
+        addMode(modes, R.drawable.ic_notes, "تبدیل متن", "text");
+        addMode(modes, R.drawable.ic_calendar, "برنامهٔ روز", "plan");
+        addMode(modes, R.drawable.ic_tasks, "تقسیم کار", "split");
+        addMode(modes, R.drawable.ic_habits, "تحلیل عادت", "habits");
+        addMode(modes, R.drawable.ic_reports, "توضیح گزارش", "report");
         outer.addView(modes);
 
         input = Ui.edit(this, "درخواست خود را بنویسید…", true);
@@ -61,20 +63,16 @@ public class AssistantActivity extends BaseActivity {
         TextView note = Ui.tv(this, "توجه: بدون اینترنت یا بدون تنظیم کلید، دستیار غیرفعال است و بقیهٔ برنامه عادی کار میکند.", 12, Ui.MUTED, false);
         outer.addView(note);
         s.addView(outer);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.BG); root.addView(s);
-        setContentView(root); Ui.rtl(root);
+        setThemedPage("دستیار هوشمند", "کاملاً اختیاری و تحت کنترل شما", s, null);
         refreshStatus();
     }
 
     @Override protected void onResume() { super.onResume(); refreshStatus(); }
 
-    private void addMode(LinearLayout p, String label, final String m) {
-        Button b = Ui.ghostBtn(this, label);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(this, 42), 1);
-        lp.setMargins(2, 4, 2, 4); b.setLayoutParams(lp);
-        b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { mode = m; Ui.toast(AssistantActivity.this, "حالت: " + label); } });
-        p.addView(b);
+    private void addMode(LinearLayout p, int icon, String label, final String m) {
+        p.addView(Ui.iconButton(this, icon, label, "text".equals(m), new View.OnClickListener() {
+            public void onClick(View v) { mode = m; }
+        }));
     }
 
     private void refreshStatus() {

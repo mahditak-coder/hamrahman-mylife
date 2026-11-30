@@ -42,11 +42,7 @@ public class SettingsActivity extends BaseActivity {
         root = Ui.column(this);
         root.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
         ScrollView s = Ui.scroll(this); s.addView(root);
-        LinearLayout outer = new LinearLayout(this);
-        outer.setOrientation(LinearLayout.VERTICAL);
-        Ui.gradientBackground(outer, this);
-        outer.addView(s);
-        setContentView(outer); Ui.rtl(outer);
+        setThemedPage("تنظیمات", "امنیت، دسترسیها و پشتیبان", s, null);
         render();
     }
 
@@ -180,32 +176,34 @@ public class SettingsActivity extends BaseActivity {
         LinearLayout c = Ui.card(this);
         c.addView(Ui.section(this, "دسترسیها"));
         c.addView(Ui.caption(this, Permissions.statusLine(this)));
-        Button n = Ui.ghostBtn(this, Permissions.notifications(this) ? "اعلانها: فعال" : "اعطای مجوز اعلان");
-        n.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (Permissions.notifications(SettingsActivity.this)) {
-                    Permissions.openNotificationSettings(SettingsActivity.this);
-                } else {
-                    Prefs.putBool(SettingsActivity.this, "perm_notif_requested", false);
-                    Permissions.requestNotifications(SettingsActivity.this);
-                }
-            }
-        });
-        c.addView(n);
-        Button a = Ui.ghostBtn(this, Permissions.exactAlarms(this) ? "زمانبندی دقیق: فعال" : "تنظیم زمانبندی دقیق");
-        a.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { Permissions.openExactAlarmSettings(SettingsActivity.this); }
-        });
-        c.addView(a);
+        c.addView(Ui.actionButton(this, com.hamrahman.mylife.R.drawable.ic_bell,
+                Permissions.notifications(this) ? "اعلانها: فعال" : "اعطای مجوز اعلان",
+                Ui.CHIP, Ui.ACCENT, new View.OnClickListener() {
+                    public void onClick(View v) {
+                        if (Permissions.notifications(SettingsActivity.this)) {
+                            Permissions.openNotificationSettings(SettingsActivity.this);
+                        } else {
+                            Prefs.putBool(SettingsActivity.this, "perm_notif_requested", false);
+                            Permissions.requestNotifications(SettingsActivity.this);
+                        }
+                    }
+                }));
+        c.addView(Ui.actionButton(this, com.hamrahman.mylife.R.drawable.ic_calendar,
+                Permissions.exactAlarms(this) ? "زمانبندی دقیق: فعال" : "تنظیم زمانبندی دقیق",
+                Ui.CHIP, Ui.ACCENT, new View.OnClickListener() {
+                    public void onClick(View v) { Permissions.openExactAlarmSettings(SettingsActivity.this); }
+                }));
         int bio = Permissions.biometric(this);
-        Button b = Ui.ghostBtn(this, bio == 0 ? "بیومتریک: فعال" : "تنظیم اثر انگشت / PIN");
-        b.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (Permissions.biometric(SettingsActivity.this) == 2) Permissions.openBiometricEnroll(SettingsActivity.this);
-                else Ui.toast(SettingsActivity.this, Permissions.biometricMessage(Permissions.biometric(SettingsActivity.this)));
-            }
-        });
-        c.addView(b);
+        c.addView(Ui.actionButton(this, com.hamrahman.mylife.R.drawable.ic_fingerprint,
+                bio == 0 ? "بیومتریک: فعال" : "تنظیم اثر انگشت / PIN",
+                Ui.CHIP, Ui.ACCENT, new View.OnClickListener() {
+                    public void onClick(View v) {
+                        if (Permissions.biometric(SettingsActivity.this) == 2)
+                            Permissions.openBiometricEnroll(SettingsActivity.this);
+                        else Ui.toast(SettingsActivity.this,
+                                Permissions.biometricMessage(Permissions.biometric(SettingsActivity.this)));
+                    }
+                }));
         c.addView(Ui.caption(this, "در صورت رد مجوز، بقیهٔ قابلیتها بدون مشکل کار میکنند."));
         return c;
     }

@@ -4,7 +4,7 @@ import os, re, sqlite3, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA = os.path.join(ROOT, "java")
-APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-1.0.1.apk")
+APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-1.0.2.apk")
 PASS = FAIL = 0
 
 def ok(name, cond, extra=""):
@@ -100,9 +100,34 @@ ok("inexact fallback present", "setAndAllowWhileIdle" in rem_src)
 ok("task reminder cancellation", "cancelTask" in rem_src and "cancelTask" in all_java)
 ok("duplicate notification prevented", "nm.cancel(nid)" in recv_src)
 build_src = open(os.path.join(ROOT, "scripts", "build-apk.sh")).read()
-ok("version bumped to 1.0.1", 'VNAME="${VNAME:-1.0.1}"' in build_src
-   and 'VCODE="${VCODE:-2}"' in build_src)
+ok("version bumped to 1.0.2", 'VNAME="${VNAME:-1.0.2}"' in build_src
+   and 'VCODE="${VCODE:-3}"' in build_src)
 ok("DB schema unchanged for upgrade", "DB_VERSION = 1" in db_src)
+
+# ---------- 3c. 1.0.2 design system ----------
+styles = open(os.path.join(ROOT, "res", "values", "styles.xml")).read()
+colors = open(os.path.join(ROOT, "res", "values", "colors.xml")).read()
+ok("dedicated light theme", "Theme.HamrahMan" in styles and "@color/hm_window_light" in styles)
+ok("dedicated dark theme", "Theme.HamrahMan.Dark" in styles and "@color/hm_window_dark" in styles)
+ok("distinct theme palettes", "#F3F6FB" in colors and "#0D1524" in colors)
+icons = [f for f in os.listdir(os.path.join(ROOT, "res", "drawable-nodpi")) if f.endswith(".png")]
+ok("vector-style icon set", len(icons) >= 15, str(len(icons)) + " icons")
+ui_src = next(v for k, v in src.items() if k.endswith("ui/Ui.java"))
+ok("dark UI palette distinct", "#0B1220" in ui_src and "#101B30" in ui_src)
+ok("design tokens present", "SPACE_XS" in ui_src and "SPACE_XL" in ui_src)
+ok("icon components", "iconView" in ui_src and "actionButton" in ui_src)
+ok("empty states designed", "emptyState" in ui_src)
+main_src = next(v for k, v in src.items() if k.endswith("ui/MainActivity.java"))
+ok("dashboard redesigned", "ProgressRing" in main_src and "LinearProgress" in main_src
+   and "Ui.emptyState" in main_src and "R.drawable.ic_home" in main_src)
+ok("all main screens use themed page", all(
+    "setThemedPage(" in v for k, v in src.items()
+    if k.endswith(("TasksActivity.java", "HabitsActivity.java", "GoalsActivity.java",
+                   "NotesActivity.java", "CalendarActivity.java", "ReportsActivity.java",
+                   "AssistantActivity.java", "SettingsActivity.java", "MainActivity.java"))))
+emoji = re.compile(r'[\U0001F300-\U0001FAFF\u2600-\u27BF\u2705\u274C\u2B50]')
+ok("no emoji in product UI", not any(emoji.search(v) for k, v in src.items()))
+ok("no nonsensical glyph icons", not re.search(r'Ui\.icon\(this, "["\u25a0-\u25ff]', all_java))
 
 # ---------- 4. APK + signature ----------
 ok("APK exists", os.path.exists(APK), str(os.path.getsize(APK) if os.path.exists(APK) else 0) + " bytes")

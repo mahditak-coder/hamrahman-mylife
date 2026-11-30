@@ -28,7 +28,7 @@ public class SetupActivity extends BaseActivity {
         box.setPadding(Ui.dp(this, 22), Ui.dp(this, 28), Ui.dp(this, 22), Ui.dp(this, 24));
 
         LinearLayout card = Ui.card(this);
-        card.addView(Ui.icon(this, "◈", Ui.ACCENT, 34));
+        card.addView(Ui.iconView(this, com.hamrahman.mylife.R.drawable.ic_brand, Ui.ACCENT, 44));
         card.addView(Ui.title(this, "به همراه من خوش آمدید"));
         TextView sub = Ui.subtitle(this, "دستیار شخصی شما بر روی همین دستگاه. "
                 + "هیچ حساب کاربری و سرور اجباری وجود ندارد.");

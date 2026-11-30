@@ -45,9 +45,7 @@ public class HabitsActivity extends BaseActivity {
         list = Ui.column(this);
         outer.addView(list);
         scroll.addView(outer);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.BG); root.addView(scroll);
-        setContentView(root); Ui.rtl(root);
+        setThemedPage("عادتها", "استمرار و تاریخچه عادتها", scroll, null);
         render();
     }
 
@@ -57,7 +55,9 @@ public class HabitsActivity extends BaseActivity {
         list.removeAllViews();
         List<Models.Habit> habits = db.habits(!showArchived);
         if (habits.isEmpty()) {
-            list.addView(Ui.tv(this, showArchived ? "آرشیو خالی است" : "هنوز عادتی تعریف نکردهاید", 14, Ui.MUTED, false));
+            list.addView(Ui.emptyState(this, com.hamrahman.mylife.R.drawable.ic_habits,
+                    showArchived ? "آرشیو خالی است" : "هنوز عادتی تعریف نکردهاید",
+                    "یک عادت ساده با روزهای مشخص بسازید"));
             return;
         }
         String key = PersianDate.dateKey(System.currentTimeMillis());

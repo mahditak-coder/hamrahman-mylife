@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hm_accent">#2E6BFF</color>
+    <color name="hm_accent_deep">#1E4FD1</color>
+    <color name="hm_window_light">#F3F6FB</color>
+    <color name="hm_window_dark">#0D1524</color>
+    <color name="hm_text_light">#14213A</color>
+    <color name="hm_text_dark">#EDF3FC</color>
+    <color name="hm_muted_light">#62738D</color>
+    <color name="hm_muted_dark">#94A5BE</color>
+    <color name="hm_card_light">#FFFFFF</color>
+    <color name="hm_card_dark">#18263E</color>
+</resources>

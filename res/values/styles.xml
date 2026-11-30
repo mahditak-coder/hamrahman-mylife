@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- هویت بصری اختصاصی همراه من — الگوی جداگانه برای روشن و تاریک -->
+    <style name="Theme.HamrahMan" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hm_window_light</item>
+        <item name="android:colorAccent">@color/hm_accent</item>
+        <item name="android:textColorPrimary">@color/hm_text_light</item>
+        <item name="android:textColorSecondary">@color/hm_muted_light</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:alertDialogTheme">@style/Dialog.HamrahMan.Light</item>
+    </style>
+
+    <style name="Theme.HamrahMan.Dark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/hm_window_dark</item>
+        <item name="android:colorAccent">@color/hm_accent</item>
+        <item name="android:textColorPrimary">@color/hm_text_dark</item>
+        <item name="android:textColorSecondary">@color/hm_muted_dark</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:alertDialogTheme">@style/Dialog.HamrahMan.Dark</item>
+    </style>
+
+    <style name="Dialog.HamrahMan.Light" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@color/hm_card_light</item>
+        <item name="android:textColorPrimary">@color/hm_text_light</item>
+        <item name="android:colorAccent">@color/hm_accent</item>
+    </style>
+
+    <style name="Dialog.HamrahMan.Dark" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@color/hm_card_dark</item>
+        <item name="android:textColorPrimary">@color/hm_text_dark</item>
+        <item name="android:colorAccent">@color/hm_accent</item>
+    </style>
+</resources>

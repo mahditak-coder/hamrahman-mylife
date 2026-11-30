@@ -5,6 +5,7 @@ import android.app.DatePickerDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.ViewGroup;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -45,9 +46,7 @@ public class GoalsActivity extends BaseActivity {
         outer.addView(toggle);
         list = Ui.column(this); outer.addView(list);
         s.addView(outer);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.BG); root.addView(s);
-        setContentView(root); Ui.rtl(root);
+        setThemedPage("اهداف", "اهداف کوتاه و بلندمدت", s, null);
         render();
     }
 
@@ -56,7 +55,11 @@ public class GoalsActivity extends BaseActivity {
     private void render() {
         list.removeAllViews();
         List<Models.Goal> goals = db.goals(activeOnly);
-        if (goals.isEmpty()) { list.addView(Ui.tv(this, "هدفی در این فهرست وجود ندارد", 14, Ui.MUTED, false)); return; }
+        if (goals.isEmpty()) {
+            list.addView(Ui.emptyState(this, com.hamrahman.mylife.R.drawable.ic_goals,
+                    "هدفی ثبت نشده است", "یک هدف کوچک و مشخص تعریف کنید"));
+            return;
+        }
         for (final Models.Goal g : goals) list.addView(card(g));
     }
 
@@ -68,11 +71,10 @@ public class GoalsActivity extends BaseActivity {
         c.addView(Ui.tv(this, periodName(g.period) + (g.deadline > 0 ? "  ·  مهلت: " + PersianDate.formatShort(g.deadline) : ""),
                 12, Ui.MUTED, false));
         if (g.description.length() > 0) c.addView(Ui.tv(this, g.description, 13, Ui.MUTED, false));
-        ProgressRing ring = new ProgressRing(this);
-        ring.setProgress(p);
-        ring.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 80), Ui.dp(this, 80)));
-        ((LinearLayout.LayoutParams) ring.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
-        c.addView(ring);
+        LinearProgress bar = new LinearProgress(this, p, Ui.ACCENT, Ui.OK);
+        bar.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 8)));
+        c.addView(bar);
         List<Models.Step> steps = db.steps(g.id);
         for (final Models.Step st : steps) {
             CheckBox cb = new CheckBox(this);

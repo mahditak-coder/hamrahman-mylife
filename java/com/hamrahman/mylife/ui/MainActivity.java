@@ -1,21 +1,16 @@
 package com.hamrahman.mylife.ui;
 
-import android.Manifest;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
-import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.graphics.Color;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -23,13 +18,14 @@ import android.widget.TextView;
 import com.hamrahman.mylife.R;
 import com.hamrahman.mylife.core.Db;
 import com.hamrahman.mylife.core.Models;
+import com.hamrahman.mylife.core.Permissions;
 import com.hamrahman.mylife.core.PersianDate;
 import com.hamrahman.mylife.core.Stats;
 
 import java.util.Calendar;
 import java.util.List;
 
-/** داشبورد — نمای کلی واقعی از اطلاعات ذخیرهشده. */
+/** داشبورد ۱.۰.۲ — مرکز کنترل روز: اطلاعات مفید، قابل اقدام و بدون فضای خالی. */
 public class MainActivity extends BaseActivity {
     private LinearLayout root;
     private Db db;
@@ -39,19 +35,14 @@ public class MainActivity extends BaseActivity {
         if (!ready()) return;
         Ui.init(this);
         setTitle("همراه من");
-        com.hamrahman.mylife.core.Permissions.requestNotifications(this);
+        Permissions.requestNotifications(this);
         db = Db.get(this);
         root = Ui.column(this);
-        root.setPadding(Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 90));
+        root.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
+                Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
         ScrollView scroll = Ui.scroll(this);
         scroll.addView(root);
-        LinearLayout outer = new LinearLayout(this);
-        outer.setOrientation(LinearLayout.VERTICAL);
-        Ui.gradientBackground(outer, this);
-        outer.addView(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
-        outer.addView(bottomNav());
-        setContentView(outer);
-        Ui.rtl(outer);
+        setThemedPage("همراه من", "دستیار شخصی همراه من", scroll, bottomNav());
         render();
     }
 
@@ -64,160 +55,239 @@ public class MainActivity extends BaseActivity {
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setBackgroundColor(Ui.CARD);
-        nav.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8));
-        nav.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 64)));
-        addNav(nav, "خانه", "⌂", MainActivity.class);
-        addNav(nav, "کارها", "✓", TasksActivity.class);
-        addNav(nav, "عادتها", "◉", HabitsActivity.class);
-        addNav(nav, "یادداشت", "✎", NotesActivity.class);
-        addNav(nav, "تنظیمات", "⚙", SettingsActivity.class);
+        nav.setPadding(Ui.dp(this, Ui.SPACE_S), Ui.dp(this, Ui.SPACE_S),
+                Ui.dp(this, Ui.SPACE_S), Ui.dp(this, Ui.SPACE_S));
+        nav.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 68)));
+        addNav(nav, "خانه", R.drawable.ic_home, true, null);
+        addNav(nav, "کارها", R.drawable.ic_tasks, false, TasksActivity.class);
+        addNav(nav, "عادتها", R.drawable.ic_habits, false, HabitsActivity.class);
+        addNav(nav, "دستیار", R.drawable.ic_assistant, false, AssistantActivity.class);
+        addNav(nav, "تنظیمات", R.drawable.ic_settings, false, SettingsActivity.class);
         return nav;
     }
 
-    private void addNav(LinearLayout nav, String label, String glyph, final Class<?> cls) {
-        LinearLayout b = new LinearLayout(this);
-        b.setOrientation(LinearLayout.VERTICAL);
-        b.setGravity(Gravity.CENTER);
-        b.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
-        TextView iv = Ui.icon(this, glyph, cls == MainActivity.class ? Ui.ACCENT : Ui.ICON, 19);
-        TextView lb = Ui.caption(this, label);
-        lb.setTextColor(cls == MainActivity.class ? Ui.ACCENT : Ui.MUTED);
-        b.addView(iv); b.addView(lb);
-        b.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                if (cls != MainActivity.class) { startActivity(new Intent(MainActivity.this, cls)); }
-            }
+    private void addNav(LinearLayout nav, String label, int icon, boolean active, final Class<?> cls) {
+        View v = Ui.iconButton(this, icon, label, active, cls == null ? null : new View.OnClickListener() {
+            public void onClick(View view) { startActivity(new Intent(MainActivity.this, cls)); }
         });
-        nav.addView(b);
+        v.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.MATCH_PARENT, 1));
+        nav.addView(v);
     }
 
     private void render() {
         root.removeAllViews();
-        String date = PersianDate.format(System.currentTimeMillis());
-        String day = PersianDate.weekday(System.currentTimeMillis());
-        LinearLayout head = Ui.hero(this, "سلام، " + day + " " + date, "امروز چه چیزی را پیش میبریم؟");
-        Button quick = Ui.btn(this, "＋ کار سریع", Ui.ACCENT);
         final Runnable refresh = new Runnable() { public void run() { render(); } };
-        quick.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { quickAddTask(refresh); } });
-        head.addView(quick);
+        long now = System.currentTimeMillis();
+        String day = PersianDate.weekday(now), date = PersianDate.format(now);
+
+        // ۱) خوشامدگویی + اقدام سریع
+        LinearLayout head = Ui.hero(this, "سلام، " + day + " " + date,
+                "امروز چه چیزی را پیش میبریم؟");
+        LinearLayout quickRow = Ui.row(this);
+        quickRow.setPadding(0, Ui.dp(this, Ui.SPACE_M), 0, 0);
+        LinearLayout add = Ui.iconButton(this, R.drawable.ic_add, "کار سریع", false,
+                new View.OnClickListener() { public void onClick(View v) { quickAddTask(refresh); } });
+        add.setBackground(Ui.shape(Ui.ACCENT, 14, this));
+        add.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 110),
+                Ui.dp(this, 64)));
+        quickRow.addView(add);
+        TextView hint = Ui.text(this, "یک کار را در کمتر از ۱۰ ثانیه ثبت کنید", 12,
+                Ui.isDark() ? Color.parseColor("#BFD0EA") : Color.parseColor("#D3E0F7"),
+                false, Gravity.RIGHT);
+        hint.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        hint.setPadding(Ui.dp(this, Ui.SPACE_M), 0, 0, 0);
+        quickRow.addView(hint);
+        head.addView(quickRow);
         root.addView(head);
 
+        // ۲) خلاصهٔ روز — حلقه + شاخصها + نوار پیشرفت
         int progress = Stats.dailyProgress(this);
-        LinearLayout pc = Ui.card(this);
-        pc.addView(Ui.tv(this, "پیشرفت امروز", 17, Ui.TEXT, true));
+        LinearLayout focus = Ui.card(this);
+        focus.addView(sectionTitle("تمرکز امروز", "پیشرفت واقعی بر اساس کارها و عادتهای ثبتشده"));
+        LinearLayout mid = Ui.row(this);
         ProgressRing ring = new ProgressRing(this);
         ring.setProgress(progress);
-        ring.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 110), Ui.dp(this, 110)));
-        ((LinearLayout.LayoutParams) ring.getLayoutParams()).gravity = Gravity.CENTER_HORIZONTAL;
-        pc.addView(ring);
-        pc.addView(Ui.tv(this, "کارها و عادتهای انجامشده امروز", 13, Ui.MUTED, false));
-        root.addView(pc);
-
-        List<Models.Task> overdue = db.overdueTasks();
-        if (!overdue.isEmpty()) {
-            LinearLayout oc = Ui.card(this);
-            oc.addView(Ui.tv(this, "عقبافتاده (" + Ui.PersianDateDigits(String.valueOf(overdue.size())) + ")", 16, Ui.DANGER, true));
-            for (Models.Task t : overdue.subList(0, Math.min(3, overdue.size()))) oc.addView(taskRow(t, refresh));
-            root.addView(oc);
-        }
+        ring.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 108), Ui.dp(this, 108)));
+        mid.addView(ring);
 
         List<Models.Task> today = db.todayTasks();
-        LinearLayout tc = Ui.card(this);
-        tc.addView(Ui.tv(this, "کارهای امروز", 17, Ui.TEXT, true));
-        if (today.isEmpty()) tc.addView(empty("کاری برای امروز ثبت نشده است"));
-        for (Models.Task t : today.subList(0, Math.min(6, today.size()))) tc.addView(taskRow(t, refresh));
-        Button allTasks = Ui.ghostBtn(this, "همهٔ کارها");
-        allTasks.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(MainActivity.this, TasksActivity.class)); }
-        });
-        tc.addView(allTasks);
-        root.addView(tc);
-
-        String key = PersianDate.dateKey(System.currentTimeMillis());
+        int doneT = 0; for (Models.Task t : today) if (t.done) doneT++;
         List<Models.Habit> habits = db.habits(true);
-        LinearLayout hc = Ui.card(this);
-        hc.addView(Ui.tv(this, "عادتهای امروز", 17, Ui.TEXT, true));
-        if (habits.isEmpty()) hc.addView(empty("هنوز عادتی تعریف نکردهاید"));
-        for (final Models.Habit h : habits) {
-            CheckBox cb = new CheckBox(this);
-            cb.setText(h.name + "  ·  استمرار " + Ui.PersianDateDigits(String.valueOf(db.streak(h.id))));
-            cb.setTextColor(Ui.TEXT);
-            cb.setChecked(db.habitStatus(h.id, key) == 1);
-            cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
-                public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
-                    db.logHabit(h.id, key, checked ? 1 : 0);
-                    com.hamrahman.mylife.core.ReminderScheduler.reschedule(MainActivity.this);
-                }
-            });
-            hc.addView(cb);
-        }
-        root.addView(hc);
+        String key = PersianDate.dateKey(now);
+        int doneH = 0; for (Models.Habit h : habits) if (db.habitStatus(h.id, key) == 1) doneH++;
+        int maxStreak = 0; for (Models.Habit h : habits) maxStreak = Math.max(maxStreak, db.streak(h.id));
 
+        LinearLayout metrics = new LinearLayout(this);
+        metrics.setOrientation(LinearLayout.VERTICAL);
+        metrics.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        LinearLayout mrow = Ui.row(this);
+        mrow.addView(Ui.metric(this, "کارها", Ui.PersianDateDigits(doneT + "/" + today.size()), Ui.ACCENT));
+        mrow.addView(Ui.metric(this, "عادتها", Ui.PersianDateDigits(doneH + "/" + habits.size()), Ui.OK));
+        mrow.addView(Ui.metric(this, "استمرار", Ui.PersianDateDigits(String.valueOf(maxStreak)), Ui.WARN));
+        metrics.addView(mrow);
+        mid.addView(metrics);
+        focus.addView(mid);
+        LinearProgress bar = new LinearProgress(this, progress, Ui.ACCENT, Ui.OK);
+        bar.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                Ui.dp(this, 8)));
+        bar.setPadding(0, Ui.dp(this, Ui.SPACE_S), 0, 0);
+        focus.addView(bar);
+        root.addView(focus);
+
+        // ۳) کارهای پیشرو و عقبافتاده
+        List<Models.Task> important = db.overdueTasks();
+        for (Models.Task t : today) if (!t.done && t.priority >= 2 && !important.contains(t)) important.add(t);
+        LinearLayout upcoming = Ui.card(this);
+        upcoming.addView(sectionTitle("کارهای پیشرو", "مهمترین کارهایی که منتظر شمااند"));
+        if (important.isEmpty()) {
+            upcoming.addView(Ui.emptyState(this, R.drawable.ic_check,
+                    "همهٔ کارها تحت کنترل", "کاری فوری یا عقبافتاده وجود ندارد"));
+        } else {
+            for (Models.Task t : important.subList(0, Math.min(3, important.size())))
+                upcoming.addView(taskRow(t, refresh));
+        }
+        root.addView(upcoming);
+
+        // ۴) عادتها — نوار افقی قابل لمس
+        LinearLayout habitCard = Ui.card(this);
+        habitCard.addView(sectionTitle("عادتهای امروز", "برای ثبت انجام، روی آیکون بزنید"));
+        if (habits.isEmpty()) {
+            habitCard.addView(Ui.emptyState(this, R.drawable.ic_habits,
+                    "هنوز عادتی ثبت نشده", "از صفحهٔ عادتها اولین عادت خود را بسازید"));
+        } else {
+            LinearLayout strip = Ui.row(this);
+            for (int i = 0; i < Math.min(5, habits.size()); i++)
+                strip.addView(habitChip(habits.get(i), key, refresh));
+            habitCard.addView(strip);
+        }
+        root.addView(habitCard);
+
+        // ۵) اهداف فعال — پیشرفت خطی
         List<Models.Goal> goals = db.goals(true);
-        LinearLayout gc = Ui.card(this);
-        gc.addView(Ui.tv(this, "اهداف فعال", 17, Ui.TEXT, true));
-        if (goals.isEmpty()) gc.addView(empty("هدف فعالی وجود ندارد"));
-        for (Models.Goal g : goals.subList(0, Math.min(4, goals.size()))) {
-            int p = g.target <= 0 ? 0 : (int) Math.round(100 * g.current / g.target);
-            gc.addView(Ui.tv(this, g.title + "  —  " + Ui.PersianDateDigits(p + "%"), 14,
-                    p >= 100 ? Ui.OK : Ui.TEXT, false));
+        LinearLayout goalCard = Ui.card(this);
+        goalCard.addView(sectionTitle("اهداف فعال", "مسیر پیشرفت شما"));
+        if (goals.isEmpty()) {
+            goalCard.addView(Ui.emptyState(this, R.drawable.ic_goals,
+                    "هدف فعالی وجود ندارد", "یک هدف کوچک انتخاب کنید تا مسیر روشنتر شود"));
+        } else {
+            for (Models.Goal g : goals.subList(0, Math.min(2, goals.size()))) {
+                int p = g.target <= 0 ? 0 : (int) Math.round(100 * g.current / g.target);
+                goalCard.addView(goalRow(g.title, p));
+            }
         }
-        root.addView(gc);
+        root.addView(goalCard);
 
+        // ۶) دسترسی سریع بدون کارت اضافی
         LinearLayout tools = Ui.card(this);
-        tools.addView(Ui.tv(this, "دسترسی سریع", 17, Ui.TEXT, true));
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.HORIZONTAL);
-        grid.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        addTool(grid, "اهداف", GoalsActivity.class);
-        addTool(grid, "تقویم", CalendarActivity.class);
-        addTool(grid, "گزارش", ReportsActivity.class);
-        addTool(grid, "دستیار", AssistantActivity.class);
+        tools.addView(sectionTitle("دسترسی سریع", "رفتن به مهمترین بخشها"));
+        LinearLayout grid = Ui.row(this);
+        grid.addView(Ui.iconButton(this, R.drawable.ic_goals, "اهداف", false, open(GoalsActivity.class)));
+        grid.addView(Ui.iconButton(this, R.drawable.ic_calendar, "تقویم", false, open(CalendarActivity.class)));
+        grid.addView(Ui.iconButton(this, R.drawable.ic_notes, "یادداشت", false, open(NotesActivity.class)));
+        grid.addView(Ui.iconButton(this, R.drawable.ic_reports, "گزارش", false, open(ReportsActivity.class)));
         tools.addView(grid);
         root.addView(tools);
+        for (int i = 0; i < root.getChildCount(); i++) Ui.animate(root.getChildAt(i), i * 24);
     }
 
-    private void addTool(LinearLayout parent, String label, final Class<?> cls) {
-        Button b = Ui.ghostBtn(this, label);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1);
-        lp.setMargins(Ui.dp(this, 2), Ui.dp(this, 4), Ui.dp(this, 2), Ui.dp(this, 4));
-        b.setLayoutParams(lp);
-        b.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { startActivity(new Intent(MainActivity.this, cls)); } });
-        parent.addView(b);
+    private View.OnClickListener open(final Class<?> cls) {
+        return new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, cls)); }
+        };
     }
 
-    private TextView empty(String text) {
-        TextView t = Ui.tv(this, text, 13, Ui.MUTED, false);
-        t.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
-        return t;
+    private View sectionTitle(String title, String sub) {
+        LinearLayout h = Ui.column(this);
+        h.addView(Ui.title(this, title));
+        h.addView(Ui.caption(this, sub));
+        return h;
     }
 
-    private View taskRow(final Models.Task t, final Runnable refresh) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        final CheckBox cb = new CheckBox(this);
-        cb.setChecked(t.done);
-        cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
-            public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
-                db.setTaskDone(t.id, checked);
-                com.hamrahman.mylife.core.ReminderScheduler.cancelTask(MainActivity.this, t.id);
-                if (checked && !"none".equals(t.repeatRule)) com.hamrahman.mylife.core.RepeatEngine.next(db, t);
+    private View goalRow(String title, int progress) {
+        LinearLayout g = Ui.column(this);
+        g.setPadding(0, Ui.dp(this, Ui.SPACE_S), 0, Ui.dp(this, Ui.SPACE_S));
+        LinearLayout r = Ui.row(this);
+        TextView t = Ui.tv(this, title, 14, Ui.TEXT, true);
+        t.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        r.addView(t);
+        r.addView(Ui.pill(this, Ui.percent(progress), Ui.ACCENT_SOFT, Ui.ACCENT));
+        g.addView(r);
+        LinearProgress p = new LinearProgress(this, progress, Ui.ACCENT, Ui.OK);
+        p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                Ui.dp(this, 7)));
+        g.addView(p);
+        return g;
+    }
+
+    private View habitChip(final Models.Habit h, final String key, final Runnable refresh) {
+        final boolean done = db.habitStatus(h.id, key) == 1;
+        LinearLayout chip = new LinearLayout(this);
+        chip.setOrientation(LinearLayout.VERTICAL);
+        chip.setGravity(Gravity.CENTER);
+        chip.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        ImageView circle = Ui.iconView(this, R.drawable.ic_check,
+                done ? Color.WHITE : Ui.ICON, 20);
+        circle.setBackground(Ui.shape(done ? Ui.OK : Ui.CHIP, 22, this));
+        circle.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        chip.addView(circle);
+        TextView name = Ui.text(this, h.name, 11, Ui.TEXT, false, Gravity.CENTER);
+        name.setPadding(0, Ui.dp(this, 6), 0, 0);
+        chip.addView(name);
+        chip.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                db.logHabit(h.id, key, done ? 0 : 1);
                 com.hamrahman.mylife.core.ReminderScheduler.reschedule(MainActivity.this);
                 refresh.run();
             }
         });
-        row.addView(cb);
-        TextView tv = Ui.tv(this, t.title + (t.dueAt > 0 ? "\n" + PersianDate.formatShort(t.dueAt) : ""), 14,
-                t.done ? Ui.MUTED : Ui.TEXT, false);
-        tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        row.addView(tv);
+        return chip;
+    }
+
+    private View taskRow(final Models.Task t, final Runnable refresh) {
+        LinearLayout row = Ui.row(this);
+        row.setPadding(0, Ui.dp(this, Ui.SPACE_S), 0, Ui.dp(this, Ui.SPACE_S));
+        final ImageView check = Ui.iconView(this, R.drawable.ic_check,
+                t.done ? Color.WHITE : Color.TRANSPARENT, 16);
+        check.setBackground(Ui.shape(t.done ? Ui.OK : Ui.LINE, 10, this));
+        check.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
+        check.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean next = !t.done;
+                db.setTaskDone(t.id, next);
+                com.hamrahman.mylife.core.ReminderScheduler.cancelTask(MainActivity.this, t.id);
+                if (next && !"none".equals(t.repeatRule))
+                    com.hamrahman.mylife.core.RepeatEngine.next(db, t);
+                com.hamrahman.mylife.core.ReminderScheduler.reschedule(MainActivity.this);
+                refresh.run();
+            }
+        });
+        row.addView(check);
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        info.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        info.setPadding(Ui.dp(this, Ui.SPACE_S), 0, Ui.dp(this, Ui.SPACE_S), 0);
+        TextView title = Ui.tv(this, t.title, 14, t.done ? Ui.MUTED : Ui.TEXT, true);
+        info.addView(title);
+        String when = t.dueAt > 0 ? PersianDate.formatShort(t.dueAt) : "بدون تاریخ";
+        info.addView(Ui.caption(this, when + (t.projectName.length() > 0 ? "  ·  " + t.projectName : "")));
+        row.addView(info);
+        int pc = t.priority == 3 ? Ui.DANGER : t.priority == 2 ? Ui.WARN : Ui.CHIP;
+        String pl = t.priority == 3 ? "فوری" : t.priority == 2 ? "مهم" : "عادی";
+        row.addView(Ui.pill(this, pl, pc, t.priority >= 2 ? Color.WHITE : Ui.TEXT));
         return row;
     }
 
     private void quickAddTask(final Runnable refresh) {
         LinearLayout box = Ui.column(this);
-        box.setPadding(Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20), Ui.dp(this, 20));
+        box.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
+                Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_L));
         final EditText title = Ui.edit(this, "عنوان کار", false);
         final EditText notes = Ui.edit(this, "توضیح (اختیاری)", true);
         box.addView(title); box.addView(notes);
@@ -238,7 +308,7 @@ public class MainActivity extends BaseActivity {
                 .setPositiveButton("ذخیره", null).setNegativeButton("لغو", null).create();
         d.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
             public void onShow(android.content.DialogInterface dialog) {
-                ((android.app.AlertDialog) dialog).getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+                ((AlertDialog) dialog).getButton(AlertDialog.BUTTON_POSITIVE)
                         .setOnClickListener(new View.OnClickListener() {
                             public void onClick(View v) {
                                 String s = title.getText().toString().trim();

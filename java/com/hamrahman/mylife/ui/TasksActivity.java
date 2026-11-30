@@ -57,18 +57,13 @@ public class TasksActivity extends BaseActivity {
         addFilter(filters, "عقبافتاده", "overdue"); addFilter(filters, "انجامشده", "done");
         outer.addView(filters);
 
-        Button add = Ui.btn(this, "＋ کار جدید", Ui.ACCENT);
+        Button add = Ui.btn(this, "افزودن کار جدید", Ui.ACCENT);
         add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { form(null); } });
         outer.addView(add);
         list = Ui.column(this);
         outer.addView(list);
         scroll.addView(outer);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Ui.BG);
-        root.addView(scroll);
-        setContentView(root);
-        Ui.rtl(root);
+        setThemedPage("کارها", "مدیریت کارها، اولویتها و یادآورها", scroll, null);
         render();
     }
 
@@ -95,7 +90,8 @@ public class TasksActivity extends BaseActivity {
             tasks = f;
         }
         if (tasks.isEmpty()) {
-            list.addView(Ui.tv(this, "هیچ کاری در این فهرست وجود ندارد", 14, Ui.MUTED, false));
+            list.addView(Ui.emptyState(this, com.hamrahman.mylife.R.drawable.ic_tasks,
+                    "فهرست خالی است", "کاری با این فیلتر وجود ندارد"));
             return;
         }
         for (final Models.Task t : tasks) list.addView(row(t));

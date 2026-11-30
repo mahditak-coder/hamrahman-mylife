@@ -34,9 +34,7 @@ public class ReportsActivity extends BaseActivity {
         outer.addView(tabs);
         box = Ui.column(this); outer.addView(box);
         s.addView(outer);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.BG); root.addView(s);
-        setContentView(root); Ui.rtl(root);
+        setThemedPage("تحلیل و گزارش", "گزارشهای واقعی از دادههای ثبتشده", s, null);
         render();
     }
 

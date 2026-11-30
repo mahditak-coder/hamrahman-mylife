@@ -56,9 +56,7 @@ public class CalendarActivity extends BaseActivity {
         grid = new LinearLayout(this); grid.setOrientation(LinearLayout.VERTICAL);
         outer.addView(grid);
         s.addView(outer);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.BG); root.addView(s);
-        setContentView(root); Ui.rtl(root);
+        setThemedPage("تقویم", "تقویم شمسی کارها و عادتها", s, null);
         render();
     }
 
@@ -122,7 +120,7 @@ public class CalendarActivity extends BaseActivity {
         if (key.equals(todayKey)) {
             for (Models.Habit h : db.habits(true)) {
                 int st = db.habitStatus(h.id, key);
-                sb.append("• ").append(h.name).append(st == 1 ? " ✓" : st == 0 ? " ✗" : "").append("\n");
+                sb.append("• ").append(h.name).append(st == 1 ? " — انجامشده" : st == 0 ? " — ردشده" : "").append("\n");
             }
         }
         if (sb.length() == 0) sb.append("هیچ موردی برای این تاریخ ثبت نشده است.");

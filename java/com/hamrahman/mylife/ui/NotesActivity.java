@@ -5,6 +5,7 @@ import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -49,9 +50,7 @@ public class NotesActivity extends BaseActivity {
         outer.addView(arc);
         list = Ui.column(this); outer.addView(list);
         s.addView(outer);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(Ui.BG); root.addView(s);
-        setContentView(root); Ui.rtl(root);
+        setThemedPage("یادداشت ها", "دفترچه شخصی و ایمن", s, null);
         render();
     }
 
@@ -60,14 +59,25 @@ public class NotesActivity extends BaseActivity {
     private void render() {
         list.removeAllViews();
         List<Models.Note> notes = db.notes(archived, query);
-        if (notes.isEmpty()) { list.addView(Ui.tv(this, "یادداشتی یافت نشد", 14, Ui.MUTED, false)); return; }
+        if (notes.isEmpty()) {
+            list.addView(Ui.emptyState(this, com.hamrahman.mylife.R.drawable.ic_notes,
+                    "یادداشتی یافت نشد", "یک یادداشت جدید بنویسید یا جستوجو را تغییر دهید"));
+            return;
+        }
         for (final Models.Note n : notes) list.addView(card(n));
     }
 
     private View card(final Models.Note n) {
         LinearLayout c = Ui.card(this);
-        c.addView(Ui.tv(this, (n.pinned ? "📌 " : "") + (n.locked ? "🔒 " : "")
-                + (n.title.length() > 0 ? n.title : "یادداشت بدون عنوان"), 16, Ui.TEXT, true));
+        LinearLayout head = Ui.row(this);
+        TextView name = Ui.tv(this, n.title.length() > 0 ? n.title : "یادداشت بدون عنوان",
+                16, Ui.TEXT, true);
+        name.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        head.addView(name);
+        if (n.locked) head.addView(Ui.pill(this, "قفل", Ui.ACCENT_SOFT, Ui.ACCENT));
+        if (n.pinned) head.addView(Ui.pill(this, "سنجاق", Ui.CHIP, Ui.MUTED));
+        c.addView(head);
         String preview = n.body.replace("\n", " ");
         if (preview.length() > 110) preview = preview.substring(0, 110) + "…";
         c.addView(Ui.tv(this, n.locked ? "این یادداشت قفل است" : preview, 13, Ui.MUTED, false));
