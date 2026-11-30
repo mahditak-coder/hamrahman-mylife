@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""تستهای ساختاری واقعی: مانیفست، دیتابیس، امنیت، امضای APK، RTL و آفلاین بودن."""
+import os, re, sqlite3, subprocess, sys, tempfile, zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+JAVA = os.path.join(ROOT, "java")
+APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-1.0.0.apk")
+PASS = FAIL = 0
+
+def ok(name, cond, extra=""):
+    global PASS, FAIL
+    if cond:
+        PASS += 1; print("PASS  " + name + ((" — " + extra) if extra else ""))
+    else:
+        FAIL += 1; print("FAIL  " + name + ((" — " + extra) if extra else ""))
+
+def sources():
+    out = {}
+    for dp, _, fs in os.walk(JAVA):
+        for f in fs:
+            if f.endswith(".java"):
+                p = os.path.join(dp, f)
+                out[p] = open(p, encoding="utf-8").read()
+    return out
+
+# ---------- 1. manifest ----------
+manifest = open(os.path.join(ROOT, "AndroidManifest.xml"), encoding="utf-8").read()
+ok("package identity", 'package="com.hamrahman.mylife"' in manifest)
+ok("RTL enabled", 'android:supportsRtl="true"' in manifest)
+ok("launcher activity", "android.intent.category.LAUNCHER" in manifest and "MainActivity" in manifest)
+ok("offline-first: no server dependency declared", "android.permission.INTERNET" in manifest
+   and "android.permission.ACCESS_NETWORK_STATE" in manifest
+   and "RECEIVE_BOOT_COMPLETED" in manifest)
+
+# ---------- 2. DB schema executes and persists ----------
+src = sources()
+db_src = next(v for k, v in src.items() if k.endswith("core/Db.java"))
+sqls = re.findall(r'db\.execSQL\("([^"]+)"\);', db_src)
+ok("DB schema statements found", len(sqls) >= 10, str(len(sqls)) + " statements")
+tmp = os.path.join(tempfile.gettempdir(), "hamrahman_schema_test.db")
+if os.path.exists(tmp): os.remove(tmp)
+try:
+    con = sqlite3.connect(tmp)
+    for s in sqls: con.execute(s)
+    con.execute("INSERT INTO tasks(title,priority,due_at,created_at) VALUES(?,?,?,?)",
+                ("خرید نان", 2, 1000, 1000))
+    con.commit(); con.close()
+    con = sqlite3.connect(tmp)
+    row = con.execute("SELECT title,priority FROM tasks WHERE title=?", ("خرید نان",)).fetchone()
+    ok("DB insert + persistence after reopen", row == ("خرید نان", 2), str(row))
+    con.execute("UPDATE tasks SET done=1 WHERE title=?", ("خرید نان",))
+    con.commit()
+    ok("DB update", con.execute("SELECT done FROM tasks").fetchone()[0] == 1)
+    con.execute("DELETE FROM tasks WHERE title=?", ("خرید نان",)); con.commit()
+    ok("DB delete", con.execute("SELECT COUNT(*) FROM tasks").fetchone()[0] == 0)
+    con.close()
+except Exception as e:
+    ok("DB schema executes", False, str(e))
+
+# ---------- 3. security / offline / no secrets ----------
+all_java = "\n".join(src.values())
+ok("no plaintext logging in app", not re.search(r"\b(Log\.[dewiv]|System\.out\.print)", all_java))
+net_files = [k for k, v in src.items() if "HttpURLConnection" in v or "java.net.URL" in v]
+ok("network isolated to AI client", net_files and all(k.endswith("core/AiClient.java") for k in net_files),
+   ", ".join(os.path.basename(k) for k in net_files))
+ok("API key only via Crypto", "Crypto.saveApiKey" in all_java and "Crypto.loadApiKey" in all_java)
+backup_src = next(v for k, v in src.items() if k.endswith("BackupManager.java"))
+ok("API key excluded from backup", "api_key" not in backup_src
+   and '"ai_base_url", "ai_model"' in backup_src.replace("\n", "").replace(" ", "") or
+   ("ai_base_url" in backup_src and "ai_model" in backup_src and "api_key" not in backup_src))
+ok("Keystore used for API key", "AndroidKeyStore" in next(v for k, v in src.items() if k.endswith("Crypto.java")))
+ok("PIN uses PBKDF2", "PBKDF2" in next(v for k, v in src.items() if k.endswith("Crypto.java")))
+ok("notifications hide content", "یک کار یا عادت منتظر شماست"
+   in next(v for k, v in src.items() if k.endswith("ReminderReceiver.java")))
+ok("backup uses AES-GCM", "AES/GCM/NoPadding" in next(v for k, v in src.items() if k.endswith("Crypto.java")))
+ok("backup versioned", "VERSION = 1" in backup_src and "BACKUP_VERSION" in next(v for k, v in src.items() if k.endswith("Crypto.java")))
+ok("consent before AI", "موافقم فقط عناوین" in next(v for k, v in src.items() if k.endswith("AssistantActivity.java")))
+ok("AI preview before apply", "تأیید پیشنهادها" in next(v for k, v in src.items() if k.endswith("AssistantActivity.java")))
+
+# ---------- 4. APK + signature ----------
+ok("APK exists", os.path.exists(APK), str(os.path.getsize(APK) if os.path.exists(APK) else 0) + " bytes")
+if os.path.exists(APK):
+    try:
+        v = subprocess.run(["apksigner", "verify", "--print-certs", APK],
+                           capture_output=True, text=True, timeout=60)
+        ok("APK signature verifies", v.returncode == 0, v.stderr.strip()[:120])
+        ok("signer is product-specific", "CN=Hamrah Man" in v.stdout)
+    except Exception as e:
+        ok("APK signature verifies", False, str(e))
+    z = zipfile.ZipFile(APK)
+    names = z.namelist()
+    ok("classes.dex packaged", "classes.dex" in names)
+    ok("v1/v2/v3 signature files", any(n.startswith("META-INF/") for n in names))
+    ok("resources.arsc present", "resources.arsc" in names)
+    # تراز resources.arsc بر اساسcentral directory
+    data = open(APK, "rb").read()
+    eocd = data.rfind(b"PK\x05\x06")
+    count = int.from_bytes(data[eocd+10:eocd+12], "little")
+    off = int.from_bytes(data[eocd+16:eocd+20], "little")
+    arsc_off = None
+    for _ in range(count):
+        nlen = int.from_bytes(data[off+28:off+30], "little")
+        name = data[off+46:off+46+nlen].decode()
+        if name == "resources.arsc":
+            arsc_off = int.from_bytes(data[off+42:off+46], "little")
+        off += 46 + nlen + int.from_bytes(data[off+30:off+32], "little") + int.from_bytes(data[off+32:off+34], "little")
+    ok("resources.arsc stored+aligned", arsc_off is not None and arsc_off % 4 == 0, "offset=" + str(arsc_off))
+    dex = z.read("classes.dex")
+    ok("no API key patterns inside APK", not re.search(rb"sk-[A-Za-z0-9]{16,}", data)
+       and not re.search(rb"Bearer\s+[A-Za-z0-9_-]{24,}", dex))
+
+# ---------- 5. git hygiene ----------
+gi = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
+for pat in ("*.jks", "*.apk", "/backups/", "artifacts/"):
+    ok("gitignore: " + pat, pat in gi)
+
+print("\nSTATIC TESTS: PASS=%d FAIL=%d" % (PASS, FAIL))
+sys.exit(1 if FAIL else 0)

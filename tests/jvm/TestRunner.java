@@ -1,0 +1,123 @@
+package tests;
+
+import com.hamrahman.mylife.core.ActionParser;
+import com.hamrahman.mylife.core.Crypto;
+import com.hamrahman.mylife.core.PersianDate;
+
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+import java.util.List;
+import java.util.Random;
+
+/** تست واقعی منطق خالص پروژه روی JVM (بدون emulator): تقویم، رمزنگاری پشتیبان، تجزیهٔ AI. */
+public final class TestRunner {
+    private static int pass = 0, fail = 0;
+
+    private static void ok(String name, boolean cond) {
+        if (cond) { pass++; System.out.println("PASS  " + name); }
+        else { fail++; System.out.println("FAIL  " + name); }
+    }
+
+    private static void eq(String name, Object a, Object b) {
+        ok(name + " (expected=" + b + ", got=" + a + ")", String.valueOf(a).equals(String.valueOf(b)));
+    }
+
+    public static void main(String[] args) throws Exception {
+        persianDates();
+        backupCrypto();
+        aiActions();
+        System.out.println("\nJVM TESTS: PASS=" + pass + " FAIL=" + fail);
+        if (fail > 0) System.exit(1);
+    }
+
+    private static void persianDates() {
+        int[][] known = {
+                {1399, 1, 1, 2020, 3, 20}, {1400, 1, 1, 2021, 3, 21},
+                {1401, 1, 1, 2022, 3, 21}, {1402, 1, 1, 2023, 3, 21},
+                {1403, 1, 1, 2024, 3, 20}, {1404, 1, 1, 2025, 3, 21},
+                {1405, 1, 1, 2026, 3, 21}
+        };
+        for (int[] k : known) {
+            int[] g = PersianDate.toGregorian(k[0], k[1], k[2]);
+            eq("Persian->Gregorian " + k[0], g[0] + "-" + g[1] + "-" + g[2], k[3] + "-" + k[4] + "-" + k[5]);
+            int[] p = PersianDate.fromGregorian(k[3], k[4], k[5]);
+            eq("Gregorian->Persian " + k[3], p[0] + "-" + p[1] + "-" + p[2], k[0] + "-1-1");
+        }
+        eq("Leap 1399", PersianDate.isLeap(1399), true);
+        eq("Leap 1400", PersianDate.isLeap(1400), false);
+        eq("Leap 1403", PersianDate.isLeap(1403), true);
+        eq("Days in Esfand 1399", PersianDate.daysInMonth(1399, 12), 30);
+        eq("Days in Esfand 1400", PersianDate.daysInMonth(1400, 12), 29);
+
+        Random r = new Random(42);
+        int mismatches = 0;
+        for (int i = 0; i < 2000; i++) {
+            int year = 1950 + r.nextInt(120), month = 1 + r.nextInt(12);
+            int day = 1 + r.nextInt(28);
+            int[] p = PersianDate.fromGregorian(year, month, day);
+            int[] back = PersianDate.toGregorian(p[0], p[1], p[2]);
+            if (back[0] != year || back[1] != month || back[2] != day) mismatches++;
+        }
+        eq("2000 random Gregorian<->Persian roundtrips", mismatches, 0);
+    }
+
+    private static void backupCrypto() throws Exception {
+        String plaintext = "{\"app\":\"hamrahman\",\"tables\":{\"tasks\":[{\"title\":\" test \"}]},\"records\":1}";
+        char[] correct = "TestPass123".toCharArray();
+        byte[] blob = Crypto.encryptBackup(plaintext.getBytes(StandardCharsets.UTF_8), correct);
+        String recovered = new String(Crypto.decryptBackup(blob, correct), StandardCharsets.UTF_8);
+        eq("Backup encrypt/decrypt roundtrip", recovered, plaintext);
+        ok("Backup magic header present", new String(blob, 0, 10, StandardCharsets.US_ASCII).equals("HAMRAHMAN1"));
+        String header = new String(Crypto.unb64(Crypto.b64(blob)), StandardCharsets.US_ASCII);
+        ok("Password not stored in header", !header.contains("TestPass123"));
+
+        boolean wrongRejected = false;
+        try { Crypto.decryptBackup(blob, "WrongPass".toCharArray()); }
+        catch (GeneralSecurityException e) { wrongRejected = true; }
+        ok("Wrong password rejected", wrongRejected);
+
+        boolean tamperRejected = false;
+        byte[] bad = blob.clone();
+        bad[bad.length - 1] ^= 0x01;
+        try { Crypto.decryptBackup(bad, correct); }
+        catch (GeneralSecurityException e) { tamperRejected = true; }
+        ok("Tampered backup rejected", tamperRejected);
+
+        boolean magicRejected = false;
+        byte[] wrongMagic = blob.clone();
+        wrongMagic[0] = 'X';
+        try { Crypto.decryptBackup(wrongMagic, correct); }
+        catch (GeneralSecurityException e) { magicRejected = true; }
+        ok("Invalid magic rejected", magicRejected);
+
+        boolean truncatedRejected = false;
+        try { Crypto.decryptBackup(java.util.Arrays.copyOf(blob, 30), correct); }
+        catch (Exception e) { truncatedRejected = true; }
+        ok("Truncated backup rejected", truncatedRejected);
+    }
+
+    private static void aiActions() throws Exception {
+        String json = "[{\"type\":\"task\",\"title\":\"خرید نان\",\"detail\":\"از نانوایی\",\"priority\":3,"
+                + "\"due_offset_days\":1,\"reminder_minutes\":15,\"target\":1},"
+                + "{\"type\":\"unknown\",\"title\":\"عادت صبحگاهی\"},"
+                + "{\"type\":\"habit\",\"title\":\"\"}]";
+        List<ActionParser.Action> a = ActionParser.parse(json);
+        eq("Parsed action count", a.size(), 2);
+        eq("First action type", a.get(0).type, "task");
+        eq("First action priority", a.get(0).priority, 3);
+        eq("First action due", a.get(0).dueOffsetDays, 1);
+        eq("First action reminder", a.get(0).reminderMinutes, 15);
+        eq("Unknown type coerced to task", a.get(1).type, "task");
+        ok("Display text in Persian", a.get(0).display().startsWith("کار: خرید نان"));
+
+        List<ActionParser.Action> fenced = ActionParser.parse("```json\n" + json + "\n```");
+        eq("Fenced JSON parsed", fenced.size(), 2);
+
+        boolean invalidRejected = false;
+        try { ActionParser.parse("not a json array"); }
+        catch (Exception e) { invalidRejected = true; }
+        ok("Invalid model output rejected", invalidRejected);
+    }
+}
