@@ -95,5 +95,94 @@ public final class Models {
         public String uri = "";
     }
 
+    public static class InboxItem {
+        public long id = -1;
+        public String kind = "idea";        // idea|task|appointment|worry|goal|note|audio
+        public String title = "";
+        public String body = "";
+        public int priority = 1;
+        public long dueAt = 0;
+        public int status = 0;              // 0=new, 1=converted, 2=archived
+        public long projectId = 0;
+        public long goalId = 0;
+        public String audioPath = "";
+        public long createdAt = 0;
+        public long updatedAt = 0;
+    }
+
+    public static class PlanBlock {
+        public long id = -1;
+        public String dateKey = "";
+        public long taskId;
+        public int startMin = 480;
+        public int durationMin = 30;
+        public boolean done = false;
+    }
+
+    public static class Event {
+        public long id = -1;
+        public String title = "";
+        public String body = "";
+        public long startAt = 0;
+        public long endAt = 0;
+        public String repeatRule = "none";
+        public int reminderMinutes = 0;
+        public long taskId = 0;
+        public long projectId = 0;
+        public long goalId = 0;
+        public boolean archived = false;
+        public long createdAt = 0;
+    }
+
+    public static class FocusSession {
+        public long id = -1;
+        public long startAt;
+        public long endAt;
+        public int durationSec;
+        public long goalId = 0;
+        public long projectId = 0;
+        public String note = "";
+    }
+
+    public static class EnergyLog {
+        public long id = -1;
+        public String dateKey = "";
+        public int mood = 3;
+        public int energy = 3;
+        public String note = "";
+    }
+
+    public static class Decision {
+        public long id = -1;
+        public String title = "";
+        public String reason = "";
+        public String options = "";
+        public String outcome = "";
+        public String lesson = "";
+        public long goalId = 0;
+        public long projectId = 0;
+        public long createdAt = 0;
+        public long updatedAt = 0;
+    }
+
+    public static class FinanceTx {
+        public long id = -1;
+        public String type = "expense";     // income|expense
+        public long amountCents;
+        public String category = "";
+        public String note = "";
+        public long dueAt = 0;
+        public String repeatRule = "none";
+        public boolean paid = true;
+        public long createdAt = 0;
+    }
+
+    public static class LifeDomain {
+        public long id = -1;
+        public String name = "";
+        public boolean active = true;
+        public int color = 0;
+    }
+
     public static <T> List<T> list() { return new ArrayList<T>(); }
 }
