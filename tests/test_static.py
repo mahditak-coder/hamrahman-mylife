@@ -4,7 +4,7 @@ import os, re, sqlite3, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA = os.path.join(ROOT, "java")
-APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-1.0.0.apk")
+APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-1.0.1.apk")
 PASS = FAIL = 0
 
 def ok(name, cond, extra=""):
@@ -76,6 +76,33 @@ ok("backup uses AES-GCM", "AES/GCM/NoPadding" in next(v for k, v in src.items() 
 ok("backup versioned", "VERSION = 1" in backup_src and "BACKUP_VERSION" in next(v for k, v in src.items() if k.endswith("Crypto.java")))
 ok("consent before AI", "موافقم فقط عناوین" in next(v for k, v in src.items() if k.endswith("AssistantActivity.java")))
 ok("AI preview before apply", "تأیید پیشنهادها" in next(v for k, v in src.items() if k.endswith("AssistantActivity.java")))
+
+# ---------- 3b. v1.0.1 fixes ----------
+settings_src = next(v for k, v in src.items() if k.endswith("SettingsActivity.java"))
+lock_src = next(v for k, v in src.items() if k.endswith("LockActivity.java"))
+rem_src = next(v for k, v in src.items() if k.endswith("ReminderScheduler.java"))
+setup_src = next(v for k, v in src.items() if k.endswith("SetupActivity.java"))
+recv_src = next(v for k, v in src.items() if k.endswith("ReminderReceiver.java"))
+perm_src = next(v for k, v in src.items() if k.endswith("Permissions.java"))
+ok("biometric permission declared", "android.permission.USE_BIOMETRIC" in manifest)
+ok("exact alarm permission declared", "android.permission.SCHEDULE_EXACT_ALARM" in manifest)
+ok("settings theme guarded", "SettingsGuard.shouldApplyTheme" in settings_src)
+ok("settings no re-render on resume", "protected void onResume() { super.onResume(); }" in settings_src)
+ok("settings heavy work off UI thread", settings_src.count("new Thread") >= 3)
+ok("permissions status in settings", "Permissions.statusLine" in settings_src)
+ok("permissions explained at first launch", "Permissions.requestNotifications" in setup_src)
+ok("real biometric capability check", "FEATURE_FINGERPRINT" in perm_src and "KEYGUARD_SERVICE" in perm_src)
+ok("BiometricPrompt authenticators", "setAllowedAuthenticators" in lock_src)
+ok("biometric failure handled", "onAuthenticationFailed" in lock_src and "onAuthenticationError" in lock_src)
+ok("biometric error never unlocks", "granted()" not in lock_src.split("onAuthenticationError")[1].split("}")[0])
+ok("exact alarm checked", "canScheduleExactAlarms" in perm_src and "Permissions.exactAlarms" in rem_src)
+ok("inexact fallback present", "setAndAllowWhileIdle" in rem_src)
+ok("task reminder cancellation", "cancelTask" in rem_src and "cancelTask" in all_java)
+ok("duplicate notification prevented", "nm.cancel(nid)" in recv_src)
+build_src = open(os.path.join(ROOT, "scripts", "build-apk.sh")).read()
+ok("version bumped to 1.0.1", 'VNAME="${VNAME:-1.0.1}"' in build_src
+   and 'VCODE="${VCODE:-2}"' in build_src)
+ok("DB schema unchanged for upgrade", "DB_VERSION = 1" in db_src)
 
 # ---------- 4. APK + signature ----------
 ok("APK exists", os.path.exists(APK), str(os.path.getsize(APK) if os.path.exists(APK) else 0) + " bytes")

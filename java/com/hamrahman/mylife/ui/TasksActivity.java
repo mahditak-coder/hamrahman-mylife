@@ -111,6 +111,7 @@ public class TasksActivity extends BaseActivity {
         cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
                 db.setTaskDone(t.id, checked);
+                ReminderScheduler.cancelTask(TasksActivity.this, t.id);
                 if (checked && !"none".equals(t.repeatRule)) RepeatEngine.next(db, t);
                 ReminderScheduler.reschedule(TasksActivity.this);
                 render();
@@ -137,7 +138,12 @@ public class TasksActivity extends BaseActivity {
                 new AlertDialog.Builder(TasksActivity.this).setTitle("حذف کار")
                         .setMessage("این کار حذف شود؟")
                         .setPositiveButton("حذف", new DialogInterface.OnClickListener() {
-                            public void onClick(DialogInterface d, int i) { db.deleteTask(t.id); ReminderScheduler.reschedule(TasksActivity.this); render(); }
+                            public void onClick(DialogInterface d, int i) {
+                                db.deleteTask(t.id);
+                                ReminderScheduler.cancelTask(TasksActivity.this, t.id);
+                                ReminderScheduler.reschedule(TasksActivity.this);
+                                render();
+                            }
                         }).setNegativeButton("لغو", null).show();
             }
         });

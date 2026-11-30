@@ -1,9 +1,10 @@
 package com.hamrahman.mylife.ui;
 
-import android.content.Context;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Handler;
 import android.text.InputType;
 import android.view.View;
@@ -14,12 +15,17 @@ import android.widget.TextView;
 
 import com.hamrahman.mylife.App;
 import com.hamrahman.mylife.core.Crypto;
+import com.hamrahman.mylife.core.Permissions;
 import com.hamrahman.mylife.core.Prefs;
 
 import java.util.concurrent.Executor;
 
-/** قفل برنامه: PIN و (در صورت موجود بودن) بیومتریک دستگاه. */
+/** قفل برنامه: PIN و بیومتریک واقعی با Android BiometricPrompt.
+ *  هیچ مسیر دیگری جز تأیید معتبر، قفل را باز نمیکند. */
 public class LockActivity extends BaseActivity {
+    private CancellationSignal bioSignal;
+    private boolean authenticating = false;
+
     @Override protected boolean skipLock() { return true; }
 
     @Override protected void onCreate(Bundle b) {
@@ -30,73 +36,118 @@ public class LockActivity extends BaseActivity {
         LinearLayout box = Ui.column(this);
         box.setPadding(Ui.dp(this, 24), Ui.dp(this, 48), Ui.dp(this, 24), Ui.dp(this, 24));
         LinearLayout card = Ui.card(this);
-        card.addView(Ui.tv(this, "همراه من", 26, Ui.TEXT, true));
-        TextView sub = Ui.tv(this, "برای دیدن اطلاعاتتان PIN را وارد کنید", 14, Ui.MUTED, false);
-        sub.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 18));
+        card.addView(Ui.icon(this, "◈", Ui.ACCENT, 34));
+        TextView h = Ui.title(this, "همراه من");
+        h.setPadding(0, Ui.dp(this, 10), 0, 0);
+        card.addView(h);
+        TextView sub = Ui.subtitle(this, "برای دیدن اطلاعاتتان هویت خود را تأیید کنید");
         card.addView(sub);
         final EditText pin = Ui.edit(this, "PIN", false);
         pin.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         card.addView(pin);
-        Button open = Ui.btn(this, "باز کردن", Ui.ACCENT);
+        Button open = Ui.btn(this, "باز کردن با PIN", Ui.ACCENT);
         open.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { unlock(pin.getText().toString()); }
         });
         card.addView(open);
-        if (Build.VERSION.SDK_INT >= 28) {
-            Button bio = Ui.ghostBtn(this, "ورود با اثر انگشت / چهره");
-            bio.setOnClickListener(new View.OnClickListener() {
+        final int bio = Permissions.biometric(this);
+        TextView status = Ui.caption(this, Permissions.biometricMessage(bio));
+        status.setPadding(0, Ui.dp(this, 10), 0, 0);
+        card.addView(status);
+        if (bio == 0) {
+            Button bioBtn = Ui.ghostBtn(this, "ورود با اثر انگشت / چهره");
+            bioBtn.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { tryBiometric(); }
             });
-            card.addView(bio);
+            card.addView(bioBtn);
         }
+        Button help = Ui.ghostBtn(this, "راهنمای دسترسیها");
+        help.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Permissions.openAppSettings(LockActivity.this); }
+        });
+        card.addView(help);
         box.addView(card);
         setContentView(box);
         Ui.rtl(box);
     }
 
+    @Override protected void onPause() {
+        if (bioSignal != null) { bioSignal.cancel(); bioSignal = null; }
+        authenticating = false;
+        super.onPause();
+    }
+
     private void unlock(String pin) {
         if (Crypto.checkPin(this, pin)) {
-            App.locked = false;
-            App.touch();
-            Prefs.put(getApplicationContext(), Prefs.KEY_LAST_UNLOCK, String.valueOf(System.currentTimeMillis()));
-            startActivity(new Intent(this, MainActivity.class));
-            finish();
+            granted();
         } else {
             Ui.toast(this, "PIN نادرست است");
         }
     }
 
+    /** تنها مسیر باز کردن قفل — یا PIN درست یا موفقیت BiometricPrompt. */
+    private void granted() {
+        App.locked = false;
+        App.touch();
+        Prefs.put(getApplicationContext(), Prefs.KEY_LAST_UNLOCK,
+                String.valueOf(System.currentTimeMillis()));
+        startActivity(new Intent(this, MainActivity.class));
+        finish();
+    }
+
     private void tryBiometric() {
-        if (Build.VERSION.SDK_INT < 28) return;
+        if (Build.VERSION.SDK_INT < 28 || Permissions.biometric(this) != 0 || authenticating) {
+            Ui.toast(this, Permissions.biometricMessage(Permissions.biometric(this)));
+            return;
+        }
+        final Executor ex = new Executor() {
+            public void execute(Runnable r) { r.run(); }
+        };
         try {
-            final android.hardware.biometrics.BiometricPrompt prompt =
+            authenticating = true;
+            android.hardware.biometrics.BiometricPrompt prompt =
                     new android.hardware.biometrics.BiometricPrompt.Builder(this)
                             .setTitle("همراه من")
                             .setSubtitle("تأیید هویت برای باز کردن")
-                            .setNegativeButton("استفاده از PIN", new Executor() {
-                                public void execute(Runnable r) { r.run(); }
-                            }, new android.content.DialogInterface.OnClickListener() {
-                                public void onClick(android.content.DialogInterface d, int i) { d.dismiss(); }
+                            .setNegativeButton("استفاده از PIN", ex, new DialogInterface.OnClickListener() {
+                                public void onClick(DialogInterface d, int i) { d.dismiss(); }
                             })
+                            .setAllowedAuthenticators(
+                                    android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
+                                            | android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK)
                             .build();
-            Executor ex = new Executor() { public void execute(Runnable r) { r.run(); } };
-            prompt.authenticate(new android.os.CancellationSignal(), ex,
+            bioSignal = new CancellationSignal();
+            prompt.authenticate(bioSignal, ex,
                     new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
-                        @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) {
+                        @Override public void onAuthenticationSucceeded(
+                                android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) {
+                            new Handler(getMainLooper()).post(new Runnable() {
+                                public void run() { granted(); }
+                            });
+                        }
+                        @Override public void onAuthenticationFailed() {
                             new Handler(getMainLooper()).post(new Runnable() {
                                 public void run() {
-                                    App.locked = false; App.touch();
-                                    startActivity(new Intent(LockActivity.this, MainActivity.class));
-                                    finish();
+                                    authenticating = false;
+                                    Ui.toast(LockActivity.this, "تشخیص هویت ناموفق بود — دوباره تلاش کنید");
                                 }
                             });
                         }
-                        @Override public void onAuthenticationError(int e, CharSequence m) {
-                            Ui.toast(LockActivity.this, "تشخیص هویت ناموفق بود");
+                        @Override public void onAuthenticationError(int code, CharSequence message) {
+                            new Handler(getMainLooper()).post(new Runnable() {
+                                public void run() {
+                                    authenticating = false;
+                                    String m = code == android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_NO_BIOMETRICS
+                                            ? "اثر انگشتی ثبت نشده است — از PIN استفاده کنید"
+                                            : "احراز هویت متوقف شد — از PIN استفاده کنید";
+                                    Ui.toast(LockActivity.this, m);
+                                }
+                            });
                         }
                     });
         } catch (Exception e) {
-            Ui.toast(this, "بیومتریک در این دستگاه در دسترس نیست");
+            authenticating = false;
+            Ui.toast(this, "بیومتریک در دسترس نیست — از PIN استفاده کنید");
         }
     }
 }

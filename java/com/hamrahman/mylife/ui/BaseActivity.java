@@ -66,27 +66,36 @@ public abstract class BaseActivity extends Activity {
         startActivity(i);
     }
 
-    /** یک صفحهٔ استاندارد با عنوان و دکمهٔ بازگشت */
+    /** نوار عنوان با هویت بصری یکپارچه — آیکن، عنوان، توضیح و بازگشت. */
     protected View header(String title, boolean back) {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setBackgroundColor(Ui.CARD);
-        bar.setPadding(Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14));
+        bar.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14));
+        TextView glyph = Ui.icon(this, "◈", Ui.ACCENT, 22);
+        glyph.setBackground(Ui.shape(Ui.ACCENT_SOFT, 12, this));
+        glyph.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8));
+        bar.addView(glyph);
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        texts.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 8), 0);
+        TextView t = Ui.title(this, title);
+        TextView s = Ui.caption(this, "دستیار شخصی همراه من");
+        texts.addView(t); texts.addView(s);
+        bar.addView(texts);
+
         if (back) {
-            ImageButton ib = new ImageButton(this);
-            ib.setImageResource(android.R.drawable.ic_media_previous);
-            ib.setBackgroundColor(Color.TRANSPARENT);
-            ib.setColorFilter(Ui.ACCENT);
-            ib.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)));
-            ib.setOnClickListener(new View.OnClickListener() {
+            TextView arrow = Ui.icon(this, "‹", Ui.ACCENT, 28);
+            arrow.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)));
+            arrow.setBackground(Ui.shape(Ui.CHIP, 12, this));
+            arrow.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { finish(); }
             });
-            bar.addView(ib);
+            bar.addView(arrow);
         }
-        TextView t = Ui.tv(this, title, 19, Ui.TEXT, true);
-        t.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        t.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
-        bar.addView(t);
         View line = new View(this);
         line.setBackgroundColor(Ui.LINE);
         return bar;

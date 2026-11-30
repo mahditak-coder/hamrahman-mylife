@@ -1,6 +1,7 @@
 package com.hamrahman.mylife.ui;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -10,10 +11,12 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.hamrahman.mylife.core.Crypto;
+import com.hamrahman.mylife.core.Permissions;
 import com.hamrahman.mylife.core.Prefs;
 
-/** راهاندازی اولیه — تنها یک بار، PIN اختصاصی مالک. */
+/** راهاندازی اولیه: توضیح دسترسیها، سپس ساخت PIN اختصاصی مالک. */
 public class SetupActivity extends BaseActivity {
+    private TextView permStatus;
     @Override protected boolean skipLock() { return true; }
 
     @Override protected void onCreate(Bundle b) {
@@ -22,14 +25,39 @@ public class SetupActivity extends BaseActivity {
         Ui.init(this);
         setTitle("راهاندازی همراه من");
         LinearLayout box = Ui.column(this);
-        box.setPadding(Ui.dp(this, 24), Ui.dp(this, 32), Ui.dp(this, 24), Ui.dp(this, 24));
+        box.setPadding(Ui.dp(this, 22), Ui.dp(this, 28), Ui.dp(this, 22), Ui.dp(this, 24));
+
         LinearLayout card = Ui.card(this);
-        card.addView(Ui.tv(this, "به همراه من خوش آمدید", 22, Ui.TEXT, true));
-        TextView sub = Ui.tv(this, "یک PIN شخصی برای محافظت از اطلاعاتتان بسازید. "
-                + "این PIN فقط روی همین دستگاه ذخیره میشود و در پشتیبان گنجانده نمیشود.", 14, Ui.MUTED, false);
-        sub.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        sub.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 18));
+        card.addView(Ui.icon(this, "◈", Ui.ACCENT, 34));
+        card.addView(Ui.title(this, "به همراه من خوش آمدید"));
+        TextView sub = Ui.subtitle(this, "دستیار شخصی شما بر روی همین دستگاه. "
+                + "هیچ حساب کاربری و سرور اجباری وجود ندارد.");
+        sub.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
         card.addView(sub);
+
+        card.addView(Ui.section(this, "دسترسیهای موردنیاز"));
+        permStatus = Ui.caption(this, "");
+        card.addView(permStatus);
+        if (Build.VERSION.SDK_INT >= 33) {
+            Button n = Ui.ghostBtn(this, "فعالسازی اعلانها");
+            n.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) {
+                    Prefs.putBool(SetupActivity.this, "perm_notif_requested", false);
+                    Permissions.requestNotifications(SetupActivity.this);
+                }
+            });
+            card.addView(n);
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            Button a = Ui.ghostBtn(this, "تنظیم زمانبندی دقیق یادآورها");
+            a.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { Permissions.openExactAlarmSettings(SetupActivity.this); }
+            });
+            card.addView(a);
+        }
+        card.addView(Ui.caption(this, "در صورت رد دسترسی، بقیهٔ قابلیتها آفلاین کار میکنند."));
+        updatePermStatus();
+
         final EditText p1 = Ui.edit(this, "PIN (حداقل ۴ رقم)", false);
         p1.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         final EditText p2 = Ui.edit(this, "تکرار PIN", false);
@@ -38,21 +66,43 @@ public class SetupActivity extends BaseActivity {
         Button go = Ui.btn(this, "ساختن PIN و آغاز", Ui.ACCENT);
         go.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
-                String a = p1.getText().toString(), bb = p2.getText().toString();
+                final String a = p1.getText().toString(), bb = p2.getText().toString();
                 if (a.length() < 4) { Ui.toast(SetupActivity.this, "PIN باید حداقل ۴ رقم باشد"); return; }
                 if (!a.equals(bb)) { Ui.toast(SetupActivity.this, "دو PIN یکسان نیستند"); return; }
-                Crypto.setPin(SetupActivity.this, a);
-                Prefs.putBool(SetupActivity.this, Prefs.KEY_PIN_LOCK, true);
-                Prefs.putBool(SetupActivity.this, Prefs.KEY_SETUP_DONE, true);
-                com.hamrahman.mylife.App.locked = false;
-                com.hamrahman.mylife.App.touch();
-                startActivity(new Intent(SetupActivity.this, MainActivity.class));
-                finish();
+                new Thread(new Runnable() {
+                    public void run() {
+                        Crypto.setPin(SetupActivity.this, a);
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                Prefs.putBool(SetupActivity.this, Prefs.KEY_PIN_LOCK, true);
+                                Prefs.putBool(SetupActivity.this, Prefs.KEY_SETUP_DONE, true);
+                                com.hamrahman.mylife.App.locked = false;
+                                com.hamrahman.mylife.App.touch();
+                                startActivity(new Intent(SetupActivity.this, MainActivity.class));
+                                finish();
+                            }
+                        });
+                    }
+                }).start();
             }
         });
         card.addView(go);
         box.addView(card);
         setContentView(box);
         Ui.rtl(box);
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(req, perms, results);
+        updatePermStatus();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        updatePermStatus();
+    }
+
+    private void updatePermStatus() {
+        if (permStatus != null) permStatus.setText(Permissions.statusLine(this));
     }
 }

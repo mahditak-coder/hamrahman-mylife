@@ -21,8 +21,10 @@ import com.hamrahman.mylife.core.BackupManager;
 import com.hamrahman.mylife.core.Crypto;
 import com.hamrahman.mylife.core.Db;
 import com.hamrahman.mylife.core.Models;
+import com.hamrahman.mylife.core.Permissions;
 import com.hamrahman.mylife.core.PersianDate;
 import com.hamrahman.mylife.core.Prefs;
+import com.hamrahman.mylife.core.SettingsGuard;
 
 import java.util.List;
 
@@ -31,6 +33,7 @@ public class SettingsActivity extends BaseActivity {
     private String pendingPassword;
     private boolean pendingIsExport;
     private LinearLayout root;
+    private boolean rendering = false;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -40,20 +43,30 @@ public class SettingsActivity extends BaseActivity {
         root.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
         ScrollView s = Ui.scroll(this); s.addView(root);
         LinearLayout outer = new LinearLayout(this);
-        outer.setOrientation(LinearLayout.VERTICAL); outer.setBackgroundColor(Ui.BG); outer.addView(s);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        Ui.gradientBackground(outer, this);
+        outer.addView(s);
         setContentView(outer); Ui.rtl(outer);
         render();
     }
 
-    @Override protected void onResume() { super.onResume(); if (root != null) render(); }
+    /** بدون render مجدد در onResume — اسپینرها فراخوانی post-selection دارند و حلقه ایجاد میکنند. */
+    @Override protected void onResume() { super.onResume(); }
 
     private void render() {
-        root.removeAllViews();
-        root.addView(security());
-        root.addView(appearance());
-        root.addView(ai());
-        root.addView(backup());
-        root.addView(info());
+        if (root == null || rendering) return;
+        rendering = true;
+        try {
+            root.removeAllViews();
+            root.addView(security());
+            root.addView(permissionsCard());
+            root.addView(appearance());
+            root.addView(ai());
+            root.addView(backup());
+            root.addView(info());
+        } finally {
+            rendering = false;
+        }
     }
 
     private View security() {
@@ -63,12 +76,27 @@ public class SettingsActivity extends BaseActivity {
         lock.setText("فعالسازی قفل با PIN"); lock.setTextColor(Ui.TEXT);
         lock.setChecked(Prefs.getBool(this, Prefs.KEY_PIN_LOCK, false));
         lock.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
-            public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
-                if (checked && !Crypto.hasPin(this$())) {
-                    Ui.toast(SettingsActivity.this, "ابتدا PIN بسازید"); lock.setChecked(false); return;
+            public void onCheckedChanged(final android.widget.CompoundButton v, final boolean checked) {
+                if (!checked) {
+                    Prefs.putBool(SettingsActivity.this, Prefs.KEY_PIN_LOCK, false);
+                    return;
                 }
-                Prefs.putBool(SettingsActivity.this, Prefs.KEY_PIN_LOCK, checked);
-                if (checked) com.hamrahman.mylife.App.locked = true;
+                new Thread(new Runnable() {
+                    public void run() {
+                        final boolean has = Crypto.hasPin(SettingsActivity.this);
+                        runOnUiThread(new Runnable() {
+                            public void run() {
+                                if (!has) {
+                                    Ui.toast(SettingsActivity.this, "ابتدا PIN بسازید");
+                                    v.setChecked(false);
+                                    return;
+                                }
+                                Prefs.putBool(SettingsActivity.this, Prefs.KEY_PIN_LOCK, true);
+                                com.hamrahman.mylife.App.locked = true;
+                            }
+                        });
+                    }
+                }).start();
             }
         });
         c.addView(lock);
@@ -95,8 +123,6 @@ public class SettingsActivity extends BaseActivity {
         return c;
     }
 
-    private android.content.Context this$() { return this; }
-
     private void changePin() {
         final EditText old = Ui.edit(this, "PIN فعلی", false);
         final EditText nw = Ui.edit(this, "PIN جدید", false);
@@ -106,13 +132,20 @@ public class SettingsActivity extends BaseActivity {
         new AlertDialog.Builder(this).setTitle("تغییر PIN").setView(b)
                 .setPositiveButton("ذخیره", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int i) {
-                        if (!Crypto.checkPin(SettingsActivity.this, old.getText().toString())) {
-                            Ui.toast(SettingsActivity.this, "PIN فعلی نادرست است"); return;
-                        }
-                        String p = nw.getText().toString();
-                        if (p.length() < 4) { Ui.toast(SettingsActivity.this, "PIN جدید کوتاه است"); return; }
-                        Crypto.setPin(SettingsActivity.this, p);
-                        Ui.toast(SettingsActivity.this, "PIN تغییر یافت");
+                        final String current = old.getText().toString(), next = nw.getText().toString();
+                        if (next.length() < 4) { Ui.toast(SettingsActivity.this, "PIN جدید کوتاه است"); return; }
+                        new Thread(new Runnable() {
+                            public void run() {
+                                final boolean valid = Crypto.checkPin(SettingsActivity.this, current);
+                                if (valid) Crypto.setPin(SettingsActivity.this, next);
+                                runOnUiThread(new Runnable() {
+                                    public void run() {
+                                        if (!valid) { Ui.toast(SettingsActivity.this, "PIN فعلی نادرست است"); return; }
+                                        Ui.toast(SettingsActivity.this, "PIN تغییر یافت");
+                                    }
+                                });
+                            }
+                        }).start();
                     }
                 }).setNegativeButton("لغو", null).show();
     }
@@ -130,12 +163,50 @@ public class SettingsActivity extends BaseActivity {
         sp.setAdapter(ad); sp.setSelection(sel);
         sp.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             public void onItemSelected(android.widget.AdapterView<?> p, View v, int i, long id) {
+                String stored = Prefs.get(SettingsActivity.this, Prefs.KEY_THEME, "system");
+                // اسپینر حتی هنگام مقداردهی اولیه فراخوانی post-selection میرساند.
+                if (!SettingsGuard.shouldApplyTheme(stored, vals[i])) return;
                 Prefs.put(SettingsActivity.this, Prefs.KEY_THEME, vals[i]);
+                Ui.init(SettingsActivity.this);
                 recreate();
             }
             public void onNothingSelected(android.widget.AdapterView<?> p) {}
         });
         c.addView(sp);
+        return c;
+    }
+
+    private View permissionsCard() {
+        LinearLayout c = Ui.card(this);
+        c.addView(Ui.section(this, "دسترسیها"));
+        c.addView(Ui.caption(this, Permissions.statusLine(this)));
+        Button n = Ui.ghostBtn(this, Permissions.notifications(this) ? "اعلانها: فعال" : "اعطای مجوز اعلان");
+        n.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (Permissions.notifications(SettingsActivity.this)) {
+                    Permissions.openNotificationSettings(SettingsActivity.this);
+                } else {
+                    Prefs.putBool(SettingsActivity.this, "perm_notif_requested", false);
+                    Permissions.requestNotifications(SettingsActivity.this);
+                }
+            }
+        });
+        c.addView(n);
+        Button a = Ui.ghostBtn(this, Permissions.exactAlarms(this) ? "زمانبندی دقیق: فعال" : "تنظیم زمانبندی دقیق");
+        a.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { Permissions.openExactAlarmSettings(SettingsActivity.this); }
+        });
+        c.addView(a);
+        int bio = Permissions.biometric(this);
+        Button b = Ui.ghostBtn(this, bio == 0 ? "بیومتریک: فعال" : "تنظیم اثر انگشت / PIN");
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if (Permissions.biometric(SettingsActivity.this) == 2) Permissions.openBiometricEnroll(SettingsActivity.this);
+                else Ui.toast(SettingsActivity.this, Permissions.biometricMessage(Permissions.biometric(SettingsActivity.this)));
+            }
+        });
+        c.addView(b);
+        c.addView(Ui.caption(this, "در صورت رد مجوز، بقیهٔ قابلیتها بدون مشکل کار میکنند."));
         return c;
     }
 
@@ -156,7 +227,15 @@ public class SettingsActivity extends BaseActivity {
         model.setText(Prefs.get(this, Prefs.KEY_AI_MODEL, ""));
         final EditText key = Ui.edit(this, "API Key", false);
         key.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        key.setText(""); key.setHint(Crypto.hasApiKey(this) ? "ذخیرهشده (برای تغییر وارد کنید)" : "وارد نشده");
+        key.setText(""); key.setHint("در حال بررسی…");
+        new Thread(new Runnable() {
+            public void run() {
+                final boolean has = Crypto.hasApiKey(SettingsActivity.this);
+                runOnUiThread(new Runnable() {
+                    public void run() { key.setHint(has ? "ذخیرهشده (برای تغییر وارد کنید)" : "وارد نشده"); }
+                });
+            }
+        }).start();
         final EditText limit = Ui.edit(this, "حداکثر درخواست در روز (۰ = نامحدود)", false);
         limit.setInputType(InputType.TYPE_CLASS_NUMBER);
         limit.setText(String.valueOf(Prefs.getInt(this, "ai_daily_limit", 0)));
@@ -229,6 +308,11 @@ public class SettingsActivity extends BaseActivity {
                         else BackupManager.pickImport(SettingsActivity.this);
                     }
                 }).setNegativeButton("لغو", null).show();
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(req, perms, results);
+        render();
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {

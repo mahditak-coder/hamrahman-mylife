@@ -39,10 +39,7 @@ public class MainActivity extends BaseActivity {
         if (!ready()) return;
         Ui.init(this);
         setTitle("همراه من");
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 71);
-        }
+        com.hamrahman.mylife.core.Permissions.requestNotifications(this);
         db = Db.get(this);
         root = Ui.column(this);
         root.setPadding(Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 90));
@@ -50,7 +47,7 @@ public class MainActivity extends BaseActivity {
         scroll.addView(root);
         LinearLayout outer = new LinearLayout(this);
         outer.setOrientation(LinearLayout.VERTICAL);
-        outer.setBackgroundColor(Ui.BG);
+        Ui.gradientBackground(outer, this);
         outer.addView(scroll, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         outer.addView(bottomNav());
         setContentView(outer);
@@ -69,25 +66,23 @@ public class MainActivity extends BaseActivity {
         nav.setBackgroundColor(Ui.CARD);
         nav.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8));
         nav.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 64)));
-        addNav(nav, "خانه", android.R.drawable.ic_dialog_email, MainActivity.class);
-        addNav(nav, "کارها", android.R.drawable.checkbox_on_background, TasksActivity.class);
-        addNav(nav, "عادتها", android.R.drawable.ic_menu_agenda, HabitsActivity.class);
-        addNav(nav, " یادداشت", android.R.drawable.ic_menu_edit, NotesActivity.class);
-        addNav(nav, "تنظیمات", android.R.drawable.ic_menu_manage, SettingsActivity.class);
+        addNav(nav, "خانه", "⌂", MainActivity.class);
+        addNav(nav, "کارها", "✓", TasksActivity.class);
+        addNav(nav, "عادتها", "◉", HabitsActivity.class);
+        addNav(nav, "یادداشت", "✎", NotesActivity.class);
+        addNav(nav, "تنظیمات", "⚙", SettingsActivity.class);
         return nav;
     }
 
-    private void addNav(LinearLayout nav, String label, int icon, final Class<?> cls) {
+    private void addNav(LinearLayout nav, String label, String glyph, final Class<?> cls) {
         LinearLayout b = new LinearLayout(this);
         b.setOrientation(LinearLayout.VERTICAL);
         b.setGravity(Gravity.CENTER);
         b.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1));
-        TextView iv = new TextView(this);
-        iv.setText(label);
-        iv.setTextSize(11);
-        iv.setTextColor(cls == MainActivity.class ? Ui.ACCENT : Ui.MUTED);
-        iv.setGravity(Gravity.CENTER);
-        b.addView(iv);
+        TextView iv = Ui.icon(this, glyph, cls == MainActivity.class ? Ui.ACCENT : Ui.ICON, 19);
+        TextView lb = Ui.caption(this, label);
+        lb.setTextColor(cls == MainActivity.class ? Ui.ACCENT : Ui.MUTED);
+        b.addView(iv); b.addView(lb);
         b.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 if (cls != MainActivity.class) { startActivity(new Intent(MainActivity.this, cls)); }
@@ -100,9 +95,7 @@ public class MainActivity extends BaseActivity {
         root.removeAllViews();
         String date = PersianDate.format(System.currentTimeMillis());
         String day = PersianDate.weekday(System.currentTimeMillis());
-        LinearLayout head = Ui.card(this);
-        head.addView(Ui.tv(this, "سلام، " + day + " " + date, 20, Ui.TEXT, true));
-        head.addView(Ui.tv(this, "امروز چه چیزی را پیش میبریم؟", 14, Ui.MUTED, false));
+        LinearLayout head = Ui.hero(this, "سلام، " + day + " " + date, "امروز چه چیزی را پیش میبریم؟");
         Button quick = Ui.btn(this, "＋ کار سریع", Ui.ACCENT);
         final Runnable refresh = new Runnable() { public void run() { render(); } };
         quick.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { quickAddTask(refresh); } });
@@ -208,7 +201,9 @@ public class MainActivity extends BaseActivity {
         cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(android.widget.CompoundButton v, boolean checked) {
                 db.setTaskDone(t.id, checked);
+                com.hamrahman.mylife.core.ReminderScheduler.cancelTask(MainActivity.this, t.id);
                 if (checked && !"none".equals(t.repeatRule)) com.hamrahman.mylife.core.RepeatEngine.next(db, t);
+                com.hamrahman.mylife.core.ReminderScheduler.reschedule(MainActivity.this);
                 refresh.run();
             }
         });

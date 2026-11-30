@@ -28,6 +28,9 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setAutoCancel(true);
         if (Build.VERSION.SDK_INT >= 21) b.setPriority(Notification.PRIORITY_HIGH);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        nm.notify(100 + intent.getIntExtra("id", 0), b.build());
+        int nid = 100 + intent.getIntExtra("id", 0);
+        // جلوگیری از اعلان تکراری هنگام راهاندازی مجدد یا دوباره زمانبندی
+        nm.cancel(nid);
+        nm.notify(nid, b.build());
     }
 }

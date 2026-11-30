@@ -3,6 +3,7 @@ package tests;
 import com.hamrahman.mylife.core.ActionParser;
 import com.hamrahman.mylife.core.Crypto;
 import com.hamrahman.mylife.core.PersianDate;
+import com.hamrahman.mylife.core.SettingsGuard;
 
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
@@ -28,6 +29,7 @@ public final class TestRunner {
         persianDates();
         backupCrypto();
         aiActions();
+        settingsGuards();
         System.out.println("\nJVM TESTS: PASS=" + pass + " FAIL=" + fail);
         if (fail > 0) System.exit(1);
     }
@@ -96,6 +98,17 @@ public final class TestRunner {
         try { Crypto.decryptBackup(java.util.Arrays.copyOf(blob, 30), correct); }
         catch (Exception e) { truncatedRejected = true; }
         ok("Truncated backup rejected", truncatedRejected);
+    }
+
+    private static void settingsGuards() {
+        ok("same theme selection does not recreate", !SettingsGuard.shouldApplyTheme("dark", "dark"));
+        ok("changed theme applies once", SettingsGuard.shouldApplyTheme("dark", "light"));
+        ok("null theme does not recreate", !SettingsGuard.shouldApplyTheme(null, "dark"));
+        ok("permission requested once", !SettingsGuard.shouldRequestPermission(true, false));
+        ok("permission requested when missing", SettingsGuard.shouldRequestPermission(false, false));
+        ok("granted permission not requested again", !SettingsGuard.shouldRequestPermission(false, true));
+        ok("past alarm not scheduled", !SettingsGuard.isFutureAlarm(1000L, 2000L));
+        ok("future alarm scheduled", SettingsGuard.isFutureAlarm(3000L, 2000L));
     }
 
     private static void aiActions() throws Exception {
