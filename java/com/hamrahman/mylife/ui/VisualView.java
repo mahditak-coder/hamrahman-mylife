@@ -37,13 +37,22 @@ public class VisualView extends WebView {
                 showFallback(c);
             }
         });
+        setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override public boolean onConsoleMessage(android.webkit.ConsoleMessage m) {
+                if (m != null && String.valueOf(m.message()).contains("Uncaught")) showFallback(getContext());
+                return true;
+            }
+        });
         loadUrl("file:///android_asset/visual/index.html?scene=" + scene);
     }
 
     private void showFallback(Context c) {
         if (fallback != null) return;
-        fallback = Ui.text(c, "نمایش سادهٔ " + "همراه من", 15, Ui.MUTED, false, android.view.Gravity.CENTER);
+        fallback = Ui.text(c, "نمایش سادهٔ همراه من", 15, Ui.MUTED, false, android.view.Gravity.CENTER);
         fallback.setBackgroundColor(Ui.CARD);
+        try { addView(fallback, new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT)); } catch (Exception ignored) {}
     }
 
     public View getFallback() { return fallback; }

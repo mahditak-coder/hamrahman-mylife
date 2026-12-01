@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
-/** محاسبهٔ آمار فقط از دادههای واقعی ذخیرهشده روی دستگاه. */
+/** محاسبهٔ آمار فقط از داده‌های واقعی ذخیره‌شده روی دستگاه. */
 public final class Stats {
     private Stats() {}
 

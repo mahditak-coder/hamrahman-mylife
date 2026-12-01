@@ -4,7 +4,7 @@ import android.content.Context;
 
 import java.util.Calendar;
 
-/** ساخت دورهٔ بعدی کارهای تکرارشونده پس از تکمیل — بدون از دست رفتن سابقه. */
+/** ساخت دورهٔ بعدی کار‌های تکرارشونده پس از تکمیل — بدون از دست رفتن سابقه. */
 public final class RepeatEngine {
     private RepeatEngine() {}
 

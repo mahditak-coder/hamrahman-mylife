@@ -1,173 +1,252 @@
 (function () {
-  var canvas = document.getElementById('scene');
-  var ctx = canvas.getContext('2d');
-  var label = document.getElementById('label');
-  var scene = 'dashboard';
-  var data = { title: 'همراه من', progress: 0, items: [] };
-  var reduced = false, power = false, dark = true;
-  var t = 0, raf = 0;
+  'use strict';
 
-  try {
-    var q = new URLSearchParams(location.search);
-    scene = q.get('scene') || 'dashboard';
-    var raw = window.HamrahBridge && window.HamrahBridge.getData();
-    if (raw) data = JSON.parse(raw);
-    reduced = !!(window.HamrahBridge && window.HamrahBridge.reducedMotion());
-    power = !!(window.HamrahBridge && window.HamrahBridge.powerSave());
-    dark = !(window.HamrahBridge && window.HamrahBridge.lightTheme());
-  } catch (e) { label.textContent = 'نمایش ساده'; }
+  /* لایهٔ خطاها: هر شکست قابل شناسایی است و صفحه خالی نمیماند. */
+  var ErrorHandler = {
+    errors: [],
+    capture: function (e) {
+      try { this.errors.push(String(e && e.message ? e.message : e)); } catch (x) {}
+      try { if (window.HamrahBridge && window.HamrahBridge.reportError) window.HamrahBridge.reportError(String(e)); } catch (x) {}
+    }
+  };
 
-  function resize() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = canvas.clientWidth * dpr;
-    canvas.height = canvas.clientHeight * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw();
-  }
+  /* خواندن داده فقط از رابط محدود Java —Without دسترسی مستقیم به SQLite. */
+  var Bridge = {
+    scene: 'dashboard', data: {title: 'همراه من', progress: 0, items: []},
+    reduced: false, power: false, dark: true,
+    read: function () {
+      try {
+        var q = (typeof location !== 'undefined' && location.search) ? location.search : '';
+        var m = /scene=([a-z]+)/.exec(q);
+        if (m) this.scene = m[1];
+        var b = window.HamrahBridge;
+        if (b) {
+          var raw = b.getData && b.getData();
+          if (raw) this.data = JSON.parse(raw);
+          this.reduced = !!(b.reducedMotion && b.reducedMotion());
+          this.power = !!(b.powerSave && b.powerSave());
+          this.dark = !(b.lightTheme && b.lightTheme());
+        }
+      } catch (e) { ErrorHandler.capture(e); }
+    }
+  };
 
-  function bg() {
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    var g = ctx.createLinearGradient(0, 0, w, h);
-    if (dark) { g.addColorStop(0, '#12213D'); g.addColorStop(1, '#1B3A6B'); }
-    else { g.addColorStop(0, '#E8F0FF'); g.addColorStop(1, '#F7FAFF'); }
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-  }
+  var ThemeController = {
+    get: function () {
+      return Bridge.dark
+        ? {bg1:'#12213D', bg2:'#1B3A6B', text:'#F0F5FD', muted:'#A8B8D2',
+           accent:'#5B8DFF', good:'#2BC79F', track:'rgba(255,255,255,.16)', image:'hero_dawn.webp'}
+        : {bg1:'#E8F0FF', bg2:'#F7FAFF', text:'#101B30', muted:'#5F7089',
+           accent:'#2E6BFF', good:'#0E9F7B', track:'rgba(30,79,209,.15)', image:'hero_dawn.webp'};
+    }
+  };
 
-  function cloud(x, y, s, alpha) {
-    ctx.save(); ctx.globalAlpha = alpha;
-    ctx.fillStyle = dark ? '#8FB4EE' : '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(x, y, s, 0, Math.PI * 2);
-    ctx.arc(x + s * .8, y + s * .15, s * .7, 0, Math.PI * 2);
-    ctx.arc(x - s * .8, y + s * .2, s * .6, 0, Math.PI * 2);
-    ctx.fill(); ctx.restore();
-  }
+  /* بارگذاری داراییهای محلی — کش شده وWithout درخواست شبکهای. */
+  var AssetManager = {
+    cache: {},
+    load: function (names, done) {
+      var left = names.length, self = this;
+      if (typeof Image === 'undefined' || !left) { done(); return; }
+      names.forEach(function (n) {
+        var im = new Image();
+        im.onload = function () { self.cache[n] = im; if (--left === 0) done(); };
+        im.onerror = function () { ErrorHandler.capture('asset ' + n); if (--left === 0) done(); };
+        im.src = n;
+      });
+    }
+  };
 
-  function horizon() {
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    ctx.fillStyle = dark ? 'rgba(10,18,36,.55)' : 'rgba(30,79,209,.10)';
-    ctx.beginPath(); ctx.moveTo(0, h * .72);
-    ctx.quadraticCurveTo(w * .5, h * .58, w, h * .74);
-    ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
-  }
+  /* کنترل حرکت: کاهش حرکت، حالت کممصرف و توقف در پسزمینه. */
+  var MotionController = {
+    raf: 0, t: 0, enabled: false,
+    init: function () { this.enabled = !Bridge.reduced && !Bridge.power; },
+    start: function (draw) {
+      var self = this;
+      if (!this.enabled) { draw(0); return; }
+      var loop = function () {
+        if (typeof document !== 'undefined' && document.hidden) { self.raf = 0; return; }
+        self.t++; draw(self.t);
+        self.raf = (typeof requestAnimationFrame !== 'undefined') ? requestAnimationFrame(loop) : 0;
+      };
+      loop();
+    },
+    stop: function () {
+      if (this.raf && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    },
+    refresh: function () { this.stop(); Bridge.read(); this.init(); }
+  };
 
-  function drawDashboard() {
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    bg(); horizon();
-    if (!reduced && !power) {
-      cloud(((t * .25 + w * .2) % (w + 160)) - 80, h * .3, 30, .10);
-      cloud(((t * .16 + w * .7) % (w + 200)) - 100, h * .42, 44, .07);
-    } else cloud(w * .72, h * .3, 36, .08);
-    var r = Math.min(w, h) * .26, cx = w * .5, cy = h * .52;
-    ctx.lineWidth = 8; ctx.lineCap = 'round';
-    ctx.strokeStyle = dark ? 'rgba(255,255,255,.16)' : 'rgba(30,79,209,.15)';
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = '#4C8DFF';
-    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2,
-        -Math.PI / 2 + Math.PI * 2 * (data.progress || 0) / 100); ctx.stroke();
-    ctx.fillStyle = dark ? '#EAF2FF' : '#12213D';
-    ctx.textAlign = 'center'; ctx.font = 'bold 28px Tahoma';
-    ctx.fillText((data.progress || 0) + '%', cx, cy + 9);
-    label.textContent = data.title || '';
-  }
+  var CanvasRenderer = {
+    ctx: null, c: null,
+    init: function (canvas) {
+      this.c = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.resize();
+    },
+    resize: function () {
+      if (!this.c || !this.ctx) return;
+      var dpr = (typeof devicePixelRatio !== 'undefined') ? Math.min(devicePixelRatio, 2) : 1;
+      var w = this.c.clientWidth || 360, h = this.c.clientHeight || 160;
+      this.c.width = w * dpr; this.c.height = h * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.w = w; this.h = h;
+    },
+    gradient: function (a, b) {
+      var g = this.ctx.createLinearGradient(0, 0, this.w, this.h);
+      g.addColorStop(0, a); g.addColorStop(1, b); return g;
+    },
+    image: function (name, alpha) {
+      var im = AssetManager.cache[name];
+      if (!im) return false;
+      this.ctx.save(); this.ctx.globalAlpha = alpha == null ? 0.35 : alpha;
+      this.ctx.drawImage(im, 0, 0, this.w, this.h); this.ctx.restore(); return true;
+    },
+    text: function (s, x, y, size, weight) {
+      this.ctx.fillStyle = ThemeController.get().text;
+      this.ctx.font = (weight || '400') + ' ' + size + 'px NotoNaskh, Tahoma, sans-serif';
+      this.ctx.textAlign = 'center'; this.ctx.fillText(String(s), x, y);
+    }
+  };
 
-  function drawHabits() {
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    bg();
-    var items = data.items || [];
-    for (var i = 0; i < items.length; i++) {
-      var x = w * (i + 1) / (items.length + 1), y = h * .72;
-      var grow = Math.min(1, (items[i].streak || 0) / 14);
-      ctx.strokeStyle = '#2BC79F'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 30 - grow * 46); ctx.stroke();
-      ctx.fillStyle = items[i].doneToday ? '#2BC79F' : (dark ? '#2A3B57' : '#DCE5F2');
-      for (var j = 0; j < 3; j++) {
-        ctx.beginPath(); ctx.ellipse(x + (j % 2 ? 12 : -12), y - 24 - j * 20 - grow * 18,
-            11, 6, j % 2 ? -.6 : .6, 0, Math.PI * 2); ctx.fill();
+  /* رندرر صحنهها — هر صحنه فقط از دادهٔ واقعی Bridge تغذیه میشود. */
+  var Scenes = {
+    dashboard: function (t) {
+      var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
+      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
+      r.image(th.image, 0.30);
+      var p = Bridge.data.progress || 0, cx = r.w / 2, cy = r.h / 2, rad = Math.min(r.w, r.h) * 0.27;
+      x.lineWidth = 8; x.lineCap = 'round'; x.strokeStyle = th.track;
+      x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.stroke();
+      x.strokeStyle = th.accent;
+      x.beginPath(); x.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p / 100); x.stroke();
+      r.text(p + '%', cx, cy + 8, 26, '700');
+      if (MotionController.enabled) {
+        x.fillStyle = th.muted; x.globalAlpha = 0.12;
+        var dx = ((t * 0.4) % (r.w + 120)) - 60;
+        x.beginPath(); x.arc(dx, r.h * 0.32, 26, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+      }
+    },
+    habits: function () {
+      var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
+      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
+      r.image('habit_garden.webp', 0.32);
+      var items = Bridge.data.items || [];
+      for (var i = 0; i < items.length; i++) {
+        var px = r.w * (i + 1) / (items.length + 1), grow = Math.min(1, (items[i].streak || 0) / 14);
+        x.strokeStyle = th.good; x.lineWidth = 3;
+        x.beginPath(); x.moveTo(px, r.h); x.lineTo(px, r.h - 24 - grow * 50); x.stroke();
+        x.fillStyle = items[i].doneToday ? th.good : th.track;
+        for (var j = 0; j < 3; j++) {
+          if (x.ellipse) { x.beginPath(); x.ellipse(px + (j % 2 ? 11 : -11), r.h - 26 - j * 18, 10, 6, 0.5, 0, Math.PI * 2); x.fill(); }
+          else { x.beginPath(); x.arc(px + (j % 2 ? 11 : -11), r.h - 26 - j * 18, 7, 0, Math.PI * 2); x.fill(); }
+        }
+      }
+    },
+    goals: function () {
+      var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
+      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
+      r.image('goal_path.webp', 0.34);
+      var items = Bridge.data.items || [];
+      for (var i = 0; i < Math.min(4, items.length); i++) {
+        var p = (items[i].progress || 0) / 100, px = r.w * (0.18 + i * 0.22), py = r.h * (0.78 - p * 0.36);
+        x.fillStyle = th.accent; x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.fill();
+      }
+    },
+    focus: function (t) {
+      var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
+      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
+      r.image('focus_sea.webp', 0.36);
+      x.strokeStyle = th.accent; x.lineWidth = 2;
+      for (var k = 0; k < 3; k++) {
+        x.beginPath();
+        for (var px = 0; px <= r.w; px += 8) {
+          var py = r.h * 0.55 + Math.sin(px / 38 + t / 40 + k) * (8 + k * 6);
+          if (px === 0) x.moveTo(px, py); else x.lineTo(px, py);
+        }
+        x.stroke();
+      }
+    },
+    review: function () {
+      var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
+      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
+      var items = Bridge.data.items || [], n = items.length || 1;
+      for (var i = 0; i < n; i++) {
+        var bh = Math.max(2, (items[i].value || 0) * r.h * 0.5 / 10);
+        x.fillStyle = th.accent; x.fillRect(r.w * (i + 0.5) / n - 6, r.h * 0.82 - bh, 12, bh);
+      }
+    },
+    map: function () {
+      var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
+      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
+      var items = Bridge.data.items || [], n = items.length || 1;
+      for (var i = 0; i < n; i++) {
+        var a = i / n * Math.PI * 2, px = r.w / 2 + Math.cos(a) * r.w * 0.25,
+            py = r.h / 2 + Math.sin(a) * r.h * 0.26;
+        x.fillStyle = th.accent; x.globalAlpha = 0.25;
+        x.beginPath(); x.arc(px, py, 20, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+        r.text(String(items[i].count || 0), px, py + 4, 12, '400');
       }
     }
-    label.textContent = 'رشد بر اساس استمرار واقعی';
-  }
+  };
 
-  function drawGoals() {
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    bg(); horizon();
-    var items = data.items || [];
-    for (var i = 0; i < Math.min(4, items.length); i++) {
-      var p = (items[i].progress || 0) / 100;
-      var x = w * (.18 + i * .22), y = h * (.72 - p * .35);
-      ctx.fillStyle = dark ? '#1B3A6B' : '#D6E4FA';
-      ctx.beginPath(); ctx.moveTo(x - 22, h * .78); ctx.lineTo(x + 22, h * .78);
-      ctx.lineTo(x, y); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#4C8DFF';
-      ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+  var SceneManager = {
+    current: 'dashboard',
+    set: function (name) { if (Scenes[name]) this.current = name; },
+    render: function (t) {
+      try { Scenes[this.current](t || 0); }
+      catch (e) { ErrorHandler.capture(e); Fallback.show(e); }
     }
-    label.textContent = 'مسیر پیشرفت واقعی';
-  }
+  };
 
-  function drawFocus() {
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    bg();
-    ctx.strokeStyle = 'rgba(76,141,255,.5)'; ctx.lineWidth = 2;
-    for (var k = 0; k < 3; k++) {
-      ctx.beginPath();
-      for (var x = 0; x <= w; x += 8) {
-        var y = h * .55 + Math.sin(x / 38 + t / 40 + k) * (10 + k * 7);
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  var Fallback = {
+    shown: false,
+    show: function (reason) {
+      if (this.shown) return;
+      this.shown = true;
+      var el = document.getElementById('label');
+      if (el) el.textContent = 'نمایش سادهٔ همراه من';
+    }
+  };
+
+  var PerformanceController = {
+    refresh: function (scene) {
+      Bridge.read();
+      if (scene) SceneManager.set(scene);
+      MotionController.refresh();
+      MotionController.start(function (t) { SceneManager.render(t); });
+      if (!MotionController.enabled) SceneManager.render(0);
+      SceneManager.set(scene);
+      SceneManager.render(0);
+    }
+  };
+
+  function boot() {
+    try {
+      var canvas = document.getElementById('scene');
+      if (!canvas || !canvas.getContext) { Fallback.show('no canvas'); return; }
+      CanvasRenderer.init(canvas);
+      Bridge.read();
+      SceneManager.set(Bridge.scene);
+      var label = document.getElementById('label');
+      if (label) label.textContent = Bridge.data.title || 'همراه من';
+      AssetManager.load(['hero_dawn.webp', 'habit_garden.webp', 'goal_path.webp', 'focus_sea.webp'], function () {
+        PerformanceController.refresh(Bridge.scene);
+      });
+      if (typeof window !== 'undefined') {
+        window.addEventListener('resize', function () { CanvasRenderer.resize(); SceneManager.render(0); });
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) MotionController.stop(); else PerformanceController.refresh(Bridge.scene);
+        });
       }
-      ctx.stroke();
-    }
-    label.textContent = data.title || 'اتاق تمرکز';
+    } catch (e) { ErrorHandler.capture(e); Fallback.show(e); }
   }
 
-  function drawReview() {
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    bg();
-    var items = data.items || [], n = items.length || 1;
-    for (var i = 0; i < n; i++) {
-      var bh = Math.max(2, (items[i].value || 0) * h * .5 / 10);
-      var x = w * (i + .5) / n - 6;
-      ctx.fillStyle = '#4C8DFF';
-      ctx.fillRect(x, h * .8 - bh, 12, bh);
-    }
-    label.textContent = 'روند ثبتشده';
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {Bridge:Bridge, SceneManager:SceneManager, Scenes:Scenes,
+      MotionController:MotionController, AssetManager:AssetManager,
+      ThemeController:ThemeController, CanvasRenderer:CanvasRenderer,
+      ErrorHandler:ErrorHandler, Fallback:Fallback, boot:boot};
   }
-
-  function drawMap() {
-    var w = canvas.clientWidth, h = canvas.clientHeight;
-    bg();
-    var items = data.items || [], n = items.length || 1;
-    for (var i = 0; i < n; i++) {
-      var a = i / n * Math.PI * 2, cx = w / 2 + Math.cos(a) * w * .25,
-          cy = h / 2 + Math.sin(a) * h * .26;
-      ctx.fillStyle = 'rgba(76,141,255,.25)';
-      ctx.beginPath(); ctx.arc(cx, cy, 20, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = dark ? '#EAF2FF' : '#12213D';
-      ctx.textAlign = 'center'; ctx.font = '12px Tahoma';
-      ctx.fillText(String(items[i].count || 0), cx, cy + 4);
-    }
-    label.textContent = 'حوزهها بر اساس دادههای ثبتشده';
-  }
-
-  function draw() {
-    if (scene === 'habits') drawHabits();
-    else if (scene === 'goals') drawGoals();
-    else if (scene === 'focus') drawFocus();
-    else if (scene === 'review') drawReview();
-    else if (scene === 'map') drawMap();
-    else drawDashboard();
-  }
-
-  function loop() {
-    if (document.hidden) { raf = 0; return; }
-    t++; draw();
-    if (!reduced && !power) raf = requestAnimationFrame(loop); else raf = 0;
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && !raf && !reduced && !power) loop();
-  });
-  window.addEventListener('resize', resize);
-  resize();
-  if (!reduced && !power) loop();
+  boot();
 })();

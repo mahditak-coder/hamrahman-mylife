@@ -4,7 +4,7 @@ import os, re, sqlite3, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA = os.path.join(ROOT, "java")
-APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.0.0.apk")
+APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.1.0.apk")
 PASS = FAIL = 0
 
 def ok(name, cond, extra=""):
@@ -75,7 +75,7 @@ ok("notifications hide content", "یک کار یا عادت منتظر شماس�
 ok("backup uses AES-GCM", "AES/GCM/NoPadding" in next(v for k, v in src.items() if k.endswith("Crypto.java")))
 ok("backup versioned", "VERSION = 1" in backup_src and "BACKUP_VERSION" in next(v for k, v in src.items() if k.endswith("Crypto.java")))
 ok("consent before AI", "موافقم فقط عناوین" in next(v for k, v in src.items() if k.endswith("AssistantActivity.java")))
-ok("AI preview before apply", "تأیید پیشنهادها" in next(v for k, v in src.items() if k.endswith("AssistantActivity.java")))
+ok("AI preview before apply", "تأیید پیشنهاد" in next(v for k, v in src.items() if k.endswith("AssistantActivity.java")))
 
 # ---------- 3b. v1.0.1 fixes ----------
 settings_src = next(v for k, v in src.items() if k.endswith("SettingsActivity.java"))
@@ -100,8 +100,17 @@ ok("inexact fallback present", "setAndAllowWhileIdle" in rem_src)
 ok("task reminder cancellation", "cancelTask" in rem_src and "cancelTask" in all_java)
 ok("duplicate notification prevented", "nm.cancel(nid)" in recv_src)
 build_src = open(os.path.join(ROOT, "scripts", "build-apk.sh")).read()
-ok("version bumped to 2.0.0", 'VNAME="${VNAME:-2.0.0}"' in build_src
-   and 'VCODE="${VCODE:-4}"' in build_src)
+ok("version bumped to 2.1.0", 'VNAME="${VNAME:-2.1.0}"' in build_src
+   and 'VCODE="${VCODE:-5}"' in build_src)
+ok("local Persian font bundled", all(os.path.exists(os.path.join(ROOT, "assets", "fonts", f))
+   for f in ("NotoNaskhArabic-Regular.ttf", "NotoNaskhArabic-Bold.ttf", "NOTICE.md")))
+ui_src_early = next(v for k, v in src.items() if k.endswith("ui/Ui.java"))
+ok("font used in native UI", "createFromAsset" in ui_src_early and "NotoNaskhArabic" in ui_src_early)
+ok("font used in WebView", "NotoNaskh" in open(os.path.join(ROOT, "assets", "visual", "style.css")).read())
+ok("art assets bundled", all(os.path.exists(os.path.join(ROOT, "assets", "visual", f))
+   for f in ("hero_dawn.webp", "habit_garden.webp", "goal_path.webp", "focus_sea.webp")))
+ok("scene manager real", "SceneManager" in open(os.path.join(ROOT, "assets", "visual", "app.js")).read())
+ok("visual engine node test available", os.path.exists(os.path.join(ROOT, "tests", "visual_engine.test.js")))
 ok("DB migrated to v2", "DB_VERSION = 2" in db_src and "onUpgrade" in db_src)
 ok("migration has no destructive SQL", not re.search(r'\b(DROP TABLE|DELETE FROM)\b', db_src))
 ok("visual assets present", all(os.path.exists(os.path.join(ROOT, "assets", "visual", f))

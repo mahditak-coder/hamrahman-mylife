@@ -15,7 +15,7 @@ import com.hamrahman.mylife.core.Stats;
 import java.util.ArrayList;
 import java.util.List;
 
-/** گزارشهای روزانه/هفتگی/ماهانه صرفاً بر اساس دادههای ثبتشده محلی. */
+/** گزارش‌های روزانه/هفتگی/ماهانه صرفاً بر اساس داده‌های ثبت‌شده محلی. */
 public class ReportsActivity extends BaseActivity {
     private Db db;
     private LinearLayout box;
@@ -35,7 +35,7 @@ public class ReportsActivity extends BaseActivity {
         outer.addView(tabs);
         box = Ui.column(this); outer.addView(box);
         s.addView(outer);
-        setThemedPage("تحلیل و گزارش", "گزارشهای واقعی از دادههای ثبتشده", s, null);
+        setThemedPage("تحلیل و گزارش", "گزارش‌های واقعی از داده‌های ثبت‌شده", s, null);
         render();
     }
 
@@ -60,16 +60,16 @@ public class ReportsActivity extends BaseActivity {
         }
         LinearLayout summary = Ui.card(this);
         summary.addView(Ui.tv(this, "خلاصهٔ " + (days == 7 ? "هفتهٔ اخیر" : "ماهٔ اخیر"), 17, Ui.TEXT, true));
-        summary.addView(Ui.tv(this, "کارهای تکمیلشده: " + Ui.PersianDateDigits(String.valueOf(taskSum)), 14, Ui.TEXT, false));
+        summary.addView(Ui.tv(this, "کار‌های تکمیل‌شده: " + Ui.PersianDateDigits(String.valueOf(taskSum)), 14, Ui.TEXT, false));
         summary.addView(Ui.tv(this, "ثبت انجام عادت: " + Ui.PersianDateDigits(String.valueOf(habitSum)), 14, Ui.TEXT, false));
-        summary.addView(Ui.tv(this, "کارهای عقبافتاده: " + Ui.PersianDateDigits(String.valueOf(db.overdueTasks().size())), 14, Ui.DANGER, false));
+        summary.addView(Ui.tv(this, "کار‌های عقب افتاده: " + Ui.PersianDateDigits(String.valueOf(db.overdueTasks().size())), 14, Ui.DANGER, false));
         int goals = 0;
         for (Models.Goal g : db.goals(false)) if (g.completed) goals++;
         summary.addView(Ui.tv(this, "اهداف محققشده: " + Ui.PersianDateDigits(String.valueOf(goals)), 14, Ui.OK, false));
         box.addView(summary);
 
         LinearLayout c1 = Ui.card(this);
-        c1.addView(Ui.tv(this, "تکمیل کارها بر حسب روز", 16, Ui.TEXT, true));
+        c1.addView(Ui.tv(this, "تکمیل کار‌ها بر حسب روز", 16, Ui.TEXT, true));
         ChartView ch1 = new ChartView(this, tv, labels, Ui.ACCENT);
         ch1.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 180)));
         c1.addView(ch1); box.addView(c1);
@@ -92,24 +92,24 @@ public class ReportsActivity extends BaseActivity {
         box.addView(c3);
 
         LinearLayout c4 = Ui.card(this);
-        c4.addView(Ui.tv(this, "تاریخ آخرین بهروزرسانی", 12, Ui.MUTED, false));
+        c4.addView(Ui.tv(this, "تاریخ آخرین به‌روزرسانی", 12, Ui.MUTED, false));
         c4.addView(Ui.tv(this, PersianDate.format(System.currentTimeMillis()), 14, Ui.TEXT, false));
         box.addView(c4);
 
         LinearLayout c5 = Ui.card(this);
-        c5.addView(Ui.section(this, "تمرکز، حال و تصمیمها"));
+        c5.addView(Ui.section(this, "تمرکز، حال و تصمیم‌ها"));
         long from2 = System.currentTimeMillis() - days * 86400000L;
         c5.addView(Ui.caption(this, "زمان تمرکز: " + Ui.PersianDateDigits((db.focusSeconds(from2,
                 System.currentTimeMillis()) / 60) + " دقیقه")));
         int energyCount = db.energyBetween(PersianDate.dateKey(from2),
                 PersianDate.dateKey(System.currentTimeMillis())).size();
         c5.addView(Ui.caption(this, "ثبت حال و انرژی: " + Ui.PersianDateDigits(String.valueOf(energyCount))));
-        c5.addView(Ui.caption(this, "تصمیمهای ثبتشده: " + Ui.PersianDateDigits(String.valueOf(db.decisions(null).size()))));
+        c5.addView(Ui.caption(this, "تصمیم‌های ثبت‌شده: " + Ui.PersianDateDigits(String.valueOf(db.decisions(null).size()))));
         if (energyCount == 0) c5.addView(Ui.caption(this, "در صورت نبود داده، صریحاً نبود آن نشان داده میشود."));
         box.addView(c5);
 
         LinearLayout c6 = Ui.card(this);
-        c6.addView(Ui.section(this, "خلاصهٔ مالی (دادهٔ ثبتشده)"));
+        c6.addView(Ui.section(this, "خلاصهٔ مالی (دادهٔ ثبت‌شده)"));
         long inc = db.financeTotal("income", from2, System.currentTimeMillis());
         long exp = db.financeTotal("expense", from2, System.currentTimeMillis());
         c6.addView(Ui.caption(this, "درآمد: " + Ui.PersianDateDigits((inc / 100) + " تومان")));

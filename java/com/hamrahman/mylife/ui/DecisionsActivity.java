@@ -16,7 +16,7 @@ import com.hamrahman.mylife.core.PersianDate;
 
 import java.util.List;
 
-/** دفتر تصمیم و تجربه — دلیل، گزینهها، نتیجه و درس آموختهٔ خود کاربر. */
+/** دفتر تصمیم و تجربه — دلیل، گزینه‌ها، نتیجه و درس آموختهٔ خود کاربر. */
 public class DecisionsActivity extends BaseActivity {
     private Db db;
     private LinearLayout list;
@@ -36,7 +36,7 @@ public class DecisionsActivity extends BaseActivity {
         list = Ui.column(this);
         outer.addView(list);
         s.addView(outer);
-        setThemedPage("دفتر تصمیم", "تصمیمهای مهم و تجربهٔ شما", s, null);
+        setThemedPage("دفتر تصمیم", "تصمیم‌های مهم و تجربهٔ شما", s, null);
         render();
     }
 
@@ -73,7 +73,7 @@ public class DecisionsActivity extends BaseActivity {
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M));
         final EditText title = Ui.edit(this, "عنوان تصمیم *", false);
         final EditText reason = Ui.edit(this, "چرا این تصمیم؟", true);
-        final EditText options = Ui.edit(this, "گزینههای بررسیشده", true);
+        final EditText options = Ui.edit(this, "گزینه‌های بررسیشده", true);
         final EditText outcome = Ui.edit(this, "نتیجه (بعداً میتوانید پر کنید)", true);
         final EditText lesson = Ui.edit(this, "درسی که گرفتید", true);
         if (existing != null) {

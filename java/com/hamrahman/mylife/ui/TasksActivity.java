@@ -26,7 +26,7 @@ import com.hamrahman.mylife.core.ReminderScheduler;
 import java.util.Calendar;
 import java.util.List;
 
-/** مدیریت کامل کارها: ایجاد، ویرایش، حذف، تکمیل، فیلتر و جستوجو. */
+/** مدیریت کامل کار‌ها: ایجاد، ویرایش، حذف، تکمیل، فیلتر و جستجو. */
 public class TasksActivity extends BaseActivity {
     private Db db;
     private LinearLayout list;
@@ -37,13 +37,13 @@ public class TasksActivity extends BaseActivity {
         super.onCreate(b);
         if (!ready()) return;
         Ui.init(this);
-        setTitle("کارها");
+        setTitle("کار‌ها");
         db = Db.get(this);
         ScrollView scroll = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
 
-        EditText search = Ui.edit(this, "جستوجو در کارها…", false);
+        EditText search = Ui.edit(this, "جستجو در کار‌ها…", false);
         search.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b2, int c) {}
             public void onTextChanged(CharSequence s, int a, int b2, int c) { query = s.toString(); render(); }
@@ -54,7 +54,7 @@ public class TasksActivity extends BaseActivity {
         LinearLayout filters = new LinearLayout(this);
         filters.setOrientation(LinearLayout.HORIZONTAL);
         addFilter(filters, "فعال", "active"); addFilter(filters, "امروز", "today");
-        addFilter(filters, "عقبافتاده", "overdue"); addFilter(filters, "انجامشده", "done");
+        addFilter(filters, "عقب افتاده", "overdue"); addFilter(filters, "انجام‌شده", "done");
         outer.addView(filters);
 
         Button add = Ui.btn(this, "افزودن کار جدید", Ui.ACCENT);
@@ -63,7 +63,7 @@ public class TasksActivity extends BaseActivity {
         list = Ui.column(this);
         outer.addView(list);
         scroll.addView(outer);
-        setThemedPage("کارها", "مدیریت کارها، اولویتها و یادآورها", scroll, null);
+        setThemedPage("کار‌ها", "مدیریت کار‌ها، اولویت‌ها و یادآور‌ها", scroll, null);
         render();
     }
 
@@ -162,7 +162,7 @@ public class TasksActivity extends BaseActivity {
         box.setPadding(Ui.dp(this, 20), Ui.dp(this, 12), Ui.dp(this, 20), Ui.dp(this, 12));
         final EditText title = Ui.edit(this, "عنوان کار *", false);
         final EditText notes = Ui.edit(this, "توضیحات", true);
-        final EditText tags = Ui.edit(this, "برچسبها (با کاما جدا کنید)", false);
+        final EditText tags = Ui.edit(this, "برچسب‌ها (با کاما جدا کنید)", false);
         if (existing != null) {
             title.setText(existing.title); notes.setText(existing.notes); tags.setText(existing.tags);
         }

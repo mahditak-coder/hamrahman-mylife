@@ -48,14 +48,14 @@ public class AssistantActivity extends BaseActivity {
         outer.addView(input);
         consent = new CheckBox(this);
         consent.setTextColor(Ui.TEXT);
-        consent.setText("موافقم فقط عناوین کارها/عادتها/اهداف (بدون محتوای یادداشتهای قفلشده) به API ارسال شود");
+        consent.setText("موافقم فقط عناوین کار‌ها/عادت‌ها/اهداف (بدون محتوای یادداشت‌های قفلشده) به API ارسال شود");
         consent.setChecked(false);
         outer.addView(consent);
         outer.addView(Ui.caption(this, "انتخاب اطلاعات مجاز برای ارسال:"));
-        cbTasks = dataBox("عناوین کارها", true);
-        cbHabits = dataBox("عناوین عادتها", true);
+        cbTasks = dataBox("عناوین کار‌ها", true);
+        cbHabits = dataBox("عناوین عادت‌ها", true);
         cbGoals = dataBox("عناوین اهداف", true);
-        cbNotes = dataBox("عناوین یادداشتهای غیرقفلشده", false);
+        cbNotes = dataBox("عناوین یادداشت‌های غیرقفلشده", false);
         Button send = Ui.btn(this, "دریافت پیشنهاد", Ui.ACCENT);
         send.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { run(); } });
         outer.addView(send);
@@ -66,7 +66,7 @@ public class AssistantActivity extends BaseActivity {
             public void onClick(View v) { startActivity(new Intent(AssistantActivity.this, SettingsActivity.class)); }
         });
         outer.addView(settings);
-        TextView note = Ui.tv(this, "توجه: بدون اینترنت یا بدون تنظیم کلید، دستیار غیرفعال است و بقیهٔ برنامه عادی کار میکند.", 12, Ui.MUTED, false);
+        TextView note = Ui.tv(this, "توجه: بدون اینترنت یا بدون تنظیم کلید، دستیار غیر‌فعال است و بقیهٔ برنامه عادی کار میکند.", 12, Ui.MUTED, false);
         outer.addView(note);
         s.addView(outer);
         setThemedPage("دستیار هوشمند", "کاملاً اختیاری و تحت کنترل شما", s, null);
@@ -89,8 +89,8 @@ public class AssistantActivity extends BaseActivity {
 
     private void refreshStatus() {
         String s;
-        if (!Prefs.getBool(this, Prefs.KEY_AI_ENABLED, false)) s = "دستیار غیرفعال است.";
-        else if (!AiClient.online(this)) s = "اینترنت در دسترس نیست — بقیهٔ قابلیتها آفلاین کار میکنند.";
+        if (!Prefs.getBool(this, Prefs.KEY_AI_ENABLED, false)) s = "دستیار غیر‌فعال است.";
+        else if (!AiClient.online(this)) s = "اینترنت در دسترس نیست — بقیهٔ قابلیت‌ها آفلاین کار میکنند.";
         else if (!AiClient.ready(this)) s = "تنظیمات API ناقص است (کلید / آدرس / مدل).";
         else s = "دستیار آماده است.";
         status.setText(s);
@@ -100,7 +100,7 @@ public class AssistantActivity extends BaseActivity {
         final String text = input.getText().toString().trim();
         if (text.length() == 0) { Ui.toast(this, "متن خود را وارد کنید"); return; }
         if (!consent.isChecked()) { Ui.toast(this, "برای ارسال اطلاعات باید موافقت کنید"); return; }
-        if (!Prefs.getBool(this, Prefs.KEY_AI_ENABLED, false)) { Ui.toast(this, "دستیار در تنظیمات غیرفعال است"); return; }
+        if (!Prefs.getBool(this, Prefs.KEY_AI_ENABLED, false)) { Ui.toast(this, "دستیار در تنظیمات غیر‌فعال است"); return; }
         if (!AiClient.online(this)) { Ui.toast(this, "دستگاه آفلاین است"); return; }
         if (!AiClient.ready(this)) { Ui.toast(this, "تنظیمات API ناقص است"); return; }
         status.setText("در حال دریافت پیشنهاد…");
@@ -141,14 +141,14 @@ public class AssistantActivity extends BaseActivity {
     private void showPreview(final List<ActionParser.Action> actions) {
         status.setText("پیشنهاد آماده شد");
         if (actions.isEmpty()) { Ui.toast(this, "پیشنهادی برای اعمال وجود ندارد"); return; }
-        StringBuilder b = new StringBuilder("پیشنهادها (هیچ تغییری تا تأیید شما اعمال نمیشود):\n\n");
+        StringBuilder b = new StringBuilder("پیشنهاد‌ها (هیچ تغییری تا تأیید شما اعمال نمیشود):\n\n");
         for (int i = 0; i < actions.size(); i++) b.append(i + 1).append(". ").append(actions.get(i).display()).append("\n");
-        new AlertDialog.Builder(this).setTitle("تأیید پیشنهادها")
+        new AlertDialog.Builder(this).setTitle("تأیید پیشنهاد‌ها")
                 .setMessage(b.toString())
                 .setPositiveButton("اعمال همه", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int i) {
                         AiTools.apply(AssistantActivity.this, actions);
-                        Ui.toast(AssistantActivity.this, "پیشنهادها اعمال شد");
+                        Ui.toast(AssistantActivity.this, "پیشنهاد‌ها اعمال شد");
                         status.setText("اعمال شد");
                     }
                 })

@@ -13,7 +13,7 @@ import com.hamrahman.mylife.core.Models;
 
 import java.util.List;
 
-/** جستوجوی سراسری واقعی در کارها، یادداشتها، صندوق ورودی، اهداف، تصمیمها و رویدادها. */
+/** جستجوی سراسری واقعی در کار‌ها، یادداشت‌ها، صندوق ورودی، اهداف، تصمیم‌ها و رویداد‌ها. */
 public class SearchActivity extends BaseActivity {
     private Db db;
     private LinearLayout results;
@@ -22,13 +22,13 @@ public class SearchActivity extends BaseActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!ready()) return;
-        Ui.init(this); setTitle("جستوجو");
+        Ui.init(this); setTitle("جستجو");
         db = Db.get(this);
         ScrollView s = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
-        query = Ui.edit(this, "جستوجو در همهٔ اطلاعات…", false);
+        query = Ui.edit(this, "جستجو در همهٔ اطلاعات…", false);
         query.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence x, int a, int b, int c) {}
             public void onTextChanged(CharSequence x, int a, int b, int c) { search(); }
@@ -38,7 +38,7 @@ public class SearchActivity extends BaseActivity {
         results = Ui.column(this);
         outer.addView(results);
         s.addView(outer);
-        setThemedPage("جستوجوی سراسری", "همهٔ اطلاعات محلی در یک جستوجو", s, null);
+        setThemedPage("جستجوی سراسری", "همهٔ اطلاعات محلی در یک جستجو", s, null);
         search();
     }
 
@@ -46,8 +46,8 @@ public class SearchActivity extends BaseActivity {
         results.removeAllViews();
         String q = query.getText().toString().trim();
         if (q.length() == 0) {
-            results.addView(Ui.emptyState(this, R.drawable.ic_assistant, "چه چیزی را جستوجو میکنید؟",
-                    "جستوجو فقط روی اطلاعات خودتان و آفلاین انجام میشود"));
+            results.addView(Ui.emptyState(this, R.drawable.ic_assistant, "چه چیزی را جستجو میکنید؟",
+                    "جستجو فقط روی اطلاعات خودتان و آفلاین انجام میشود"));
             return;
         }
         int count = 0;
@@ -70,7 +70,7 @@ public class SearchActivity extends BaseActivity {
             results.addView(result("رویداد", e.title, CalendarActivity.class)); count++;
         }
         if (count == 0) results.addView(Ui.emptyState(this, R.drawable.ic_notes,
-                "نتیجهای یافت نشد", "عبارت دیگری امتحان کنید"));
+                "نتیج‌های یافت نشد", "عبارت دیگری امتحان کنید"));
     }
 
     private boolean hit(String a, String b, String q) {

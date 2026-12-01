@@ -20,7 +20,7 @@ import com.hamrahman.mylife.core.PersianDate;
 
 import java.util.List;
 
-/** دفترچه یادداشت شخصی: سریع، دستهبندی، جستوجو، سنجاق، قفل و آرشیو. */
+/** دفترچه یادداشت شخصی: سریع، دستهبندی، جستجو، سنجاق، قفل و آرشیو. */
 public class NotesActivity extends BaseActivity {
     private Db db;
     private LinearLayout list;
@@ -35,7 +35,7 @@ public class NotesActivity extends BaseActivity {
         ScrollView s = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
-        EditText search = Ui.edit(this, "جستوجو در یادداشت ها…", false);
+        EditText search = Ui.edit(this, "جستجو در یادداشت ها…", false);
         search.addTextChangedListener(new android.text.TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b2, int c) {}
             public void onTextChanged(CharSequence s, int a, int b2, int c) { query = s.toString(); render(); }
@@ -61,7 +61,7 @@ public class NotesActivity extends BaseActivity {
         List<Models.Note> notes = db.notes(archived, query);
         if (notes.isEmpty()) {
             list.addView(Ui.emptyState(this, com.hamrahman.mylife.R.drawable.ic_notes,
-                    "یادداشتی یافت نشد", "یک یادداشت جدید بنویسید یا جستوجو را تغییر دهید"));
+                    "یادداشتی یافت نشد", "یک یادداشت جدید بنویسید یا جستجو را تغییر دهید"));
             return;
         }
         for (final Models.Note n : notes) list.addView(card(n));

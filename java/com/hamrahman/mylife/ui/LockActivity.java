@@ -61,7 +61,7 @@ public class LockActivity extends BaseActivity {
             });
             card.addView(bioBtn);
         }
-        Button help = Ui.ghostBtn(this, "راهنمای دسترسیها");
+        Button help = Ui.ghostBtn(this, "راهنمای دسترسی‌ها");
         help.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { Permissions.openAppSettings(LockActivity.this); }
         });
@@ -85,7 +85,7 @@ public class LockActivity extends BaseActivity {
         }
     }
 
-    /** تنها مسیر باز کردن قفل — یا PIN درست یا موفقیت BiometricPrompt. */
+    /** تن‌ها مسیر باز کردن قفل — یا PIN درست یا موفقیت BiometricPrompt. */
     private void granted() {
         App.locked = false;
         App.touch();

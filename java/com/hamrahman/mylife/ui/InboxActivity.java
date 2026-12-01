@@ -130,7 +130,7 @@ public class InboxActivity extends BaseActivity {
     private void render() {
         list.removeAllViews();
         List<InboxItem> items = db.inbox(false, null);
-        list.addView(Ui.section(this, "ورودیها (" + Ui.PersianDateDigits(String.valueOf(items.size())) + ")"));
+        list.addView(Ui.section(this, "ورودی‌ها (" + Ui.PersianDateDigits(String.valueOf(items.size())) + ")"));
         if (items.isEmpty()) {
             list.addView(Ui.emptyState(this, R.drawable.ic_notes, "صندوق خالی است",
                     "هر فکری را سریع بنویسید، بعداً آن را مرتب میکنید"));
@@ -151,7 +151,7 @@ public class InboxActivity extends BaseActivity {
         if (i.body.length() > 0 && !i.body.equals(i.title))
             c.addView(Ui.caption(this, i.body.length() > 140 ? i.body.substring(0, 140) + "…" : i.body));
         c.addView(Ui.caption(this, PersianDate.formatShort(i.createdAt)
-                + (i.status == 1 ? "  ·  تبدیلشده" : "")));
+                + (i.status == 1 ? "  ·  تبدیل‌شده" : "")));
         LinearLayout acts = Ui.row(this);
         acts.addView(Ui.iconButton(this, R.drawable.ic_tasks, "کار", false, new View.OnClickListener() {
             public void onClick(View v) { convert(i, "task"); }

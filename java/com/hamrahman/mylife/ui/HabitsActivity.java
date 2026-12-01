@@ -46,7 +46,7 @@ public class HabitsActivity extends BaseActivity {
         list = Ui.column(this);
         outer.addView(list);
         scroll.addView(outer);
-        setThemedPage("عادتها", "استمرار و تاریخچه عادتها", scroll, null);
+        setThemedPage("عادت‌ها", "استمرار و تاریخچه عادت‌ها", scroll, null);
         render();
     }
 
@@ -58,7 +58,7 @@ public class HabitsActivity extends BaseActivity {
         if (habits.isEmpty()) {
             list.addView(Ui.emptyState(this, com.hamrahman.mylife.R.drawable.ic_habits,
                     showArchived ? "آرشیو خالی است" : "هنوز عادتی تعریف نکردهاید",
-                    "یک عادت ساده با روزهای مشخص بسازید"));
+                    "یک عادت ساده با روز‌های مشخص بسازید"));
             return;
         }
         String key = PersianDate.dateKey(System.currentTimeMillis());
@@ -107,7 +107,7 @@ public class HabitsActivity extends BaseActivity {
         pause.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 db.setHabitPause(h.id, System.currentTimeMillis() + 7L * 86400000L);
-                Ui.toast(HabitsActivity.this, "عادت به آرامی متوقف شد؛ هیچ تاریخچهای حذف نشد");
+                Ui.toast(HabitsActivity.this, "عادت به آرامی متوقف شد؛ هیچ تاریخچ‌های حذف نشد");
             }
         });
         Button ease = Ui.ghostBtn(this, "کاهش سختی");
@@ -160,7 +160,7 @@ public class HabitsActivity extends BaseActivity {
         final CheckBox daily = new CheckBox(this); daily.setText("عادت روزانه (در غیر این صورت هفتگی)");
         daily.setChecked(existing == null || existing.daily); daily.setTextColor(Ui.TEXT);
         box.addView(daily);
-        box.addView(Ui.tv(this, "روزهای هفته", 12, Ui.MUTED, true));
+        box.addView(Ui.tv(this, "روز‌های هفته", 12, Ui.MUTED, true));
         final String[] dn = {"شنبه", "یکشنبه", "دوشنبه", "سهشنبه", "چهارشنبه", "پنجشنبه", "جمعه"};
         final CheckBox[] days = new CheckBox[7];
         LinearLayout drow = new LinearLayout(this); drow.setOrientation(LinearLayout.HORIZONTAL);

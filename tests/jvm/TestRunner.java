@@ -125,7 +125,7 @@ public final class TestRunner {
         Models.Task normal = new Models.Task();
         normal.id = 2; normal.title = "عادی"; normal.priority = 1; normal.dueAt = 9000;
         Models.Task done = new Models.Task();
-        done.id = 3; done.title = "انجامشده"; done.done = true; done.priority = 3;
+        done.id = 3; done.title = "انجام‌شده"; done.done = true; done.priority = 3;
         tasks.add(normal); tasks.add(done); tasks.add(urgent);
         Planner.Result r = Planner.build(tasks, 480, 5000);
         ok("planner skips completed task", r.slots.size() == 2);

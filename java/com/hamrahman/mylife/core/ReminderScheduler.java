@@ -11,8 +11,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** یادآوریهای محلی واقعی: AlarmManager + BroadcastReceiver، بدون سرویس خارجی.
- *  محتوای اعلانها حساس نیست و عنوان کارها در آنها افشا نمیشود. */
+/** یادآوری‌های محلی واقعی: AlarmManager + BroadcastReceiver، بدون سرویس خارجی.
+ *  محتوای اعلان‌ها حساس نیست و عنوان کار‌ها در آن‌ها افشا نمیشود. */
 public final class ReminderScheduler {
     private ReminderScheduler() {}
     private static final String IDS = "alarm_ids";
@@ -94,7 +94,7 @@ public final class ReminderScheduler {
             if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             else am.setExact(AlarmManager.RTC_WAKEUP, at, pi);
         } else {
-            // بدون مجوز زمانبندی دقیق، یادآور هنوز کار میکند (کمترین تأخیر مجاز سیستم).
+            // بدون مجوز زمان بندی دقیق، یادآور هنوز کار میکند (کمترین تأخیر مجاز سیستم).
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         }
         Set<String> ids = load(c);

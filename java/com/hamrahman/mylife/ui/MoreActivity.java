@@ -8,12 +8,12 @@ import android.widget.ScrollView;
 
 import com.hamrahman.mylife.R;
 
-/** درجهای ساده برای دسترسی به تمام بخشها بدون شلوغ کردن ناوبری اصلی. */
+/** درج‌های ساده برای دسترسی به تمام بخش‌ها بدون شلوغ کردن ناوبری اصلی. */
 public class MoreActivity extends BaseActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!ready()) return;
-        Ui.init(this); setTitle("همهٔ بخشها");
+        Ui.init(this); setTitle("همهٔ بخش‌ها");
         ScrollView s = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
@@ -27,14 +27,14 @@ public class MoreActivity extends BaseActivity {
         row(grid, "دفتر تصمیم", R.drawable.ic_notes, DecisionsActivity.class);
         row(grid, "نقشهٔ زندگی", R.drawable.ic_goals, LifeMapActivity.class);
         row(grid, "امور مالی", R.drawable.ic_reports, FinanceActivity.class);
-        row(grid, "جستوجوی سراسری", R.drawable.ic_assistant, SearchActivity.class);
+        row(grid, "جستجوی سراسری", R.drawable.ic_assistant, SearchActivity.class);
         row(grid, "تقویم", R.drawable.ic_calendar, CalendarActivity.class);
-        row(grid, "گزارشها", R.drawable.ic_reports, ReportsActivity.class);
+        row(grid, "گزارش‌ها", R.drawable.ic_reports, ReportsActivity.class);
         row(grid, "اهداف", R.drawable.ic_goals, GoalsActivity.class);
         row(grid, "یادداشت ها", R.drawable.ic_notes, NotesActivity.class);
         outer.addView(grid);
         s.addView(outer);
-        setThemedPage("همهٔ بخشها", "همیشه میدانید کجا بروید", s, null);
+        setThemedPage("همهٔ بخش‌ها", "همیشه میدانید کجا بروید", s, null);
     }
 
     private void row(LinearLayout host, String label, int icon, final Class<?> cls) {

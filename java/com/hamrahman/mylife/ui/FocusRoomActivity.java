@@ -66,7 +66,7 @@ public class FocusRoomActivity extends BaseActivity {
         sound.setText("اعلان صوتی پایان جلسه"); sound.setTextColor(Ui.TEXT);
         sound.setChecked(Prefs.getBool(this, "focus_sound", true));
         room.addView(sound);
-        room.addView(Ui.caption(this, "در حالت کمحرکت، جلوههای اضافی متوقف میشوند."));
+        room.addView(Ui.caption(this, "در حالت کمحرکت، جلوه‌های اضافی متوقف میشوند."));
         outer.addView(room);
         LinearLayout history = Ui.column(this);
         outer.addView(history);
@@ -187,7 +187,7 @@ public class FocusRoomActivity extends BaseActivity {
         List<Models.FocusSession> sessions = db.focusSessions(
                 PersianDate.startOfToday() - 7L * 86400000L, System.currentTimeMillis() + 86400000L);
         if (sessions.isEmpty()) {
-            host.addView(Ui.emptyState(this, R.drawable.ic_habits, "جلسهای ثبت نشده",
+            host.addView(Ui.emptyState(this, R.drawable.ic_habits, "جلس‌های ثبت نشده",
                     "یک جلسهٔ کوتاه آغاز کنید"));
             return;
         }

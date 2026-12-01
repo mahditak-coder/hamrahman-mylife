@@ -28,7 +28,7 @@ import com.hamrahman.mylife.core.SettingsGuard;
 
 import java.util.List;
 
-/** تنظیمات امنیت، ظاهر، دستیار و پشتیبانگیری. */
+/** تنظیمات امنیت، ظاهر، دستیار و پشتیبان گیری. */
 public class SettingsActivity extends BaseActivity {
     private String pendingPassword;
     private boolean pendingIsExport;
@@ -43,11 +43,11 @@ public class SettingsActivity extends BaseActivity {
         root = Ui.column(this);
         root.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
         ScrollView s = Ui.scroll(this); s.addView(root);
-        setThemedPage("تنظیمات", "امنیت، دسترسیها و پشتیبان", s, null);
+        setThemedPage("تنظیمات", "امنیت، دسترسی‌ها و پشتیبان", s, null);
         render();
     }
 
-    /** بدون render مجدد در onResume — اسپینرها فراخوانی post-selection دارند و حلقه ایجاد میکنند. */
+    /** بدون render مجدد در onResume — اسپینر‌ها فراخوانی post-selection دارند و حلقه ایجاد میکنند. */
     @Override protected void onResume() { super.onResume(); }
 
     private void render() {
@@ -102,7 +102,7 @@ public class SettingsActivity extends BaseActivity {
         changePin.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { changePin(); } });
         c.addView(changePin);
         c.addView(Ui.tv(this, "قفل خودکار (دقیقه)", 12, Ui.MUTED, true));
-        final String[] mins = {"غیرفعال", "۱", "۳", "۵", "۱۰", "۳۰"};
+        final String[] mins = {"غیر‌فعال", "۱", "۳", "۵", "۱۰", "۳۰"};
         final int[] vals = {0, 1, 3, 5, 10, 30};
         int sel = 0; int cur = Prefs.getInt(this, Prefs.KEY_AUTO_LOCK, 5);
         for (int i = 0; i < vals.length; i++) if (vals[i] == cur) sel = i;
@@ -150,10 +150,10 @@ public class SettingsActivity extends BaseActivity {
 
     private View visualCard() {
         LinearLayout c = Ui.card(this);
-        c.addView(Ui.section(this, "تجربه و جلوهها"));
+        c.addView(Ui.section(this, "تجربه و جلوه‌ها"));
         String[] keys = {Prefs.KEY_REDUCE_MOTION, Prefs.KEY_POWER_SAVE,
                 Prefs.KEY_HARD_DAY, "energy_enabled"};
-        String[] labels = {"کاهش حرکت و انیمیشن", "حالت کممصرف (جلوهها متوقف)",
+        String[] labels = {"کاهش حرکت و انیمیشن", "حالت کم‌مصرف (جلوه‌ها متوقف)",
                 "حالت روز سخت", "فعالسازی ثبت حال و انرژی"};
         boolean[] defaults = {false, false, false, true};
         for (int i = 0; i < keys.length; i++) {
@@ -200,10 +200,10 @@ public class SettingsActivity extends BaseActivity {
 
     private View permissionsCard() {
         LinearLayout c = Ui.card(this);
-        c.addView(Ui.section(this, "دسترسیها"));
+        c.addView(Ui.section(this, "دسترسی‌ها"));
         c.addView(Ui.caption(this, Permissions.statusLine(this)));
         c.addView(Ui.actionButton(this, com.hamrahman.mylife.R.drawable.ic_bell,
-                Permissions.notifications(this) ? "اعلانها: فعال" : "اعطای مجوز اعلان",
+                Permissions.notifications(this) ? "اعلان‌ها: فعال" : "اعطای مجوز اعلان",
                 Ui.CHIP, Ui.ACCENT, new View.OnClickListener() {
                     public void onClick(View v) {
                         if (Permissions.notifications(SettingsActivity.this)) {
@@ -215,7 +215,7 @@ public class SettingsActivity extends BaseActivity {
                     }
                 }));
         c.addView(Ui.actionButton(this, com.hamrahman.mylife.R.drawable.ic_calendar,
-                Permissions.exactAlarms(this) ? "زمانبندی دقیق: فعال" : "تنظیم زمانبندی دقیق",
+                Permissions.exactAlarms(this) ? "زمان بندی دقیق: فعال" : "تنظیم زمان بندی دقیق",
                 Ui.CHIP, Ui.ACCENT, new View.OnClickListener() {
                     public void onClick(View v) { Permissions.openExactAlarmSettings(SettingsActivity.this); }
                 }));
@@ -230,7 +230,7 @@ public class SettingsActivity extends BaseActivity {
                                 Permissions.biometricMessage(Permissions.biometric(SettingsActivity.this)));
                     }
                 }));
-        c.addView(Ui.caption(this, "در صورت رد مجوز، بقیهٔ قابلیتها بدون مشکل کار میکنند."));
+        c.addView(Ui.caption(this, "در صورت رد مجوز، بقیهٔ قابلیت‌ها بدون مشکل کار میکنند."));
         return c;
     }
 
@@ -256,7 +256,7 @@ public class SettingsActivity extends BaseActivity {
             public void run() {
                 final boolean has = Crypto.hasApiKey(SettingsActivity.this);
                 runOnUiThread(new Runnable() {
-                    public void run() { key.setHint(has ? "ذخیرهشده (برای تغییر وارد کنید)" : "وارد نشده"); }
+                    public void run() { key.setHint(has ? "ذخیره‌شده (برای تغییر وارد کنید)" : "وارد نشده"); }
                 });
             }
         }).start();
@@ -296,7 +296,7 @@ public class SettingsActivity extends BaseActivity {
 
     private View backup() {
         LinearLayout c = Ui.card(this);
-        c.addView(Ui.tv(this, "پشتیبانگیری و بازیابی", 17, Ui.TEXT, true));
+        c.addView(Ui.tv(this, "پشتیبان گیری و بازیابی", 17, Ui.TEXT, true));
         String[] gl = {" اطلاعات هسته", " رشد و روابط", " مالی و تکمیلی"};
         for (int i = 0; i < 3; i++) {
             final int idx = i;

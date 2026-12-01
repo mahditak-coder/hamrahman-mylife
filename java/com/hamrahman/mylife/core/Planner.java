@@ -24,7 +24,7 @@ public final class Planner {
         public boolean overloaded;
     }
 
-    /** اولویت ← فوریت ← موعد. مدت پیشفرض ۳۰ دقیقه، حداکثر ۴ اسلات. */
+    /** اولویت ← فوریت ← موعد. مدت پیش‌فرض ۳۰ دقیقه، حداکثر ۴ اسلات. */
     public static Result build(List<Models.Task> tasks, int availableMinutes, long now) {
         Result r = new Result();
         List<Models.Task> candidates = new ArrayList<Models.Task>();

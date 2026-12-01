@@ -51,7 +51,7 @@ public class Db extends SQLiteOpenHelper {
         addColumn(db, "tasks", "estimated_min INTEGER DEFAULT 0");
     }
 
-    /** جداول نسخهٔ ۲ — بدون حذف یا بازنویسی هیچ رکورد قبلی. */
+    /** جداول نسخهٔ ۲ — بدون حذف یا باز‌نویسی هیچ رکورد قبلی. */
     private static void createV2Tables(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE IF NOT EXISTS inbox_items (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL DEFAULT 'idea', title TEXT NOT NULL, body TEXT, priority INTEGER DEFAULT 1, due_at INTEGER DEFAULT 0, status INTEGER DEFAULT 0, project_id INTEGER DEFAULT 0, goal_id INTEGER DEFAULT 0, audio_path TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, archived INTEGER DEFAULT 0)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_inbox_status ON inbox_items(status)");
@@ -502,7 +502,7 @@ public class Db extends SQLiteOpenHelper {
     public void deletePlan(long id) { w().delete("daily_plan", "id=?", new String[]{String.valueOf(id)}); }
     public void clearPlan(String dateKey) { w().delete("daily_plan", "date_key=?", new String[]{dateKey}); }
 
-    // ================= رویدادها =================
+    // ================= رویداد‌ها =================
     private ContentValues eventCv(Event e) {
         ContentValues cv = new ContentValues();
         cv.put("title", e.title); cv.put("body", e.body); cv.put("start_at", e.startAt);
@@ -593,7 +593,7 @@ public class Db extends SQLiteOpenHelper {
         return out;
     }
 
-    // ================= تصمیمها =================
+    // ================= تصمیم‌ها =================
     private ContentValues decisionCv(Decision d) {
         ContentValues cv = new ContentValues();
         cv.put("title", d.title); cv.put("reason", d.reason); cv.put("options", d.options);

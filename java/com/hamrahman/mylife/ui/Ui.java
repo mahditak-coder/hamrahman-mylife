@@ -27,7 +27,7 @@ import com.hamrahman.mylife.core.Prefs;
 
 /**
  * Design System «همراه من» 1.0.2 — اختصاصی، ممتاز و آرام.
- * تمام صفحات از همین توکنها و کامپوننتها استفاده میکنند.
+ * تمام صفحات از همین توکن‌ها و کامپوننت‌ها استفاده میکنند.
  */
 public final class Ui {
     public static int BG, BG2, CARD, CARD2, TEXT, MUTED, ACCENT, ACCENT_DARK,
@@ -124,13 +124,28 @@ public final class Ui {
         return text(c, value, sp, color, bold, Gravity.RIGHT | Gravity.CENTER_VERTICAL);
     }
 
+    private static Typeface regularFont, boldFont;
+
+    /** فونت فارسی محلی و مجاز (Noto Naskh Arabic، SIL OFL 1.1) — هماهنگ با WebView. */
+    public static Typeface font(Context c, boolean bold) {
+        if (boldFont == null || regularFont == null) {
+            try {
+                regularFont = Typeface.createFromAsset(c.getAssets(), "fonts/NotoNaskhArabic-Regular.ttf");
+                boldFont = Typeface.createFromAsset(c.getAssets(), "fonts/NotoNaskhArabic-Bold.ttf");
+            } catch (Exception e) {
+                regularFont = Typeface.DEFAULT; boldFont = Typeface.DEFAULT_BOLD;
+            }
+        }
+        return bold ? boldFont : regularFont;
+    }
+
     public static TextView text(Context c, String value, float sp, int color,
                                 boolean bold, int gravity) {
         TextView t = new TextView(c);
         t.setText(value);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
-        t.setTypeface(Typeface.DEFAULT, bold ? Typeface.BOLD : Typeface.NORMAL);
+        t.setTypeface(font(c, bold), Typeface.NORMAL);
         t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         t.setGravity(gravity);
         return t;
@@ -288,7 +303,7 @@ public final class Ui {
         return b;
     }
 
-    /** دکمهٔ عمل افقی با آیکون — منوها و تنظیمات. */
+    /** دکمهٔ عمل افقی با آیکون — منو‌ها و تنظیمات. */
     public static LinearLayout actionButton(Context c, int iconRes, String label,
                                             int bg, int fg, View.OnClickListener click) {
         LinearLayout b = row(c);

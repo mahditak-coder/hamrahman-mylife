@@ -3,7 +3,7 @@ package com.hamrahman.mylife.core;
 import java.util.Calendar;
 
 /** تقویم فارسی دقیق (Solar Hijri) بر اساس جدول نوروزYears ۱۳۰۰–۱۵۰۱.
- *  جدول نوروزها با jdatetime مقابل JDN میلادی استخراج و تعبیه شده است. */
+ *  جدول نوروز‌ها با jdatetime مقابل JDN میلادی استخراج و تعبیه شده است. */
 public final class PersianDate {
     public static final String[] MONTHS = {"فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
             "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"};
@@ -146,7 +146,7 @@ public final class PersianDate {
         return WEEKDAYS[persianIdx];
     }
 
-    /** کلید تاریخ محلی «yyyy-MM-dd» (میلادی) برای گروهبندیها */
+    /** کلید تاریخ محلی «yyyy-MM-dd» (میلادی) برای گروهبندی‌ها */
     public static String dateKey(long millis) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(millis);

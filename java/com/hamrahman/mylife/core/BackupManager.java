@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-/** پشتیبانگیری و بازیابی واقعی: رمزگذاری AES-GCM، نسخهبندی، اعتبارسنجی و بازیابی روی نصب تازه. */
+/** پشتیبان گیری و بازیابی واقعی: رمزگذاری AES-GCM، نسخهبندی، اعتبارسنجی و بازیابی روی نصب تازه. */
 public final class BackupManager {
     private BackupManager() {}
     public static final int VERSION = 1;
@@ -58,12 +58,12 @@ public final class BackupManager {
         } finally { in.close(); }
     }
 
-    /** تمام جدولها (سازگاری با نسخهٔ قبلی). */
+    /** تمام جدول‌ها (سازگاری با نسخهٔ قبلی). */
     public static String exportTo(Context c, Uri uri, char[] password) throws Exception {
         return exportTo(c, uri, password, new boolean[]{true, true, true});
     }
 
-    /** گروهها: ۰ هسته، ۱ رشد، ۲ تکمیلی — کلید API هیچگاه شامل نمیشود. */
+    /** گروه‌ها: ۰ هسته، ۱ رشد، ۲ تکمیلی — کلید API هیچگاه شامل نمیشود. */
     public static String exportTo(Context c, Uri uri, char[] password, boolean[] groups) throws Exception {
         Db db = Db.get(c);
         JSONObject root = new JSONObject();
@@ -145,7 +145,7 @@ public final class BackupManager {
         if (!check.equals(root.optString("checksum"))) throw new Exception("فایل پشتیبان دستکاری شده است");
         int total = 0;
         for (String t : TABLES) total += tables.getJSONArray(t).length();
-        if (total != root.optInt("records")) throw new Exception("تعداد رکوردها مطابقت ندارد");
+        if (total != root.optInt("records")) throw new Exception("تعداد رکورد‌ها مطابقت ندارد");
         root.put("_records", total);
         root.put("_created", root.optLong("created"));
         JSONArray settings = tables.getJSONArray("settings");

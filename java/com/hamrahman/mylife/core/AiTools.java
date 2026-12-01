@@ -18,7 +18,7 @@ public final class AiTools {
             + "Also add \"basis\": a short Persian sentence explaining why you proposed it. "
             + "If nothing is needed reply []. Keep titles short and in Persian.";
 
-    /** حداقل اطلاعات — بدون محتوای یادداشتهای خصوصی مگر اینکه صریحاً انتخاب شده باشند. */
+    /** حداقل اطلاعات — بدون محتوای یادداشت‌های خصوصی مگر اینکه صریحاً انتخاب شده باشند. */
     public static String context(Context c, boolean includeNoteTitles) {
         return context(c, true, true, true, includeNoteTitles);
     }

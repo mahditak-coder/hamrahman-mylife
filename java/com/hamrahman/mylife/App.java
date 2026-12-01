@@ -27,9 +27,9 @@ public class App extends Application {
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            NotificationChannel ch = new NotificationChannel(CHANNEL_REMINDERS, "یادآوریها",
+            NotificationChannel ch = new NotificationChannel(CHANNEL_REMINDERS, "یادآوری‌ها",
                     NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("یادآوری کارها و عادتها");
+            ch.setDescription("یادآوری کار‌ها و عادت‌ها");
             ch.enableVibration(true);
             nm.createNotificationChannel(ch);
         }

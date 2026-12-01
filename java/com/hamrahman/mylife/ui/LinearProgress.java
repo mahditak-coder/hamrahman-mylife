@@ -7,7 +7,7 @@ import android.graphics.Paint;
 import android.graphics.Shader;
 import android.view.View;
 
-/** نوار پیشرفت خطی با گرادیان — جایگزین کارتهای خالی و نمودارهای مبهم. */
+/** نوار پیشرفت خطی با گرادیان — جایگزین کارت‌های خالی و نمودار‌های مبهم. */
 public class LinearProgress extends View {
     private int progress;
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);

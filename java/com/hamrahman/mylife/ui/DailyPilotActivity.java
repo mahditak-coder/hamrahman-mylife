@@ -37,7 +37,7 @@ public class DailyPilotActivity extends BaseActivity {
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
 
         LinearLayout head = Ui.hero(this, PersianDate.weekday(System.currentTimeMillis())
-                + " " + PersianDate.format(System.currentTimeMillis()), "برنامهٔ واقعی بر اساس کارهای ثبتشده");
+                + " " + PersianDate.format(System.currentTimeMillis()), "برنامهٔ واقعی بر اساس کار‌های ثبت‌شده");
         Button suggest = Ui.btn(this, "دریافت پیشنهاد برنامه", Ui.ACCENT);
         suggest.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { previewPlan(); } });
         head.addView(suggest);
@@ -59,16 +59,16 @@ public class DailyPilotActivity extends BaseActivity {
         LinearLayout summary = Ui.card(this);
         summary.addView(Ui.section(this, "وضعیت زمان"));
         LinearLayout m = Ui.row(this);
-        m.addView(Ui.metric(this, "برنامهریزیشده", Ui.PersianDateDigits(total + " دق"), Ui.ACCENT));
+        m.addView(Ui.metric(this, "برنامه‌ریزیشده", Ui.PersianDateDigits(total + " دق"), Ui.ACCENT));
         m.addView(Ui.metric(this, "زمان آزاد", Ui.PersianDateDigits(Math.max(0, 480 - total) + " دق"), Ui.OK));
-        m.addView(Ui.metric(this, "تعداد کارها", Ui.PersianDateDigits(String.valueOf(blocks.size())), Ui.WARN));
+        m.addView(Ui.metric(this, "تعداد کار‌ها", Ui.PersianDateDigits(String.valueOf(blocks.size())), Ui.WARN));
         summary.addView(m);
         if (total > 480) summary.addView(Ui.caption(this, "برنامه بیش از حد شلوغ است — پیشنهاد کوچککردن دریافت کنید"));
         list.addView(summary);
 
         if (blocks.isEmpty()) {
-            list.addView(Ui.emptyState(this, R.drawable.ic_calendar, "برنامهای برای امروز ندارید",
-                    "یک پیشنهاد بگیرید یا کارها را دستی زمانبندی کنید"));
+            list.addView(Ui.emptyState(this, R.drawable.ic_calendar, "برنام‌های برای امروز ندارید",
+                    "یک پیشنهاد بگیرید یا کار‌ها را دستی زمان بندی کنید"));
             return;
         }
         for (final Models.PlanBlock p : blocks) {
@@ -82,7 +82,7 @@ public class DailyPilotActivity extends BaseActivity {
             h.addView(Ui.pill(this, Ui.PersianDateDigits(Planner.clock(p.startMin)), Ui.ACCENT_SOFT, Ui.ACCENT));
             c.addView(h);
             c.addView(Ui.caption(this, Ui.PersianDateDigits(p.durationMin + " دقیقه")
-                    + (p.done ? "  ·  انجامشده" : "")));
+                    + (p.done ? "  ·  انجام‌شده" : "")));
             LinearLayout acts = Ui.row(this);
             acts.addView(Ui.iconButton(this, R.drawable.ic_check, "تکمیل", p.done, new View.OnClickListener() {
                 public void onClick(View v) { db.setPlanDone(p.id, !p.done); render(); }
@@ -127,11 +127,11 @@ public class DailyPilotActivity extends BaseActivity {
 
     private void previewPlan() {
         Planner.Result r = Planner.build(db.activeTasks(), 480, System.currentTimeMillis());
-        if (r.slots.isEmpty()) { Ui.toast(this, "کاری برای برنامهریزی وجود ندارد"); return; }
+        if (r.slots.isEmpty()) { Ui.toast(this, "کاری برای برنامه‌ریزی وجود ندارد"); return; }
         StringBuilder b = new StringBuilder();
         for (Planner.Slot s : r.slots)
             b.append(Planner.clock(s.startMin)).append(" — ").append(s.title)
-                    .append(" (").append(s.durationMin).append(" دق)").append(s.overdue ? " · عقبافتاده" : "").append("\n");
+                    .append(" (").append(s.durationMin).append(" دق)").append(s.overdue ? " · عقب افتاده" : "").append("\n");
         b.append("\nپیشنهاد است؛ تا تأیید شما هیچ تغییری اعمال نمیشود.");
         final Planner.Result finalResult = r;
         new AlertDialog.Builder(this).setTitle("پیشنهاد برنامهٔ امروز").setMessage(b.toString())

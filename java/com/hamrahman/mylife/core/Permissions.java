@@ -10,7 +10,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 
-/** وضعیت واقعی دسترسیها — بدون فرضگرفتن اینکه مجوز همیشه باقی میماند. */
+/** وضعیت واقعی دسترسی‌ها — بدون فرضگرفتن اینکه مجوز همیشه باقی میماند. */
 public final class Permissions {
     private Permissions() {}
 
@@ -65,7 +65,7 @@ public final class Permissions {
             case 0: return "اثر انگشت / چهره در دسترس است";
             case 1: return "سختافزار بیومتریک در این دستگاه وجود ندارد";
             case 2: return "اثر انگشتی ثبت نشده است — از PIN استفاده کنید";
-            case 3: return "نیاز به بهروزرسانی امنیتی دستگاه است — از PIN استفاده کنید";
+            case 3: return "نیاز به به‌روزرسانی امنیتی دستگاه است — از PIN استفاده کنید";
             case 5: return "حسگر موقتاً در دسترس نیست — از PIN استفاده کنید";
             default: return "این نسخه از بیومتریک پشتیبانی نمیکند — از PIN استفاده کنید";
         }
@@ -116,8 +116,8 @@ public final class Permissions {
     }
 
     public static String statusLine(Context c) {
-        return "اعلانها: " + (notifications(c) ? "فعال" : "غیرفعال")
-                + "  ·  زمانبندی دقیق: " + (exactAlarms(c) ? "فعال" : "غیرفعال")
+        return "اعلان‌ها: " + (notifications(c) ? "فعال" : "غیر‌فعال")
+                + "  ·  زمان بندی دقیق: " + (exactAlarms(c) ? "فعال" : "غیر‌فعال")
                 + "  ·  بیومتریک: " + biometricMessage(biometric(c));
     }
 }

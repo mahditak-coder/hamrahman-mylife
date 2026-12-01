@@ -9,7 +9,7 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.view.View;
 
-/** حلقهٔ پیشرفت حرفهای — طراحی اختصاصی نسخه ۱.۰.۲. */
+/** حلقهٔ پیشرفت حرف‌های — طراحی اختصاصی نسخه ۱.۰.۲. */
 public class ProgressRing extends View {
     private int progress;
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -27,7 +27,7 @@ public class ProgressRing extends View {
                 Ui.ACCENT, Ui.ACCENT_DARK, Shader.TileMode.CLAMP));
         num.setColor(Ui.TEXT); num.setTextAlign(Paint.Align.CENTER);
         num.setTextSize(Ui.dp(c, 24));
-        num.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        num.setTypeface(Ui.font(c, true));
         cap.setColor(Ui.MUTED); cap.setTextAlign(Paint.Align.CENTER);
         cap.setTextSize(Ui.dp(c, 10));
     }

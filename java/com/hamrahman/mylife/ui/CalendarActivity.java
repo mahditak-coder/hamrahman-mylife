@@ -16,7 +16,7 @@ import com.hamrahman.mylife.core.PersianDate;
 import java.util.Calendar;
 import java.util.List;
 
-/** تقویم فارسی واقعی: نمایش کارها و عادتها در هر روز. */
+/** تقویم فارسی واقعی: نمایش کار‌ها و عادت‌ها در هر روز. */
 public class CalendarActivity extends BaseActivity {
     private Db db;
     private int py, pm;
@@ -59,7 +59,7 @@ public class CalendarActivity extends BaseActivity {
         addEvent.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { addEventDialog(); } });
         outer.addView(addEvent);
         s.addView(outer);
-        setThemedPage("تقویم", "تقویم شمسی کارها و عادتها", s, null);
+        setThemedPage("تقویم", "تقویم شمسی کار‌ها و عادت‌ها", s, null);
         render();
     }
 
@@ -164,7 +164,7 @@ public class CalendarActivity extends BaseActivity {
         StringBuilder sb = new StringBuilder();
         List<Models.Task> ts = db.tasks("archived=0 AND due_at>0", null, "due_at");
         for (Models.Task t : ts) if (PersianDate.dateKey(t.dueAt).equals(key))
-            sb.append("• ").append(t.title).append(t.done ? " (انجامشده)" : "").append("\n");
+            sb.append("• ").append(t.title).append(t.done ? " (انجام‌شده)" : "").append("\n");
         for (Models.Event e : db.events(0, Long.MAX_VALUE)) {
             if (PersianDate.dateKey(e.startAt).equals(key))
                 sb.append("• ").append(e.title).append("\n");
@@ -173,7 +173,7 @@ public class CalendarActivity extends BaseActivity {
         if (key.equals(todayKey)) {
             for (Models.Habit h : db.habits(true)) {
                 int st = db.habitStatus(h.id, key);
-                sb.append("• ").append(h.name).append(st == 1 ? " — انجامشده" : st == 0 ? " — ردشده" : "").append("\n");
+                sb.append("• ").append(h.name).append(st == 1 ? " — انجام‌شده" : st == 0 ? " — ردشده" : "").append("\n");
             }
         }
         if (sb.length() == 0) sb.append("هیچ موردی برای این تاریخ ثبت نشده است.");

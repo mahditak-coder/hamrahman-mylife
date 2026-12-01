@@ -8,7 +8,7 @@ import android.view.View;
 
 import java.util.List;
 
-/** نمودار ستونی ساده و واقعی بر اساس دادههای ثبتشده. */
+/** نمودار ستونی ساده و واقعی بر اساس داده‌های ثبت‌شده. */
 public class ChartView extends View {
     private final List<Integer> values;
     private final List<String> labels;
@@ -23,6 +23,7 @@ public class ChartView extends View {
         bar.setColor(color);
         line.setColor(Ui.LINE); line.setStrokeWidth(Ui.dp(c, 1));
         label.setColor(Ui.MUTED); label.setTextSize(Ui.dp(c, 11));
+        label.setTypeface(Ui.font(c, false));
         label.setTextAlign(Paint.Align.CENTER);
     }
 

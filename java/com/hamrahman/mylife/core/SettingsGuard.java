@@ -4,7 +4,7 @@ package com.hamrahman.mylife.core;
 public final class SettingsGuard {
     private SettingsGuard() {}
 
-    /** تنها زمانی تم تغییر کرده که با مقدار ذخیرهشده متفاوت باشد.
+    /** تن‌ها زمانی تم تغییر کرده که با مقدار ذخیره‌شده متفاوت باشد.
      *  فراخوانی post-Selection اسپینر با مقدار فعلی نباید recreate ایجاد کند. */
     public static boolean shouldApplyTheme(String stored, String selected) {
         if (stored == null || selected == null) return false;
@@ -16,7 +16,7 @@ public final class SettingsGuard {
         return !alreadyRequested && !granted;
     }
 
-    /** پذیرش یادآور تنها در صورتی که آینده باشد. */
+    /** پذیرش یادآور تن‌ها در صورتی که آینده باشد. */
     public static boolean isFutureAlarm(long alarmAt, long now) {
         return alarmAt > now;
     }

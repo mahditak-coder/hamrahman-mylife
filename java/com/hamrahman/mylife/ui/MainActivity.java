@@ -30,6 +30,7 @@ import java.util.List;
 public class MainActivity extends BaseActivity {
     private LinearLayout root;
     private Db db;
+    private VisualView visual;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -49,7 +50,13 @@ public class MainActivity extends BaseActivity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (visual != null) visual.resume();
         if (root != null) render();
+    }
+
+    @Override protected void onPause() {
+        if (visual != null) visual.pause();
+        super.onPause();
     }
 
     private View bottomNav() {
@@ -61,8 +68,8 @@ public class MainActivity extends BaseActivity {
         nav.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 68)));
         addNav(nav, "خانه", R.drawable.ic_home, true, null);
-        addNav(nav, "کارها", R.drawable.ic_tasks, false, TasksActivity.class);
-        addNav(nav, "عادتها", R.drawable.ic_habits, false, HabitsActivity.class);
+        addNav(nav, "کار‌ها", R.drawable.ic_tasks, false, TasksActivity.class);
+        addNav(nav, "عادت‌ها", R.drawable.ic_habits, false, HabitsActivity.class);
         addNav(nav, "دستیار", R.drawable.ic_assistant, false, AssistantActivity.class);
         addNav(nav, "بیشتر", R.drawable.ic_forward, false, MoreActivity.class);
         addNav(nav, "تنظیمات", R.drawable.ic_settings, false, SettingsActivity.class);
@@ -80,7 +87,8 @@ public class MainActivity extends BaseActivity {
 
     private void render() {
         root.removeAllViews();
-        root.addView(new VisualView(this, "dashboard", 170));
+        visual = new VisualView(this, "dashboard", 170);
+        root.addView(visual);
         final Runnable refresh = new Runnable() { public void run() { render(); } };
         long now = System.currentTimeMillis();
         String day = PersianDate.weekday(now), date = PersianDate.format(now);
@@ -106,10 +114,10 @@ public class MainActivity extends BaseActivity {
         head.addView(quickRow);
         root.addView(head);
 
-        // ۲) خلاصهٔ روز — حلقه + شاخصها + نوار پیشرفت
+        // ۲) خلاصهٔ روز — حلقه + شاخص‌ها + نوار پیشرفت
         int progress = Stats.dailyProgress(this);
         LinearLayout focus = Ui.card(this);
-        focus.addView(sectionTitle("تمرکز امروز", "پیشرفت واقعی بر اساس کارها و عادتهای ثبتشده"));
+        focus.addView(sectionTitle("تمرکز امروز", "پیشرفت واقعی بر اساس کار‌ها و عادت‌های ثبت‌شده"));
         LinearLayout mid = Ui.row(this);
         ProgressRing ring = new ProgressRing(this);
         ring.setProgress(progress);
@@ -128,8 +136,8 @@ public class MainActivity extends BaseActivity {
         metrics.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         LinearLayout mrow = Ui.row(this);
-        mrow.addView(Ui.metric(this, "کارها", Ui.PersianDateDigits(doneT + "/" + today.size()), Ui.ACCENT));
-        mrow.addView(Ui.metric(this, "عادتها", Ui.PersianDateDigits(doneH + "/" + habits.size()), Ui.OK));
+        mrow.addView(Ui.metric(this, "کار‌ها", Ui.PersianDateDigits(doneT + "/" + today.size()), Ui.ACCENT));
+        mrow.addView(Ui.metric(this, "عادت‌ها", Ui.PersianDateDigits(doneH + "/" + habits.size()), Ui.OK));
         mrow.addView(Ui.metric(this, "استمرار", Ui.PersianDateDigits(String.valueOf(maxStreak)), Ui.WARN));
         metrics.addView(mrow);
         mid.addView(metrics);
@@ -141,14 +149,14 @@ public class MainActivity extends BaseActivity {
         focus.addView(bar);
         root.addView(focus);
 
-        // ۳) کارهای پیشرو و عقبافتاده
+        // ۳) کار‌های پیشرو و عقب افتاده
         List<Models.Task> important = db.overdueTasks();
         for (Models.Task t : today) if (!t.done && t.priority >= 2 && !important.contains(t)) important.add(t);
         LinearLayout upcoming = Ui.card(this);
-        upcoming.addView(sectionTitle("کارهای پیشرو", "مهمترین کارهایی که منتظر شمااند"));
+        upcoming.addView(sectionTitle("کار‌های پیشرو", "مهم‌ترین کارهایی که منتظر شماست"));
         if (important.isEmpty()) {
             upcoming.addView(Ui.emptyState(this, R.drawable.ic_check,
-                    "همهٔ کارها تحت کنترل", "کاری فوری یا عقبافتاده وجود ندارد"));
+                    "همهٔ کار‌ها تحت کنترل", "کاری فوری یا عقب افتاده وجود ندارد"));
         } else {
             List<Models.Task> shown = Prefs.getBool(this, Prefs.KEY_HARD_DAY, false)
                 ? com.hamrahman.mylife.core.HardDay.reduce(important, 2)
@@ -157,12 +165,12 @@ public class MainActivity extends BaseActivity {
         }
         root.addView(upcoming);
 
-        // ۴) عادتها — نوار افقی قابل لمس
+        // ۴) عادت‌ها — نوار افقی قابل لمس
         LinearLayout habitCard = Ui.card(this);
-        habitCard.addView(sectionTitle("عادتهای امروز", "برای ثبت انجام، روی آیکون بزنید"));
+        habitCard.addView(sectionTitle("عادت‌های امروز", "برای ثبت انجام، روی آیکون بزنید"));
         if (habits.isEmpty()) {
             habitCard.addView(Ui.emptyState(this, R.drawable.ic_habits,
-                    "هنوز عادتی ثبت نشده", "از صفحهٔ عادتها اولین عادت خود را بسازید"));
+                    "هنوز عادتی ثبت نشده", "از صفحهٔ عادت‌ها اولین عادت خود را بسازید"));
         } else {
             LinearLayout strip = Ui.row(this);
             for (int i = 0; i < Math.min(5, habits.size()); i++)
@@ -188,7 +196,7 @@ public class MainActivity extends BaseActivity {
 
         // ۶) دسترسی سریع بدون کارت اضافی
         LinearLayout tools = Ui.card(this);
-        tools.addView(sectionTitle("دسترسی سریع", "رفتن به مهمترین بخشها"));
+        tools.addView(sectionTitle("دسترسی سریع", "رفتن به مهم‌ترین بخش‌ها"));
         LinearLayout grid = Ui.row(this);
         grid.addView(Ui.iconButton(this, R.drawable.ic_goals, "اهداف", false, open(GoalsActivity.class)));
         grid.addView(Ui.iconButton(this, R.drawable.ic_calendar, "تقویم", false, open(CalendarActivity.class)));

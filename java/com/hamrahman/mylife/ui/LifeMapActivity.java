@@ -14,7 +14,7 @@ import com.hamrahman.mylife.core.PersianDate;
 
 import java.util.List;
 
-/** نقشهٔ زندگی — وضعیت حوزهها فقط از اطلاعات واقعی ثبتشده محاسبه میشود. */
+/** نقشهٔ زندگی — وضعیت حوزه‌ها فقط از اطلاعات واقعی ثبت‌شده محاسبه میشود. */
 public class LifeMapActivity extends BaseActivity {
     private Db db;
     private LinearLayout list;
@@ -30,14 +30,14 @@ public class LifeMapActivity extends BaseActivity {
         outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
         outer.addView(new VisualView(this, "map", 130));
-        outer.addView(Ui.hero(this, "نقشهٔ زندگی", "هیچ امتیاز ساختگی وجود ندارد — فقط دادههای ثبتشده"));
+        outer.addView(Ui.hero(this, "نقشهٔ زندگی", "هیچ امتیاز ساختگی وجود ندارد — فقط داده‌های ثبت‌شده"));
         Button add = Ui.ghostBtn(this, "افزودن حوزهٔ شخصی");
         add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { addDomain(); } });
         outer.addView(add);
         list = Ui.column(this);
         outer.addView(list);
         s.addView(outer);
-        setThemedPage("نقشهٔ زندگی", "حوزههای زندگی شما", s, null);
+        setThemedPage("نقشهٔ زندگی", "حوزه‌های زندگی شما", s, null);
         render();
     }
 
@@ -45,7 +45,7 @@ public class LifeMapActivity extends BaseActivity {
 
     private void seedDomains() {
         String[] names = {"کار و شغل", "یادگیری و رشد", "سلامت و انرژی", "روابط و خانواده",
-                "امور مالی", "پروژهها", "آرامش و تفریح"};
+                "امور مالی", "پروژه‌ها", "آرامش و تفریح"};
         for (String n : names) db.addDomain(n, 0);
     }
 
@@ -83,13 +83,13 @@ public class LifeMapActivity extends BaseActivity {
         long now = System.currentTimeMillis();
         if (name.contains("مالی")) {
             long t = 0; for (Models.FinanceTx x : db.transactions(null, 0, 0)) t += x.amountCents;
-            return Ui.PersianDateDigits(String.valueOf(t / 100)) + " تومان ثبتشده";
+            return Ui.PersianDateDigits(String.valueOf(t / 100)) + " تومان ثبت‌شده";
         }
-        if (name.contains("سلامت")) return db.habits(false).size() + " عادت ثبتشده";
-        if (name.contains("یادگیری")) return db.goals(false).size() + " هدف ثبتشده";
-        if (name.contains("پروژه")) return db.projects().size() + " پروژه ثبتشده";
+        if (name.contains("سلامت")) return db.habits(false).size() + " عادت ثبت‌شده";
+        if (name.contains("یادگیری")) return db.goals(false).size() + " هدف ثبت‌شده";
+        if (name.contains("پروژه")) return db.projects().size() + " پروژه ثبت‌شده";
         if (name.contains("آرامش")) return db.focusSessions(now - 30L * 86400000L, now).size() + " جلسهٔ تمرکز";
-        if (name.contains("روابط")) return db.notes(false, null).size() + " یادداشت ثبتشده";
-        return db.tasks(null, null, "id").size() + " کار ثبتشده";
+        if (name.contains("روابط")) return db.notes(false, null).size() + " یادداشت ثبت‌شده";
+        return db.tasks(null, null, "id").size() + " کار ثبت‌شده";
     }
 }

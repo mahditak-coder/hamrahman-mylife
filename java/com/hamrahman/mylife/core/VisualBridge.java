@@ -8,7 +8,7 @@ import org.json.JSONObject;
 
 import java.util.List;
 
-/** رابط کنترلشدهٔ Java ↔ JavaScript — فقط دادههای لازم برای نمایش، بدون دسترسی به SQLite/PIN/Keystore. */
+/** رابط کنترلشدهٔ Java ↔ JavaScript — فقط داده‌های لازم برای نمایش، بدون دسترسی به SQLite/PIN/Keystore. */
 public final class VisualBridge {
     private final Context c;
     private final String scene;
@@ -23,6 +23,11 @@ public final class VisualBridge {
     }
     @JavascriptInterface public boolean lightTheme() {
         return !"dark".equals(Prefs.get(c, Prefs.KEY_THEME, "system"));
+    }
+
+    /** خطای JavaScript بدون افشای اطلاعات حساس به لایهٔ بومیreport میشود. */
+    @JavascriptInterface public void reportError(String message) {
+        Prefs.put(c, "visual_last_error", message == null ? "" : message.substring(0, Math.min(120, message.length())));
     }
 
     @JavascriptInterface public String getData() {

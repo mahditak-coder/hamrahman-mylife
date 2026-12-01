@@ -43,7 +43,7 @@ public class FinanceActivity extends BaseActivity {
         list = Ui.column(this);
         outer.addView(list);
         s.addView(outer);
-        setThemedPage("امور مالی", "دادههای واردشده توسط کاربر", s, null);
+        setThemedPage("امور مالی", "داده‌های واردشده توسط کاربر", s, null);
         render();
     }
 
@@ -82,7 +82,7 @@ public class FinanceActivity extends BaseActivity {
                     t.type.equals("income") ? Ui.OK : Ui.DANGER));
             c.addView(h);
             c.addView(Ui.caption(this, (t.dueAt > 0 ? PersianDate.formatShort(t.dueAt) : "بدون تاریخ")
-                    + (t.paid ? "  ·  پرداختشده" : "  ·  پرداختنشده")
+                    + (t.paid ? "  ·  پرداختشده" : "  ·  پرداخت نشده")
                     + (!"none".equals(t.repeatRule) ? "  ·  تکرارشونده" : "")));
             LinearLayout acts = Ui.row(this);
             acts.addView(Ui.iconButton(this, R.drawable.ic_notes, "ویرایش", false,

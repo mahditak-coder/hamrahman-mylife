@@ -14,7 +14,7 @@ import com.hamrahman.mylife.core.Crypto;
 import com.hamrahman.mylife.core.Permissions;
 import com.hamrahman.mylife.core.Prefs;
 
-/** راهاندازی اولیه: توضیح دسترسیها، سپس ساخت PIN اختصاصی مالک. */
+/** راهاندازی اولیه: توضیح دسترسی‌ها، سپس ساخت PIN اختصاصی مالک. */
 public class SetupActivity extends BaseActivity {
     private TextView permStatus;
     @Override protected boolean skipLock() { return true; }
@@ -35,11 +35,11 @@ public class SetupActivity extends BaseActivity {
         sub.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 14));
         card.addView(sub);
 
-        card.addView(Ui.section(this, "دسترسیهای موردنیاز"));
+        card.addView(Ui.section(this, "دسترسی‌های موردنیاز"));
         permStatus = Ui.caption(this, "");
         card.addView(permStatus);
         if (Build.VERSION.SDK_INT >= 33) {
-            Button n = Ui.ghostBtn(this, "فعالسازی اعلانها");
+            Button n = Ui.ghostBtn(this, "فعالسازی اعلان‌ها");
             n.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     Prefs.putBool(SetupActivity.this, "perm_notif_requested", false);
@@ -49,13 +49,13 @@ public class SetupActivity extends BaseActivity {
             card.addView(n);
         }
         if (Build.VERSION.SDK_INT >= 31) {
-            Button a = Ui.ghostBtn(this, "تنظیم زمانبندی دقیق یادآورها");
+            Button a = Ui.ghostBtn(this, "تنظیم زمان بندی دقیق یادآور‌ها");
             a.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { Permissions.openExactAlarmSettings(SetupActivity.this); }
             });
             card.addView(a);
         }
-        card.addView(Ui.caption(this, "در صورت رد دسترسی، بقیهٔ قابلیتها آفلاین کار میکنند."));
+        card.addView(Ui.caption(this, "در صورت رد دسترسی، بقیهٔ قابلیت‌ها آفلاین کار میکنند."));
         updatePermStatus();
 
         final EditText p1 = Ui.edit(this, "PIN (حداقل ۴ رقم)", false);
