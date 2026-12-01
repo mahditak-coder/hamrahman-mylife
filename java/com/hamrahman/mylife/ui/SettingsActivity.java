@@ -32,6 +32,7 @@ import java.util.List;
 public class SettingsActivity extends BaseActivity {
     private String pendingPassword;
     private boolean pendingIsExport;
+    private final boolean[] exportGroups = {true, true, true};
     private LinearLayout root;
     private boolean rendering = false;
 
@@ -56,6 +57,7 @@ public class SettingsActivity extends BaseActivity {
             root.removeAllViews();
             root.addView(security());
             root.addView(permissionsCard());
+            root.addView(visualCard());
             root.addView(appearance());
             root.addView(ai());
             root.addView(backup());
@@ -144,6 +146,30 @@ public class SettingsActivity extends BaseActivity {
                         }).start();
                     }
                 }).setNegativeButton("لغو", null).show();
+    }
+
+    private View visualCard() {
+        LinearLayout c = Ui.card(this);
+        c.addView(Ui.section(this, "تجربه و جلوهها"));
+        String[] keys = {Prefs.KEY_REDUCE_MOTION, Prefs.KEY_POWER_SAVE,
+                Prefs.KEY_HARD_DAY, "energy_enabled"};
+        String[] labels = {"کاهش حرکت و انیمیشن", "حالت کممصرف (جلوهها متوقف)",
+                "حالت روز سخت", "فعالسازی ثبت حال و انرژی"};
+        boolean[] defaults = {false, false, false, true};
+        for (int i = 0; i < keys.length; i++) {
+            final String key = keys[i];
+            CheckBox cb = new CheckBox(this);
+            cb.setText(labels[i]); cb.setTextColor(Ui.TEXT);
+            cb.setChecked(Prefs.getBool(this, key, defaults[i]));
+            cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                public void onCheckedChanged(android.widget.CompoundButton v, boolean on) {
+                    Prefs.putBool(SettingsActivity.this, key, on);
+                }
+            });
+            c.addView(cb);
+        }
+        c.addView(Ui.caption(this, "موتور بصری محلی است؛ کدی از اینترنت بارگذاری نمیشود."));
+        return c;
     }
 
     private View appearance() {
@@ -271,6 +297,17 @@ public class SettingsActivity extends BaseActivity {
     private View backup() {
         LinearLayout c = Ui.card(this);
         c.addView(Ui.tv(this, "پشتیبانگیری و بازیابی", 17, Ui.TEXT, true));
+        String[] gl = {" اطلاعات هسته", " رشد و روابط", " مالی و تکمیلی"};
+        for (int i = 0; i < 3; i++) {
+            final int idx = i;
+            CheckBox cb = new CheckBox(this);
+            cb.setText("انتخاب بخش:" + gl[i]); cb.setTextColor(Ui.TEXT);
+            cb.setChecked(exportGroups[idx]);
+            cb.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                public void onCheckedChanged(android.widget.CompoundButton v, boolean on) { exportGroups[idx] = on; }
+            });
+            c.addView(cb);
+        }
         Button exp = Ui.btn(this, "ساخت پشتیبان", Ui.ACCENT);
         exp.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
             askPassword(true);
@@ -319,7 +356,7 @@ public class SettingsActivity extends BaseActivity {
         Uri uri = data.getData();
         try {
             if (req == BackupManager.REQ_EXPORT) {
-                String r = BackupManager.exportTo(this, uri, pendingPassword.toCharArray());
+                String r = BackupManager.exportTo(this, uri, pendingPassword.toCharArray(), exportGroups);
                 Ui.toast(this, r);
             } else if (req == BackupManager.REQ_IMPORT) {
                 BackupManager.validate(this, uri, pendingPassword.toCharArray());

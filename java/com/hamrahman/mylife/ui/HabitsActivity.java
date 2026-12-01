@@ -34,6 +34,7 @@ public class HabitsActivity extends BaseActivity {
         ScrollView scroll = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
+        outer.addView(new VisualView(this, "habits", 110));
         Button add = Ui.btn(this, "＋ عادت جدید", Ui.ACCENT);
         add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { form(null); } });
         outer.addView(add);
@@ -102,6 +103,26 @@ public class HabitsActivity extends BaseActivity {
                         }).setNegativeButton("لغو", null).show();
             }
         });
+        Button pause = Ui.ghostBtn(this, "توقف موقت ۷ روز");
+        pause.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                db.setHabitPause(h.id, System.currentTimeMillis() + 7L * 86400000L);
+                Ui.toast(HabitsActivity.this, "عادت به آرامی متوقف شد؛ هیچ تاریخچهای حذف نشد");
+            }
+        });
+        Button ease = Ui.ghostBtn(this, "کاهش سختی");
+        ease.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                db.setHabitEase(h.id, 1);
+                Ui.toast(HabitsActivity.this, "نسخهٔ سبکتر عادت انتخاب شد");
+            }
+        });
+        int gap = db.habitGapDays(h.id);
+        if (gap >= 2) c.addView(Ui.caption(this, "وقفهٔ " + Ui.PersianDateDigits(String.valueOf(gap))
+                + " روزه — میتوانید با یک قدم کوچک برگردید؛ هیچ تنبیهی وجود ندارد."));
+        LinearLayout extra = Ui.row(this);
+        extra.addView(pause); extra.addView(ease);
+        c.addView(extra);
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 40), 1);
         p.setMargins(2, 6, 2, 0);
         edit.setLayoutParams(p); toggle.setLayoutParams(p); del.setLayoutParams(p);

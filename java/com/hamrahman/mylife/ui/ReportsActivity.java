@@ -29,6 +29,7 @@ public class ReportsActivity extends BaseActivity {
         ScrollView s = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
+        outer.addView(new VisualView(this, "review", 120));
         LinearLayout tabs = new LinearLayout(this); tabs.setOrientation(LinearLayout.HORIZONTAL);
         addTab(tabs, "هفتگی", 7); addTab(tabs, "ماهانه", 30);
         outer.addView(tabs);
@@ -94,5 +95,25 @@ public class ReportsActivity extends BaseActivity {
         c4.addView(Ui.tv(this, "تاریخ آخرین بهروزرسانی", 12, Ui.MUTED, false));
         c4.addView(Ui.tv(this, PersianDate.format(System.currentTimeMillis()), 14, Ui.TEXT, false));
         box.addView(c4);
+
+        LinearLayout c5 = Ui.card(this);
+        c5.addView(Ui.section(this, "تمرکز، حال و تصمیمها"));
+        long from2 = System.currentTimeMillis() - days * 86400000L;
+        c5.addView(Ui.caption(this, "زمان تمرکز: " + Ui.PersianDateDigits((db.focusSeconds(from2,
+                System.currentTimeMillis()) / 60) + " دقیقه")));
+        int energyCount = db.energyBetween(PersianDate.dateKey(from2),
+                PersianDate.dateKey(System.currentTimeMillis())).size();
+        c5.addView(Ui.caption(this, "ثبت حال و انرژی: " + Ui.PersianDateDigits(String.valueOf(energyCount))));
+        c5.addView(Ui.caption(this, "تصمیمهای ثبتشده: " + Ui.PersianDateDigits(String.valueOf(db.decisions(null).size()))));
+        if (energyCount == 0) c5.addView(Ui.caption(this, "در صورت نبود داده، صریحاً نبود آن نشان داده میشود."));
+        box.addView(c5);
+
+        LinearLayout c6 = Ui.card(this);
+        c6.addView(Ui.section(this, "خلاصهٔ مالی (دادهٔ ثبتشده)"));
+        long inc = db.financeTotal("income", from2, System.currentTimeMillis());
+        long exp = db.financeTotal("expense", from2, System.currentTimeMillis());
+        c6.addView(Ui.caption(this, "درآمد: " + Ui.PersianDateDigits((inc / 100) + " تومان")));
+        c6.addView(Ui.caption(this, "هزینه: " + Ui.PersianDateDigits((exp / 100) + " تومان")));
+        box.addView(c6);
     }
 }

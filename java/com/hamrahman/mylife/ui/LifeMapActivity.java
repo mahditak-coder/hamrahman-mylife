@@ -29,6 +29,7 @@ public class LifeMapActivity extends BaseActivity {
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
+        outer.addView(new VisualView(this, "map", 130));
         outer.addView(Ui.hero(this, "نقشهٔ زندگی", "هیچ امتیاز ساختگی وجود ندارد — فقط دادههای ثبتشده"));
         Button add = Ui.ghostBtn(this, "افزودن حوزهٔ شخصی");
         add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { addDomain(); } });

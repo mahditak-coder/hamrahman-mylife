@@ -53,6 +53,7 @@
         <activity android:name=".ui.LifeMapActivity" android:exported="false" />
         <activity android:name=".ui.FinanceActivity" android:exported="false" />
         <activity android:name=".ui.SearchActivity" android:exported="false" />
+        <activity android:name=".ui.MoreActivity" android:exported="false" />
 
         <receiver android:name=".core.BootReceiver" android:exported="false">
             <intent-filter>

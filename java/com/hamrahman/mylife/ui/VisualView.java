@@ -1,0 +1,53 @@
+package com.hamrahman.mylife.ui;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.view.View;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import com.hamrahman.mylife.core.VisualBridge;
+
+/** موتور بصری محلی — WebView فقط محتوای داخل APK را بارگذاری میکند.
+ *  در صورت شکست، جایگزین بومی ساده نشان داده میشود. */
+public class VisualView extends WebView {
+    private View fallback;
+
+    public VisualView(Context c, String scene, int heightDp) {
+        super(c);
+        setLayoutParams(new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, heightDp)));
+        WebSettings ws = getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(false);
+        ws.setAllowFileAccess(true);
+        ws.setAllowContentAccess(false);
+        ws.setMediaPlaybackRequiresUserGesture(true);
+        ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        setBackgroundColor(Color.TRANSPARENT);
+        addJavascriptInterface(new VisualBridge(c, scene), "HamrahBridge");
+        setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                String url = r.getUrl().toString();
+                return !url.startsWith("file:///android_asset/");
+            }
+            @Override public void onReceivedError(WebView v, int code, String desc, String failingUrl) {
+                showFallback(c);
+            }
+        });
+        loadUrl("file:///android_asset/visual/index.html?scene=" + scene);
+    }
+
+    private void showFallback(Context c) {
+        if (fallback != null) return;
+        fallback = Ui.text(c, "نمایش سادهٔ " + "همراه من", 15, Ui.MUTED, false, android.view.Gravity.CENTER);
+        fallback.setBackgroundColor(Ui.CARD);
+    }
+
+    public View getFallback() { return fallback; }
+
+    public void pause() { pauseTimers(); }
+    public void resume() { resumeTimers(); }
+}

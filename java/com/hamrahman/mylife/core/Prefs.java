@@ -24,4 +24,7 @@ public final class Prefs {
     public static final String KEY_AI_MODEL = "ai_model";
     public static final String KEY_LAST_UNLOCK = "last_unlock";
     public static final String KEY_SETUP_DONE = "setup_done";
+    public static final String KEY_HARD_DAY = "hard_day_enabled";
+    public static final String KEY_REDUCE_MOTION = "reduce_motion";
+    public static final String KEY_POWER_SAVE = "power_save";
 }

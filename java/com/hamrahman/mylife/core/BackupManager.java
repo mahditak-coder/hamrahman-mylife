@@ -23,7 +23,9 @@ import java.util.List;
 public final class BackupManager {
     private BackupManager() {}
     public static final int VERSION = 1;
-    public static final String[] TABLES = {"projects", "tasks", "habits", "habit_logs", "goals", "goal_steps", "notes", "settings"};
+    public static final String[] TABLES = {"projects", "tasks", "habits", "habit_logs", "goals", "goal_steps",
+            "notes", "settings", "inbox_items", "daily_plan", "events", "focus_sessions", "energy_logs",
+            "decisions", "finance_tx", "life_domains"};
     private static final String[] SAFE_SETTINGS = {"theme", "auto_lock_minutes", "pin_lock_enabled",
             "ai_enabled", "ai_base_url", "ai_model", "ai_daily_limit"};
 
@@ -56,8 +58,13 @@ public final class BackupManager {
         } finally { in.close(); }
     }
 
-    /** ساخت فایل پشتیبان رمزگذاریشده — کلید API عمداً شامل نمیشود. */
+    /** تمام جدولها (سازگاری با نسخهٔ قبلی). */
     public static String exportTo(Context c, Uri uri, char[] password) throws Exception {
+        return exportTo(c, uri, password, new boolean[]{true, true, true});
+    }
+
+    /** گروهها: ۰ هسته، ۱ رشد، ۲ تکمیلی — کلید API هیچگاه شامل نمیشود. */
+    public static String exportTo(Context c, Uri uri, char[] password, boolean[] groups) throws Exception {
         Db db = Db.get(c);
         JSONObject root = new JSONObject();
         root.put("app", "hamrahman");
@@ -66,7 +73,7 @@ public final class BackupManager {
         root.put("created", System.currentTimeMillis());
         JSONObject tables = new JSONObject();
         int records = 0;
-        for (String table : TABLES) {
+        for (String table : selectedTables(groups)) {
             JSONArray arr = new JSONArray();
             Cursor cur;
             if ("settings".equals(table)) {
@@ -110,7 +117,19 @@ public final class BackupManager {
         return "پشتیبان ساخته شد: " + records + " رکورد";
     }
 
-    /** خواندن و اعتبارسنجی WITHOUT بازیابی. */
+    private static String[] selectedTables(boolean[] groups) {
+        boolean core = groups == null || groups.length < 1 || groups[0];
+        boolean growth = groups == null || groups.length < 2 || groups[1];
+        boolean extras = groups == null || groups.length < 3 || groups[2];
+        List<String> t = new ArrayList<String>();
+        for (int i = 0; i < TABLES.length; i++) {
+            boolean include = i <= 7 ? core : (i <= 13 ? growth : extras);
+            if (include) t.add(TABLES[i]);
+        }
+        return t.toArray(new String[0]);
+    }
+
+    /** خواندن و اعتبارسنجی بدون بازیابی. */
     public static JSONObject validate(Context c, Uri uri, char[] password) throws Exception {
         byte[] blob = readAll(c, uri);
         byte[] plain = Crypto.decryptBackup(blob, password);
@@ -119,7 +138,9 @@ public final class BackupManager {
         if (!"hamrahman-backup-data".equals(root.optString("format"))) throw new Exception("قالب فایل ناشناخته است");
         if (root.optInt("v") != VERSION) throw new Exception("نسخهٔ پشتیبان پشتیبانی نمیشود");
         JSONObject tables = root.getJSONObject("tables");
-        for (String t : TABLES) if (!tables.has(t)) throw new Exception("جدول " + t + " در فایل وجود ندارد");
+        int present = 0;
+        for (String t : TABLES) if (tables.has(t)) present++;
+        if (present == 0) throw new Exception("هیچ جدول معتبری در فایل وجود ندارد");
         String check = Crypto.sha256(tables.toString().getBytes(StandardCharsets.UTF_8));
         if (!check.equals(root.optString("checksum"))) throw new Exception("فایل پشتیبان دستکاری شده است");
         int total = 0;
@@ -144,8 +165,9 @@ public final class BackupManager {
         SQLiteDatabase w = db.w();
         w.beginTransaction();
         try {
-            for (String t : TABLES) w.delete(t, null, null);
+            for (String t : TABLES) if (tables.has(t)) w.delete(t, null, null);
             for (String t : TABLES) {
+                if (!tables.has(t)) continue;
                 JSONArray arr = tables.getJSONArray(t);
                 for (int i = 0; i < arr.length(); i++) {
                     JSONObject o = arr.getJSONObject(i);

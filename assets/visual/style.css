@@ -1,0 +1,8 @@
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; background:#101E38 url(texture.webp) center/cover no-repeat; }
+body { font-family: Tahoma, 'Noto Naskh Arabic', sans-serif; color:#EAF2FF; }
+#scene { display:block; width:100%; height:100%; }
+#label {
+  position:absolute; right:18px; bottom:12px; font-size:13px; opacity:.85;
+  text-shadow:0 1px 4px rgba(0,0,0,.5); pointer-events:none;
+}

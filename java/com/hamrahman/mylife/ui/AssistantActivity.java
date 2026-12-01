@@ -25,6 +25,7 @@ public class AssistantActivity extends BaseActivity {
     private EditText input;
     private TextView status;
     private CheckBox consent;
+    private CheckBox cbTasks, cbHabits, cbGoals, cbNotes;
     private String mode = "text";
 
     @Override protected void onCreate(Bundle b) {
@@ -50,6 +51,11 @@ public class AssistantActivity extends BaseActivity {
         consent.setText("موافقم فقط عناوین کارها/عادتها/اهداف (بدون محتوای یادداشتهای قفلشده) به API ارسال شود");
         consent.setChecked(false);
         outer.addView(consent);
+        outer.addView(Ui.caption(this, "انتخاب اطلاعات مجاز برای ارسال:"));
+        cbTasks = dataBox("عناوین کارها", true);
+        cbHabits = dataBox("عناوین عادتها", true);
+        cbGoals = dataBox("عناوین اهداف", true);
+        cbNotes = dataBox("عناوین یادداشتهای غیرقفلشده", false);
         Button send = Ui.btn(this, "دریافت پیشنهاد", Ui.ACCENT);
         send.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { run(); } });
         outer.addView(send);
@@ -68,6 +74,12 @@ public class AssistantActivity extends BaseActivity {
     }
 
     @Override protected void onResume() { super.onResume(); refreshStatus(); }
+
+    private CheckBox dataBox(String label, boolean checked) {
+        CheckBox c = new CheckBox(this);
+        c.setText(label); c.setTextColor(Ui.TEXT); c.setChecked(checked);
+        return c;
+    }
 
     private void addMode(LinearLayout p, int icon, String label, final String m) {
         p.addView(Ui.iconButton(this, icon, label, "text".equals(m), new View.OnClickListener() {
@@ -111,12 +123,17 @@ public class AssistantActivity extends BaseActivity {
         }).start();
     }
 
+    private String allowedContext() {
+        return AiTools.context(this, cbTasks.isChecked(), cbHabits.isChecked(),
+                cbGoals.isChecked(), cbNotes.isChecked());
+    }
+
     private String buildPrompt(String text) {
-        String ctx = AiTools.context(this, false);
+        String ctx = allowedContext();
         if ("plan".equals(mode)) return "Using this context, propose a realistic daily plan:\n" + ctx + "\nUser: " + text;
         if ("split".equals(mode)) return "Break this into small steps as separate task actions:\n" + text;
         if ("habits".equals(mode)) return "Analyze these habits and propose at most 3 concrete improvements:\n"
-                + AiTools.context(this, false) + "\nUser: " + text;
+                + allowedContext() + "\nUser: " + text;
         if ("report".equals(mode)) return "Explain this progress data briefly and propose next actions:\n" + ctx + "\nUser: " + text;
         return "Convert the user's text into actions. Only use the context when needed:\n" + ctx + "\nUser: " + text;
     }

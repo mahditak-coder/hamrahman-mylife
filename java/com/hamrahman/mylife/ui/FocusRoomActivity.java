@@ -46,6 +46,7 @@ public class FocusRoomActivity extends BaseActivity {
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
+        outer.addView(new VisualView(this, "focus", 120));
         LinearLayout room = Ui.card(this);
         room.addView(Ui.section(this, "جلسهٔ تمرکز"));
         clock = Ui.text(this, "", 42, Ui.TEXT, true, android.view.Gravity.CENTER);

@@ -20,6 +20,7 @@ import com.hamrahman.mylife.core.Db;
 import com.hamrahman.mylife.core.Models;
 import com.hamrahman.mylife.core.Permissions;
 import com.hamrahman.mylife.core.PersianDate;
+import com.hamrahman.mylife.core.Prefs;
 import com.hamrahman.mylife.core.Stats;
 
 import java.util.Calendar;
@@ -63,6 +64,7 @@ public class MainActivity extends BaseActivity {
         addNav(nav, "کارها", R.drawable.ic_tasks, false, TasksActivity.class);
         addNav(nav, "عادتها", R.drawable.ic_habits, false, HabitsActivity.class);
         addNav(nav, "دستیار", R.drawable.ic_assistant, false, AssistantActivity.class);
+        addNav(nav, "بیشتر", R.drawable.ic_forward, false, MoreActivity.class);
         addNav(nav, "تنظیمات", R.drawable.ic_settings, false, SettingsActivity.class);
         return nav;
     }
@@ -78,6 +80,7 @@ public class MainActivity extends BaseActivity {
 
     private void render() {
         root.removeAllViews();
+        root.addView(new VisualView(this, "dashboard", 170));
         final Runnable refresh = new Runnable() { public void run() { render(); } };
         long now = System.currentTimeMillis();
         String day = PersianDate.weekday(now), date = PersianDate.format(now);
@@ -147,8 +150,10 @@ public class MainActivity extends BaseActivity {
             upcoming.addView(Ui.emptyState(this, R.drawable.ic_check,
                     "همهٔ کارها تحت کنترل", "کاری فوری یا عقبافتاده وجود ندارد"));
         } else {
-            for (Models.Task t : important.subList(0, Math.min(3, important.size())))
-                upcoming.addView(taskRow(t, refresh));
+            List<Models.Task> shown = Prefs.getBool(this, Prefs.KEY_HARD_DAY, false)
+                ? com.hamrahman.mylife.core.HardDay.reduce(important, 2)
+                : important.subList(0, Math.min(3, important.size()));
+        for (Models.Task t : shown) upcoming.addView(taskRow(t, refresh));
         }
         root.addView(upcoming);
 
@@ -189,6 +194,16 @@ public class MainActivity extends BaseActivity {
         grid.addView(Ui.iconButton(this, R.drawable.ic_calendar, "تقویم", false, open(CalendarActivity.class)));
         grid.addView(Ui.iconButton(this, R.drawable.ic_notes, "یادداشت", false, open(NotesActivity.class)));
         grid.addView(Ui.iconButton(this, R.drawable.ic_reports, "گزارش", false, open(ReportsActivity.class)));
+        final boolean hard = Prefs.getBool(this, Prefs.KEY_HARD_DAY, false);
+        grid.addView(Ui.iconButton(this, R.drawable.ic_lock, hard ? "روز عادی" : "روز سخت", hard,
+                new View.OnClickListener() {
+                    public void onClick(View v) {
+                        Prefs.putBool(MainActivity.this, Prefs.KEY_HARD_DAY, !hard);
+                        Ui.toast(MainActivity.this, !hard ? com.hamrahman.mylife.core.HardDay.message()
+                                : "برنامهٔ عادی بازگشت");
+                        render();
+                    }
+                }));
         tools.addView(grid);
         root.addView(tools);
         for (int i = 0; i < root.getChildCount(); i++) Ui.animate(root.getChildAt(i), i * 24);

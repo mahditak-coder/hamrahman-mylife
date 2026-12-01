@@ -2,6 +2,7 @@ package tests;
 
 import com.hamrahman.mylife.core.ActionParser;
 import com.hamrahman.mylife.core.Crypto;
+import com.hamrahman.mylife.core.HardDay;
 import com.hamrahman.mylife.core.Models;
 import com.hamrahman.mylife.core.PersianDate;
 import com.hamrahman.mylife.core.Planner;
@@ -34,6 +35,7 @@ public final class TestRunner {
         aiActions();
         settingsGuards();
         planner();
+        hardDay();
         System.out.println("\nJVM TESTS: PASS=" + pass + " FAIL=" + fail);
         if (fail > 0) System.exit(1);
     }
@@ -102,6 +104,18 @@ public final class TestRunner {
         try { Crypto.decryptBackup(java.util.Arrays.copyOf(blob, 30), correct); }
         catch (Exception e) { truncatedRejected = true; }
         ok("Truncated backup rejected", truncatedRejected);
+    }
+
+    private static void hardDay() {
+        List<Models.Task> tasks = new ArrayList<Models.Task>();
+        for (int i = 0; i < 5; i++) {
+            Models.Task t = new Models.Task();
+            t.title = "کار " + i; t.priority = i == 4 ? 3 : 1; t.dueAt = 1000L * i;
+            tasks.add(t);
+        }
+        ok("hard day reduces to two", HardDay.reduce(tasks, 2).size() == 2);
+        eq("hard day keeps urgent task", HardDay.reduce(tasks, 2).get(0).title, "کار 4");
+        ok("hard day message is gentle", HardDay.message().contains("قدم کوچک"));
     }
 
     private static void planner() {

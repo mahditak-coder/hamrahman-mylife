@@ -9,8 +9,8 @@ KS="$HOME/.af-keys/products/hamrahman.mylife.jks"
 KENV="$HOME/.af-keys/products/hamrahman.mylife.env"
 MIN_SDK=24
 TGT_SDK=35
-VNAME="${VNAME:-1.0.2}"
-VCODE="${VCODE:-3}"
+VNAME="${VNAME:-2.0.0}"
+VCODE="${VCODE:-4}"
 
 [ -f "$SDK_JAR" ] || { echo "android.jar یافت نشد"; exit 1; }
 [ -f "$KS" ] || { echo "keystore محصول یافت نشد: $KS"; exit 1; }
@@ -28,6 +28,7 @@ FLATS=()
 for f in "$OUT"/res-flat/*.flat; do FLATS+=("$f"); done
 aapt2 link -I "$SDK_JAR" \
   --manifest "$ROOT/AndroidManifest.xml" \
+  -A "$ROOT/assets" \
   "${FLATS[@]}" \
   --java "$OUT/gen" \
   --min-sdk-version $MIN_SDK --target-sdk-version $TGT_SDK \

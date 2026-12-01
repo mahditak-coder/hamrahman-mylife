@@ -18,10 +18,12 @@ public final class ActionParser {
         public int dueOffsetDays = 0;
         public int reminderMinutes = 0;
         public double target = 1;
+        public String basis = "";
         public String display() {
             String d = "task".equals(type) ? "کار" : "habit".equals(type) ? "عادت"
                     : "goal".equals(type) ? "هدف" : "یادداشت";
-            return d + ": " + title + (detail.length() > 0 ? " — " + detail : "");
+            return d + ": " + title + (detail.length() > 0 ? " — " + detail : "")
+                    + (basis.length() > 0 ? "\n    مبنا: " + basis : "");
         }
     }
 
@@ -47,6 +49,7 @@ public final class ActionParser {
             a2.dueOffsetDays = Math.max(0, Math.min(365, o.optInt("due_offset_days", 0)));
             a2.reminderMinutes = Math.max(0, Math.min(10080, o.optInt("reminder_minutes", 0)));
             a2.target = o.optDouble("target", 1);
+            a2.basis = o.optString("basis", "").trim();
             if (a2.title.length() > 0) out.add(a2);
         }
         return out;

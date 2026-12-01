@@ -241,6 +241,25 @@ public class Db extends SQLiteOpenHelper {
         cv.put("habit_id", habitId); cv.put("date", date); cv.put("status", status); cv.put("created_at", System.currentTimeMillis());
         w().insertWithOnConflict("habit_logs", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
     }
+    public void setHabitPause(long id, long untilMillis) {
+        ContentValues cv = new ContentValues(); cv.put("paused_until", untilMillis);
+        w().update("habits", cv, "id=?", new String[]{String.valueOf(id)});
+    }
+    public void setHabitEase(long id, int ease) {
+        ContentValues cv = new ContentValues(); cv.put("ease", Math.max(0, Math.min(2, ease)));
+        w().update("habits", cv, "id=?", new String[]{String.valueOf(id)});
+    }
+    public int habitGapDays(long habitId) {
+        int gap = 0;
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.add(java.util.Calendar.DAY_OF_MONTH, -1);
+        for (int i = 0; i < 60; i++) {
+            if (habitStatus(habitId, PersianDate.dateKey(cal.getTimeInMillis())) == -1) gap++;
+            else break;
+            cal.add(java.util.Calendar.DAY_OF_MONTH, -1);
+        }
+        return gap;
+    }
     public void removeHabitLog(long habitId, String date) {
         w().delete("habit_logs", "habit_id=? AND date=?", new String[]{String.valueOf(habitId), date});
     }

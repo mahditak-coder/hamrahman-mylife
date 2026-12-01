@@ -4,7 +4,7 @@ import os, re, sqlite3, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA = os.path.join(ROOT, "java")
-APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-1.0.2.apk")
+APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.0.0.apk")
 PASS = FAIL = 0
 
 def ok(name, cond, extra=""):
@@ -100,9 +100,24 @@ ok("inexact fallback present", "setAndAllowWhileIdle" in rem_src)
 ok("task reminder cancellation", "cancelTask" in rem_src and "cancelTask" in all_java)
 ok("duplicate notification prevented", "nm.cancel(nid)" in recv_src)
 build_src = open(os.path.join(ROOT, "scripts", "build-apk.sh")).read()
-ok("version bumped to 1.0.2", 'VNAME="${VNAME:-1.0.2}"' in build_src
-   and 'VCODE="${VCODE:-3}"' in build_src)
-ok("DB schema unchanged for upgrade", "DB_VERSION = 1" in db_src)
+ok("version bumped to 2.0.0", 'VNAME="${VNAME:-2.0.0}"' in build_src
+   and 'VCODE="${VCODE:-4}"' in build_src)
+ok("DB migrated to v2", "DB_VERSION = 2" in db_src and "onUpgrade" in db_src)
+ok("migration has no destructive SQL", not re.search(r'\b(DROP TABLE|DELETE FROM)\b', db_src))
+ok("visual assets present", all(os.path.exists(os.path.join(ROOT, "assets", "visual", f))
+   for f in ("index.html", "style.css", "app.js", "texture.webp")))
+ok("assets packaged into APK", '"-A"' in build_src or '-A "$ROOT/assets"' in build_src)
+bridge = next(v for k, v in src.items() if k.endswith("VisualBridge.java"))
+ok("bridge script interface limited to display data", "@JavascriptInterface" in bridge
+   and "getSharedPreferences" not in bridge)
+visual = next(v for k, v in src.items() if k.endswith("VisualView.java"))
+ok("WebView restricted to local assets", 'file:///android_asset/' in visual
+   and 'startsWith("file:///android_asset/")' in visual)
+ok("reduced motion and power save", "reducedMotion" in bridge and "powerSave" in bridge)
+new_activities = ["InboxActivity", "DailyPilotActivity", "FocusRoomActivity", "EnergyActivity",
+                  "DecisionsActivity", "LifeMapActivity", "FinanceActivity", "SearchActivity", "MoreActivity"]
+ok("all new activities registered", all(a + '"' in manifest for a in new_activities))
+ok("audio permission declared", "android.permission.RECORD_AUDIO" in manifest)
 
 # ---------- 3c. 1.0.2 design system ----------
 styles = open(os.path.join(ROOT, "res", "values", "styles.xml")).read()

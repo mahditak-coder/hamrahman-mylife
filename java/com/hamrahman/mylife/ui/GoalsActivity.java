@@ -36,6 +36,7 @@ public class GoalsActivity extends BaseActivity {
         ScrollView s = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
+        outer.addView(new VisualView(this, "goals", 110));
         Button add = Ui.btn(this, "＋ هدف جدید", Ui.ACCENT);
         add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { form(null); } });
         outer.addView(add);
