@@ -1,0 +1,19 @@
+{
+ "schema": "af-image-asset-1.0",
+ "project": "همراه من",
+ "path": "assets/generated/hero.png",
+ "version": 1,
+ "created_at": "2026-12-01T19:45:01",
+ "sha256": "045dabab82e934c9d62c820eede4cb3a4edb914d418d3f796f65e503594227c4",
+ "dimensions": [
+  1024,
+  1024
+ ],
+ "mode": "RGB",
+ "bytes": 282164,
+ "provider": "cloudflare-workers-ai",
+ "model": "@cf/black-forest-labs/flux-1-schnell",
+ "prompt": "UI asset for project 'همراه من' (android-native). Purpose: سیستم شخصی مدیریت زندگی: صندوق ورودی ذهن، برنامهٔ روز، تقویم و یادآور‌ها، عادت‌ها و اهداف،. Visual identity: روشن, تاریک. RTL-friendly layout, centered composition, no text and no lettering, transparent-looking clean background.",
+ "purpose": "سیستم شخصی مدیریت زندگی: صندوق ورودی ذهن، برنامهٔ روز، تقویم و یادآور‌ها، عادت‌ها و اهداف،",
+ "attempt": 1
+}

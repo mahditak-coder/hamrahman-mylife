@@ -4,12 +4,14 @@ import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -26,9 +28,9 @@ import com.hamrahman.mylife.core.Stats;
 import java.util.Calendar;
 import java.util.List;
 
-/** داشبورد ۱.۰.۲ — مرکز کنترل روز: اطلاعات مفید، قابل اقدام و بدون فضای خالی. */
+/** صفحهٔ خانه 2.3.0 — مطابق مرجع: منظرهٔ کوهستانی، سربرگ، کارت اولویت، سه کارت وضعیت،
+ *  ثبت سریع و پنل چهارتایی امکانات. تمام اطلاعات از دیتابیس واقعی میآیند. */
 public class MainActivity extends BaseActivity {
-    private LinearLayout root;
     private LinearLayout cards;
     private Db db;
     private VisualView visual;
@@ -40,24 +42,48 @@ public class MainActivity extends BaseActivity {
         setTitle("همراه من");
         Permissions.requestNotifications(this);
         db = Db.get(this);
-        root = Ui.column(this);
-        root.setPadding(0, 0, 0, Ui.dp(this, Ui.SPACE_XL));
-        visual = new VisualView(this, "dashboard", 240);
-        root.addView(visual);
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Ui.BG);
+        ImageView bg = new ImageView(this);
+        bg.setImageResource(R.drawable.hero_mountain);
+        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        root.addView(bg, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        visual = new VisualView(this, "hero", 220);
+        FrameLayout.LayoutParams vp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 220));
+        vp.gravity = Gravity.TOP;
+        root.addView(visual, vp);
+
+        View scrim = new View(this);
+        scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.argb(40, 8, 20, 40),
+                        Color.argb(90, 8, 20, 40),
+                        Ui.isDark() ? Color.argb(210, 10, 20, 40) : Color.argb(150, 15, 30, 55)}));
+        root.addView(scrim, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        ScrollView scroll = Ui.scroll(this);
+        scroll.setBackgroundColor(Color.TRANSPARENT);
         cards = Ui.column(this);
         cards.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
-                Ui.dp(this, Ui.SPACE_L), 0);
-        root.addView(cards);
-        ScrollView scroll = Ui.scroll(this);
-        scroll.addView(root);
-        setThemedPage("همراه من", "دستیار شخصی همراه من", scroll, bottomNav());
+                Ui.dp(this, Ui.SPACE_L), Ui.dp(this, 100));
+        scroll.addView(cards);
+        root.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        root.addView(bottomNav(), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 68), Gravity.BOTTOM));
+        setContentView(root);
+        Ui.rtl(root);
         render();
     }
 
     @Override protected void onResume() {
         super.onResume();
         if (visual != null) visual.resume();
-        if (root != null) render();
+        if (cards != null) render();
     }
 
     @Override protected void onPause() {
@@ -73,17 +99,16 @@ public class MainActivity extends BaseActivity {
     private View bottomNav() {
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setBackgroundColor(Ui.CARD);
+        nav.setBackgroundColor(Ui.isDark() ? Color.argb(235, 20, 36, 64) : Color.argb(235, 255, 255, 255));
         nav.setPadding(Ui.dp(this, Ui.SPACE_S), Ui.dp(this, Ui.SPACE_S),
                 Ui.dp(this, Ui.SPACE_S), Ui.dp(this, Ui.SPACE_S));
         nav.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 68)));
         addNav(nav, "خانه", R.drawable.ic_home, true, null);
-        addNav(nav, "کار‌ها", R.drawable.ic_tasks, false, TasksActivity.class);
-        addNav(nav, "عادت‌ها", R.drawable.ic_habits, false, HabitsActivity.class);
-        addNav(nav, "دستیار", R.drawable.ic_assistant, false, AssistantActivity.class);
+        addNav(nav, "کارها", R.drawable.ic_tasks, false, TasksActivity.class);
+        addNav(nav, "صندوق", R.drawable.ic_notes, false, InboxActivity.class);
+        addNav(nav, "تمرکز", R.drawable.ic_assistant, false, FocusRoomActivity.class);
         addNav(nav, "بیشتر", R.drawable.ic_forward, false, MoreActivity.class);
-        addNav(nav, "تنظیمات", R.drawable.ic_settings, false, SettingsActivity.class);
         return nav;
     }
 
@@ -100,228 +125,181 @@ public class MainActivity extends BaseActivity {
         cards.removeAllViews();
         final Runnable refresh = new Runnable() { public void run() { render(); } };
         long now = System.currentTimeMillis();
-        String day = PersianDate.weekday(now), date = PersianDate.format(now);
 
-        // ۱) خوشامدگویی + اقدام سریع
-        LinearLayout head = Ui.hero(this, "سلام، " + day + " " + date,
-                "امروز چه چیزی را پیش‌میبریم؟");
-        LinearLayout quickRow = Ui.row(this);
-        quickRow.setPadding(0, Ui.dp(this, Ui.SPACE_M), 0, 0);
-        LinearLayout add = Ui.iconButton(this, R.drawable.ic_add, "کار سریع", false,
-                new View.OnClickListener() { public void onClick(View v) { quickAddTask(refresh); } });
-        add.setBackground(Ui.shape(Ui.ACCENT, 14, this));
-        add.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 110),
-                Ui.dp(this, 64)));
-        quickRow.addView(add);
-        TextView hint = Ui.text(this, "یک کار را در کمتر از ۱۰ ثانیه ثبت کنید", 12,
-                Ui.isDark() ? Color.parseColor("#BFD0EA") : Color.parseColor("#D3E0F7"),
-                false, Gravity.RIGHT);
-        hint.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        hint.setPadding(Ui.dp(this, Ui.SPACE_M), 0, 0, 0);
-        quickRow.addView(hint);
-        head.addView(quickRow);
-        cards.addView(head);
-
-        // ۲) خلاصهٔ روز — حلقه + شاخص‌ها + نوار پیشرفت
-        int progress = Stats.dailyProgress(this);
-        LinearLayout focus = Ui.card(this);
-        focus.addView(sectionTitle("تمرکز امروز", "پیشرفت واقعی بر اساس کار‌ها و عادت‌های ثبت‌شده"));
-        LinearLayout mid = Ui.row(this);
-        ProgressRing ring = new ProgressRing(this);
-        ring.setProgress(progress);
-        ring.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 108), Ui.dp(this, 108)));
-        mid.addView(ring);
-
-        List<Models.Task> today = db.todayTasks();
-        int doneT = 0; for (Models.Task t : today) if (t.done) doneT++;
-        List<Models.Habit> habits = db.habits(true);
-        String key = PersianDate.dateKey(now);
-        int doneH = 0; for (Models.Habit h : habits) if (db.habitStatus(h.id, key) == 1) doneH++;
-        int maxStreak = 0; for (Models.Habit h : habits) maxStreak = Math.max(maxStreak, db.streak(h.id));
-
-        LinearLayout metrics = new LinearLayout(this);
-        metrics.setOrientation(LinearLayout.VERTICAL);
-        metrics.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        LinearLayout mrow = Ui.row(this);
-        mrow.addView(Ui.metric(this, "کار‌ها", Ui.PersianDateDigits(doneT + "/" + today.size()), Ui.ACCENT));
-        mrow.addView(Ui.metric(this, "عادت‌ها", Ui.PersianDateDigits(doneH + "/" + habits.size()), Ui.OK));
-        mrow.addView(Ui.metric(this, "استمرار", Ui.PersianDateDigits(String.valueOf(maxStreak)), Ui.WARN));
-        metrics.addView(mrow);
-        mid.addView(metrics);
-        focus.addView(mid);
-        LinearProgress bar = new LinearProgress(this, progress, Ui.ACCENT, Ui.OK);
-        bar.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Ui.dp(this, 8)));
-        bar.setPadding(0, Ui.dp(this, Ui.SPACE_S), 0, 0);
-        focus.addView(bar);
-        cards.addView(focus);
-
-        // ۳) کار‌های پیشرو و عقب افتاده
-        List<Models.Task> important = db.overdueTasks();
-        for (Models.Task t : today) if (!t.done && t.priority >= 2 && !important.contains(t)) important.add(t);
-        LinearLayout upcoming = Ui.card(this);
-        upcoming.addView(sectionTitle("کار‌های پیشرو", "مهم‌ترین کارهایی که منتظر شماست"));
-        if (important.isEmpty()) {
-            upcoming.addView(Ui.emptyState(this, R.drawable.ic_check,
-                    "همهٔ کار‌ها تحت کنترل", "کاری فوری یا عقب افتاده وجود ندارد"));
-        } else {
-            List<Models.Task> shown = Prefs.getBool(this, Prefs.KEY_HARD_DAY, false)
-                ? com.hamrahman.mylife.core.HardDay.reduce(important, 2)
-                : important.subList(0, Math.min(3, important.size()));
-        for (Models.Task t : shown) upcoming.addView(taskRow(t, refresh));
-        }
-        cards.addView(upcoming);
-
-        // ۴) عادت‌ها — نوار افقی قابل لمس
-        LinearLayout habitCard = Ui.card(this);
-        habitCard.addView(sectionTitle("عادت‌های امروز", "برای ثبت انجام، روی آیکون بزنید"));
-        if (habits.isEmpty()) {
-            habitCard.addView(Ui.emptyState(this, R.drawable.ic_habits,
-                    "هنوز عادتی ثبت نشده", "از صفحهٔ عادت‌ها اولین عادت خود را بسازید"));
-        } else {
-            LinearLayout strip = Ui.row(this);
-            for (int i = 0; i < Math.min(5, habits.size()); i++)
-                strip.addView(habitChip(habits.get(i), key, refresh));
-            habitCard.addView(strip);
-        }
-        cards.addView(habitCard);
-
-        // ۵) اهداف فعال — پیشرفت خطی
-        List<Models.Goal> goals = db.goals(true);
-        LinearLayout goalCard = Ui.card(this);
-        goalCard.addView(sectionTitle("اهداف فعال", "مسیر پیشرفت شما"));
-        if (goals.isEmpty()) {
-            goalCard.addView(Ui.emptyState(this, R.drawable.ic_goals,
-                    "هدف فعالی وجود ندارد", "یک هدف کوچک انتخاب کنید تا مسیر روشن‌تر شود"));
-        } else {
-            for (Models.Goal g : goals.subList(0, Math.min(2, goals.size()))) {
-                int p = g.target <= 0 ? 0 : (int) Math.round(100 * g.current / g.target);
-                goalCard.addView(goalRow(g.title, p));
-            }
-        }
-        cards.addView(goalCard);
-
-        // ۶) دسترسی سریع بدون کارت اضافی
-        LinearLayout tools = Ui.card(this);
-        tools.addView(sectionTitle("دسترسی سریع", "رفتن به مهم‌ترین بخش‌ها"));
-        LinearLayout grid = Ui.row(this);
-        grid.addView(Ui.iconButton(this, R.drawable.ic_goals, "اهداف", false, open(GoalsActivity.class)));
-        grid.addView(Ui.iconButton(this, R.drawable.ic_calendar, "تقویم", false, open(CalendarActivity.class)));
-        grid.addView(Ui.iconButton(this, R.drawable.ic_notes, "یادداشت", false, open(NotesActivity.class)));
-        grid.addView(Ui.iconButton(this, R.drawable.ic_reports, "گزارش", false, open(ReportsActivity.class)));
-        final boolean hard = Prefs.getBool(this, Prefs.KEY_HARD_DAY, false);
-        grid.addView(Ui.iconButton(this, R.drawable.ic_lock, hard ? "روز عادی" : "روز سخت", hard,
-                new View.OnClickListener() {
-                    public void onClick(View v) {
-                        Prefs.putBool(MainActivity.this, Prefs.KEY_HARD_DAY, !hard);
-                        Ui.toast(MainActivity.this, !hard ? com.hamrahman.mylife.core.HardDay.message()
-                                : "برنامهٔ عادی بازگشت");
-                        render();
-                    }
-                }));
-        tools.addView(grid);
-        cards.addView(tools);
-        for (int i = 0; i < cards.getChildCount(); i++) Ui.animate(cards.getChildAt(i), i * 24);
-        if (visual != null) visual.refresh("dashboard");
-    }
-
-    private View.OnClickListener open(final Class<?> cls) {
-        return new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(MainActivity.this, cls)); }
-        };
-    }
-
-    private View sectionTitle(String title, String sub) {
-        LinearLayout h = Ui.column(this);
-        h.addView(Ui.title(this, title));
-        h.addView(Ui.caption(this, sub));
-        return h;
-    }
-
-    private View goalRow(String title, int progress) {
-        LinearLayout g = Ui.column(this);
-        g.setPadding(0, Ui.dp(this, Ui.SPACE_S), 0, Ui.dp(this, Ui.SPACE_S));
-        LinearLayout r = Ui.row(this);
-        TextView t = Ui.tv(this, title, 14, Ui.TEXT, true);
-        t.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        r.addView(t);
-        r.addView(Ui.pill(this, Ui.percent(progress), Ui.ACCENT_SOFT, Ui.ACCENT));
-        g.addView(r);
-        LinearProgress p = new LinearProgress(this, progress, Ui.ACCENT, Ui.OK);
-        p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Ui.dp(this, 7)));
-        g.addView(p);
-        return g;
-    }
-
-    private View habitChip(final Models.Habit h, final String key, final Runnable refresh) {
-        final boolean done = db.habitStatus(h.id, key) == 1;
-        LinearLayout chip = new LinearLayout(this);
-        chip.setOrientation(LinearLayout.VERTICAL);
-        chip.setGravity(Gravity.CENTER);
-        chip.setLayoutParams(new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        ImageView circle = Ui.iconView(this, R.drawable.ic_check,
-                done ? Color.WHITE : Ui.ICON, 20);
-        circle.setBackground(Ui.shape(done ? Ui.OK : Ui.CHIP, 22, this));
-        circle.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        chip.addView(circle);
-        TextView name = Ui.text(this, h.name, 11, Ui.TEXT, false, Gravity.CENTER);
-        name.setPadding(0, Ui.dp(this, 6), 0, 0);
-        chip.addView(name);
-        chip.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                db.logHabit(h.id, key, done ? 0 : 1);
-                com.hamrahman.mylife.core.ReminderScheduler.reschedule(MainActivity.this);
-                refresh.run();
-            }
+        // سربرگ: ساعت و وضعیت، جستوجو/تنظیمات در راست، نمایه در چپ
+        LinearLayout bar = Ui.row(this);
+        ImageView search = Ui.iconView(this, R.drawable.ic_search, Color.WHITE, 22);
+        search.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, SearchActivity.class)); }
         });
-        return chip;
-    }
+        ImageView settings = Ui.iconView(this, R.drawable.ic_settings, Color.WHITE, 22);
+        settings.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, SettingsActivity.class)); }
+        });
+        bar.addView(search); bar.addView(Ui.spacer(this, Ui.SPACE_S)); bar.addView(settings);
+        TextView clock = Ui.text(this, Ui.PersianDateDigits(String.format("%02d:%02d",
+                Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+                Calendar.getInstance().get(Calendar.MINUTE))), 13, Color.WHITE, true, Gravity.CENTER);
+        clock.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        bar.addView(clock);
+        ImageView profile = Ui.iconView(this, R.drawable.ic_user, Color.WHITE, 22);
+        profile.setBackground(Ui.shape(Color.argb(70, 255, 255, 255), 18, this));
+        bar.addView(profile);
+        cards.addView(bar);
 
-    private View taskRow(final Models.Task t, final Runnable refresh) {
+        // خوشامدگویی و تاریخ شمسی
+        cards.addView(Ui.spacer(this, Ui.SPACE_M));
+        TextView hello = Ui.text(this, "سلام، " + PersianDate.weekday(now), 24, Color.WHITE, true, Gravity.RIGHT);
+        cards.addView(hello);
+        cards.addView(Ui.text(this, PersianDate.format(now), 14,
+                Color.argb(220, 235, 243, 255), false, Gravity.RIGHT));
+        cards.addView(Ui.text(this, "یک قدم کوچک، تغییری ماندگار", 12,
+                Color.argb(200, 225, 238, 255), false, Gravity.RIGHT));
+        cards.addView(Ui.spacer(this, Ui.SPACE_M));
+
+        // کارت اولویت امروز
+        Models.Task priority = priorityTask();
+        LinearLayout priorityCard = Ui.glass(this);
+        LinearLayout ph = Ui.row(this);
+        ImageView star = Ui.iconView(this, R.drawable.ic_star, Color.parseColor("#FFD36E"), 20);
+        TextView pt = Ui.text(this, priority == null ? "امروز مهم است" : priority.title,
+                16, Color.WHITE, true, Gravity.RIGHT);
+        pt.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        ph.addView(pt); ph.addView(star);
+        priorityCard.addView(ph);
+        priorityCard.addView(Ui.text(this, priority == null
+                        ? "کاری ثبت نشده است — میتوانید یک کار جدید اضافه کنید"
+                        : (priority.done ? "انجامشده" : "در انتظار انجام")
+                        + (priority.dueAt > 0 ? "  ·  " + PersianDate.formatShort(priority.dueAt) : ""),
+                12, Color.argb(225, 230, 240, 255), false, Gravity.RIGHT));
+        ImageView art = new ImageView(this);
+        art.setImageResource(R.drawable.priority_star);
+        art.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        art.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        priorityCard.addView(art);
+        priorityCard.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, TasksActivity.class)); }
+        });
+        cards.addView(priorityCard);
+
+        // سه کارت وضعیت روز
+        LinearLayout stats = Ui.row(this);
+        stats.addView(statusCard(R.drawable.ic_heart, Color.parseColor("#FF7A8A"), "حال من", moodPercent(), refresh));
+        stats.addView(statusCard(R.drawable.ic_bolt, Color.parseColor("#FFD36E"), "انرژی من", energyPercent(), refresh));
+        stats.addView(statusCard(R.drawable.ic_trophy, Color.parseColor("#6FE3B6"), "پیشرفت اهداف", goalPercent(), refresh));
+        cards.addView(stats);
+
+        // ثبت سریع
+        LinearLayout quickWrap = new LinearLayout(this);
+        quickWrap.setOrientation(LinearLayout.VERTICAL);
+        quickWrap.setGravity(Gravity.CENTER);
+        quickWrap.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        ImageView plus = Ui.iconView(this, R.drawable.ic_add, Color.WHITE, 30);
+        plus.setBackground(Ui.shape(Color.argb(55, 90, 150, 255), 32, this));
+        GradientDrawable ring = new GradientDrawable();
+        ring.setShape(GradientDrawable.OVAL);
+        ring.setColor(Color.argb(45, 90, 150, 255));
+        ring.setStroke(Ui.dp(this, 2), Color.argb(180, 180, 215, 255));
+        plus.setPadding(Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18), Ui.dp(this, 18));
+        plus.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { quickAddTask(refresh); } });
+        quickWrap.addView(plus);
+        quickWrap.addView(Ui.text(this, "ثبت سریع", 13, Color.WHITE, true, Gravity.CENTER));
+        cards.addView(quickWrap);
+
+        // پنل امکانات اصلی
+        LinearLayout panel = Ui.glass(this);
+        panel.addView(Ui.text(this, "امکانات اصلی", 17, Color.WHITE, true, Gravity.RIGHT));
         LinearLayout row = Ui.row(this);
-        row.setPadding(0, Ui.dp(this, Ui.SPACE_S), 0, Ui.dp(this, Ui.SPACE_S));
-        final ImageView check = Ui.iconView(this, R.drawable.ic_check,
-                t.done ? Color.WHITE : Color.TRANSPARENT, 16);
-        check.setBackground(Ui.shape(t.done ? Ui.OK : Ui.LINE, 10, this));
-        check.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
-        check.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                boolean next = !t.done;
-                db.setTaskDone(t.id, next);
-                com.hamrahman.mylife.core.ReminderScheduler.cancelTask(MainActivity.this, t.id);
-                if (next && !"none".equals(t.repeatRule))
-                    com.hamrahman.mylife.core.RepeatEngine.next(db, t);
-                com.hamrahman.mylife.core.ReminderScheduler.reschedule(MainActivity.this);
-                refresh.run();
-            }
-        });
-        row.addView(check);
-        LinearLayout info = new LinearLayout(this);
-        info.setOrientation(LinearLayout.VERTICAL);
-        info.setLayoutParams(new LinearLayout.LayoutParams(0,
+        row.addView(featureCard(R.drawable.feature_daily, "برنامهٔ روز", DailyPilotActivity.class));
+        row.addView(featureCard(R.drawable.feature_habits, "عادت‌ها", HabitsActivity.class));
+        row.addView(featureCard(R.drawable.feature_goals, "اهداف", GoalsActivity.class));
+        row.addView(featureCard(R.drawable.feature_reports, "گزارش‌ها", ReportsActivity.class));
+        panel.addView(row);
+        panel.addView(Ui.caption(this, "سایر امکانات از جستوجو و صفحات داخلی دردسترساند"));
+        cards.addView(panel);
+
+        for (int i = 0; i < cards.getChildCount(); i++) Ui.animate(cards.getChildAt(i), i * 18);
+        if (visual != null) visual.refresh("hero");
+    }
+
+    private Models.Task priorityTask() {
+        List<Models.Task> overdue = db.overdueTasks();
+        if (!overdue.isEmpty()) return overdue.get(0);
+        List<Models.Task> today = db.todayTasks();
+        for (Models.Task t : today) if (!t.done && t.priority >= 2) return t;
+        return today.isEmpty() ? null : today.get(0);
+    }
+
+    private View statusCard(int icon, int color, String label, int value, final Runnable refresh) {
+        LinearLayout c = Ui.glass(this);
+        c.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        info.setPadding(Ui.dp(this, Ui.SPACE_S), 0, Ui.dp(this, Ui.SPACE_S), 0);
-        TextView title = Ui.tv(this, t.title, 14, t.done ? Ui.MUTED : Ui.TEXT, true);
-        info.addView(title);
-        String when = t.dueAt > 0 ? PersianDate.formatShort(t.dueAt) : "بدون تاریخ";
-        info.addView(Ui.caption(this, when + (t.projectName.length() > 0 ? "  ·  " + t.projectName : "")));
-        row.addView(info);
-        int pc = t.priority == 3 ? Ui.DANGER : t.priority == 2 ? Ui.WARN : Ui.CHIP;
-        String pl = t.priority == 3 ? "فوری" : t.priority == 2 ? "مهم" : "عادی";
-        row.addView(Ui.pill(this, pl, pc, t.priority >= 2 ? Color.WHITE : Ui.TEXT));
-        return row;
+        c.setPadding(Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12));
+        c.addView(Ui.iconView(this, icon, color, 18));
+        c.addView(Ui.text(this, Ui.PersianDateDigits(value + "%"), 17, Color.WHITE, true, Gravity.CENTER));
+        c.addView(Ui.text(this, label, 10.5f, Color.argb(210, 230, 240, 255), false, Gravity.CENTER));
+        LinearProgress p = new LinearProgress(this, value, color, color);
+        p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 5)));
+        c.addView(p);
+        if (label.equals("حال من") || label.equals("انرژی من")) {
+            c.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { startActivity(new Intent(MainActivity.this, EnergyActivity.class)); }
+            });
+        }
+        return c;
+    }
+
+    private View featureCard(int image, String label, final Class<?> cls) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setGravity(Gravity.CENTER);
+        l.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        l.setPadding(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
+        ImageView iv = new ImageView(this);
+        iv.setImageResource(image);
+        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable gd = new GradientDrawable();
+        gd.setCornerRadius(Ui.dp(this, 16));
+        gd.setStroke(1, Ui.GLASS_STROKE);
+        iv.setBackground(gd);
+        iv.setClipToOutline(true);
+        iv.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 84)));
+        l.addView(iv);
+        l.addView(Ui.text(this, label, 10.5f, Color.WHITE, true, Gravity.CENTER));
+        l.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, cls)); }
+        });
+        return l;
+    }
+
+    private int moodPercent() {
+        Models.EnergyLog e = db.energy(PersianDate.dateKey(System.currentTimeMillis()));
+        return e == null ? 0 : e.mood * 20;
+    }
+
+    private int energyPercent() {
+        Models.EnergyLog e = db.energy(PersianDate.dateKey(System.currentTimeMillis()));
+        return e == null ? 0 : e.energy * 20;
+    }
+
+    private int goalPercent() {
+        List<Models.Goal> gs = db.goals(true);
+        if (gs.isEmpty()) return 0;
+        int sum = 0;
+        for (Models.Goal g : gs) sum += g.target <= 0 ? 0 : Math.min(100, (int) (100 * g.current / g.target));
+        return sum / gs.size();
     }
 
     private void quickAddTask(final Runnable refresh) {
         LinearLayout box = Ui.column(this);
         box.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_L));
-        final EditText title = Ui.edit(this, "عنوان کار", false);
+        final EditText title = Ui.edit(this, "عنوان کار یا فکر", false);
         final EditText notes = Ui.edit(this, "توضیح (اختیاری)", true);
         box.addView(title); box.addView(notes);
         final Calendar cal = Calendar.getInstance();
@@ -337,7 +315,7 @@ public class MainActivity extends BaseActivity {
             }
         });
         box.addView(date);
-        AlertDialog d = new AlertDialog.Builder(this).setTitle("کار سریع").setView(box)
+        AlertDialog d = new AlertDialog.Builder(this).setTitle("ثبت سریع").setView(box)
                 .setPositiveButton("ذخیره", null).setNegativeButton("لغو", null).create();
         d.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
             public void onShow(android.content.DialogInterface dialog) {

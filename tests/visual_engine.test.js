@@ -55,7 +55,7 @@ function ok(name, cond) {
 
 ok('bridge data reaches scene', V.Bridge.data.progress === 42);
 ok('scene manager selected dashboard', V.SceneManager.current === 'dashboard');
-const requiredScenes = ['dashboard', 'inbox', 'daily', 'habits', 'goals', 'focus',
+const requiredScenes = ['hero', 'dashboard', 'inbox', 'daily', 'habits', 'goals', 'focus',
   'energy', 'decisions', 'finance', 'review', 'map', 'settings', 'tasks', 'notes',
   'calendar', 'assistant', 'search'];
 ok('all required scenes registered', requiredScenes.every(s => !!V.Scenes[s]));

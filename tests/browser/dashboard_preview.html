@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../assets/visual/style.css">
+<style>
+ body{overflow:auto;background:#0d1c34 url(../../res/drawable-nodpi/../../assets/generated/cinematic-realistic-mountain-valley-.png) center top/cover no-repeat;}
+ #label{display:none}
+ .scrim{position:fixed;inset:0;background:linear-gradient(180deg,rgba(8,20,40,.25),rgba(8,20,40,.65));pointer-events:none}
+ .page{position:relative;padding:18px 16px 96px;color:#fff;font-family:'NotoNaskh',Tahoma,sans-serif}
+ .bar{display:flex;align-items:center;gap:12px}
+ .bar .clock{flex:1;text-align:center;font-weight:700}
+ .ico{width:22px;height:22px;opacity:.9}
+ .profile{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18)}
+ .hello{font-size:22px;font-weight:700;margin-top:14px}
+ .date{font-size:13px;opacity:.85}
+ .calm{font-size:11px;opacity:.7}
+ .glass{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:22px;backdrop-filter:blur(12px);padding:14px;margin-top:14px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+ .priority{display:flex;align-items:center;justify-content:space-between}
+ .priority strong{font-size:15px}
+ .star{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.5)}
+ .stats{display:flex;gap:8px;margin-top:12px}
+ .stat{flex:1;text-align:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:18px;padding:8px}
+ .stat .v{font-size:16px;font-weight:700}.stat .l{font-size:10px;opacity:.8}
+ .bar2{height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}
+ .bar2 i{display:block;height:100%;background:linear-gradient(90deg,#6FE3B6,#2E6BFF)}
+ .quick{display:flex;flex-direction:column;align-items:center;margin:20px 0 8px}
+ .plus{width:64px;height:64px;border-radius:50%;border:2px solid rgba(190,220,255,.8);background:rgba(90,150,255,.25);display:grid;place-items:center;font-size:34px;box-shadow:0 0 30px rgba(90,150,255,.45)}
+ .quick span{font-size:12px;margin-top:4px}
+ .features h3{font-size:15px;margin:0 0 10px}
+ .frow{display:flex;gap:8px}
+ .fcard{flex:1;text-align:center;font-size:10.5px}
+ .fcard img{width:100%;height:84px;object-fit:cover;border-radius:16px;border:1px solid rgba(255,255,255,.4)}
+ .nav{position:fixed;bottom:0;right:0;left:0;height:64px;background:rgba(18,32,60,.9);display:flex;align-items:center;justify-content:space-around;border-top:1px solid rgba(255,255,255,.15)}
+ .nav b{font-size:10px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="scrim"></div>
+<canvas id="scene" style="position:fixed;top:0;right:0;width:100%;height:220px;opacity:.35"></canvas>
+<div class="page">
+ <div class="bar">
+  <img class="ico" src="../../res/drawable-nodpi/ic_search.png">
+  <img class="ico" src="../../res/drawable-nodpi/ic_settings.png">
+  <div class="clock">۱۸:۴۲</div>
+  <div class="profile"></div>
+ </div>
+ <div class="hello">سلام، شنبه</div>
+ <div class="date">۱ آذر ۱۴۰۵</div>
+ <div class="calm">یک قدم کوچک، تغییری ماندگار</div>
+ <div class="glass priority">
+  <div><strong>امروز مهم است</strong><div class="date">گزارش پروژهٔ 개인ی</div><div class="calm">انجامشده · ۰۹:۰۰</div></div>
+  <img class="star" src="../../res/drawable-nodpi/priority_star.png">
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="v">۶۰٪</div><div class="l">حال من</div><div class="bar2"><i style="width:60%"></i></div></div>
+  <div class="stat"><div class="v">۸۰٪</div><div class="l">انرژی من</div><div class="bar2"><i style="width:80%"></i></div></div>
+  <div class="stat"><div class="v">۴۲٪</div><div class="l">پیشرفت اهداف</div><div class="bar2"><i style="width:42%"></i></div></div>
+ </div>
+ <div class="quick"><div class="plus">+</div><span>ثبت سریع</span></div>
+ <div class="glass features"><h3>امکانات اصلی</h3><div class="frow">
+  <div class="fcard"><img src="../../res/drawable-nodpi/feature_daily.png"><div>برنامهٔ روز</div></div>
+  <div class="fcard"><img src="../../res/drawable-nodpi/feature_habits.png"><div>عادت‌ها</div></div>
+  <div class="fcard"><img src="../../res/drawable-nodpi/feature_goals.png"><div>اهداف</div></div>
+  <div class="fcard"><img src="../../res/drawable-nodpi/feature_reports.png"><div>گزارش‌ها</div></div>
+ </div><div class="calm" style="margin-top:10px">سایر امکانات از جستوجو و صفحات داخلی دردسترساند</div></div>
+</div>
+<div class="nav"><b>خانه</b><b>کارها</b><b>صندوق</b><b>تمرکز</b><b>بیشتر</b></div>
+</body>
+</html>

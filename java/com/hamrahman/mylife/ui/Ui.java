@@ -31,7 +31,7 @@ import com.hamrahman.mylife.core.Prefs;
  */
 public final class Ui {
     public static int BG, BG2, CARD, CARD2, TEXT, MUTED, ACCENT, ACCENT_DARK,
-            ACCENT_SOFT, DEEP, DEEP2, OK, WARN, DANGER, LINE, CHIP, ICON;
+            ACCENT_SOFT, DEEP, DEEP2, OK, WARN, DANGER, LINE, CHIP, ICON, GLASS, GLASS_STROKE;
     public static final int SPACE_XS = 4, SPACE_S = 8, SPACE_M = 14, SPACE_L = 20, SPACE_XL = 28;
     private static boolean dark;
 
@@ -55,6 +55,7 @@ public final class Ui {
             ACCENT = color("#5B8DFF"); ACCENT_DARK = color("#3F6FE0");
             ACCENT_SOFT = color("#1B3261"); DEEP = color("#101E38"); DEEP2 = color("#17325C");
             OK = color("#2BC79F"); WARN = color("#E0A93B"); DANGER = color("#E2657A");
+            GLASS = Color.argb(150, 26, 48, 86); GLASS_STROKE = Color.argb(80, 220, 235, 255);
         } else {
             BG = color("#F3F6FB"); BG2 = color("#EAF0F8");
             CARD = color("#FFFFFF"); CARD2 = color("#F8FAFE");
@@ -63,6 +64,7 @@ public final class Ui {
             ACCENT = color("#2E6BFF"); ACCENT_DARK = color("#1E4FD1");
             ACCENT_SOFT = color("#DFE9FF"); DEEP = color("#12213D"); DEEP2 = color("#1B3A6B");
             OK = color("#0E9F7B"); WARN = color("#C98720"); DANGER = color("#D14D63");
+            GLASS = Color.argb(185, 255, 255, 255); GLASS_STROKE = Color.argb(140, 255, 255, 255);
         }
     }
 
@@ -203,6 +205,26 @@ public final class Ui {
         l.setPadding(p, p, p, p);
         l.setBackground(cardShape(c));
         if (android.os.Build.VERSION.SDK_INT >= 21) l.setElevation(dp(c, 2));
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) l.getLayoutParams();
+        lp.bottomMargin = dp(c, SPACE_M);
+        l.setLayoutParams(lp);
+        return l;
+    }
+
+    /** کارت شیشهای واقعی: نیمهشفاف، حاشیهٔ روشن، گوشههای نرم و عمق کنترلشده. */
+    public static LinearLayout glass(Context c) {
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        int p = dp(c, SPACE_M + 4);
+        l.setPadding(p, p, p, p);
+        GradientDrawable gd = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{GLASS, dark ? Color.argb(150, 20, 40, 78) : Color.argb(185, 245, 249, 255)});
+        gd.setCornerRadius(dp(c, 24));
+        gd.setStroke(Math.max(1, dp(c, 0.8f)), GLASS_STROKE);
+        l.setBackground(gd);
+        if (android.os.Build.VERSION.SDK_INT >= 21) l.setElevation(dp(c, 4));
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) l.getLayoutParams();
         lp.bottomMargin = dp(c, SPACE_M);
         l.setLayoutParams(lp);

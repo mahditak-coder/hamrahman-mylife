@@ -4,7 +4,7 @@ import os, re, sqlite3, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA = os.path.join(ROOT, "java")
-APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.2.0.apk")
+APK = os.environ.get("APK_PATH") or os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.2.0.apk")
 PASS = FAIL = 0
 
 def ok(name, cond, extra=""):
@@ -158,13 +158,14 @@ ok("design tokens present", "SPACE_XS" in ui_src and "SPACE_XL" in ui_src)
 ok("icon components", "iconView" in ui_src and "actionButton" in ui_src)
 ok("empty states designed", "emptyState" in ui_src)
 main_src = next(v for k, v in src.items() if k.endswith("ui/MainActivity.java"))
-ok("dashboard redesigned", "ProgressRing" in main_src and "LinearProgress" in main_src
-   and "Ui.emptyState" in main_src and "R.drawable.ic_home" in main_src)
+ok("dashboard redesigned", "R.drawable.hero_mountain" in main_src and "Ui.glass" in main_src
+   and "R.drawable.feature_daily" in main_src and "امکانات اصلی" in main_src
+   and "R.drawable.ic_home" in main_src)
 ok("all main screens use themed page", all(
     "setThemedPage(" in v for k, v in src.items()
     if k.endswith(("TasksActivity.java", "HabitsActivity.java", "GoalsActivity.java",
                    "NotesActivity.java", "CalendarActivity.java", "ReportsActivity.java",
-                   "AssistantActivity.java", "SettingsActivity.java", "MainActivity.java"))))
+                   "AssistantActivity.java", "SettingsActivity.java"))))
 emoji = re.compile(r'[\U0001F300-\U0001FAFF\u2600-\u27BF\u2705\u274C\u2B50]')
 ok("no emoji in product UI", not any(emoji.search(v) for k, v in src.items()))
 ok("no nonsensical glyph icons", not re.search(r'Ui\.icon\(this, "["\u25a0-\u25ff]', all_java))

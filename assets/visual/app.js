@@ -142,6 +142,10 @@
 
   /* Scenes: تصویر هنری اصل است؛ Canvas فقط نور، مه و حرکت طبیعی را تکمیل میکند. */
   var Scenes = {
+    hero: function (t) {
+      var r = CanvasRenderer;
+      r.base(null); r.mist(t, 3);
+    },
     dashboard: function (t) {
       var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
       r.base('hero_dawn.webp', 0.62); r.mist(t, 2);

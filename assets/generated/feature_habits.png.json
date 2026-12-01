@@ -1,0 +1,17 @@
+{
+ "schema": "af-image-asset-1.0",
+ "project": "همراه من",
+ "path": "assets/generated-v3.png",
+ "version": 3,
+ "created_at": "2026-12-01T19:47:45",
+ "sha256": "158798b8f127f9520adb0a49ba77d0c4be6d218482680be2e272da68a51a307d",
+ "dimensions": [
+  1024,
+  1024
+ ],
+ "mode": "RGB",
+ "bytes": 960412,
+ "purpose": "feature_habits",
+ "provider": "cloudflare-workers-ai",
+ "model": "@cf/black-forest-labs/flux-1-schnell"
+}

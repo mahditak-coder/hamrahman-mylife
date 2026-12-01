@@ -1,0 +1,27 @@
+{
+  "priority_star": {
+    "path": "assets/generated/priority_star.png",
+    "sha256": "5eb9dddce9969c5eed90d8484924d26147e6f879ac65905c907dfd47bc6df39b",
+    "bytes": 740900
+  },
+  "feature_daily": {
+    "path": "assets/generated/feature_daily.png",
+    "sha256": "57b528e9ccb97cd3832629a8ec0ef05d4b0f04e06e4c1817cc072c235da1421d",
+    "bytes": 559392
+  },
+  "feature_habits": {
+    "path": "assets/generated/feature_habits.png",
+    "sha256": "158798b8f127f9520adb0a49ba77d0c4be6d218482680be2e272da68a51a307d",
+    "bytes": 960412
+  },
+  "feature_goals": {
+    "path": "assets/generated/feature_goals.png",
+    "sha256": "238d0491a6621a3e5548ed69d24b0cbe900c5328c8d42069608acf369ce9ddd5",
+    "bytes": 1391700
+  },
+  "feature_reports": {
+    "path": "assets/generated/feature_reports.png",
+    "sha256": "ba7ac8520587c63dad6f5cb19b4a3976adc890c03d961caca6e5a8a901711cad",
+    "bytes": 665405
+  }
+}
