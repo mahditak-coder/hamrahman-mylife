@@ -33,6 +33,7 @@ public class DecisionsActivity extends BaseActivity {
         Button add = Ui.btn(this, "ثبت تصمیم جدید", Ui.ACCENT);
         add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { form(null); } });
         outer.addView(add);
+        outer.addView(new VisualView(this, "decisions", 112));
         list = Ui.column(this);
         outer.addView(list);
         s.addView(outer);

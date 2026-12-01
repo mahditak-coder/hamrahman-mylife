@@ -60,6 +60,7 @@ public class TasksActivity extends BaseActivity {
         Button add = Ui.btn(this, "افزودن کار جدید", Ui.ACCENT);
         add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { form(null); } });
         outer.addView(add);
+        outer.addView(new VisualView(this, "tasks", 112));
         list = Ui.column(this);
         outer.addView(list);
         scroll.addView(outer);

@@ -1,28 +1,27 @@
-# وضعیت تستها — نسخه 2.1.0
+# وضعیت تستها — نسخه 2.2.0
 
 تاریخ: ۱۴۰۵/۹/۱۱
 
-## PASS
+## PASS (با مدرک)
 
-| حوزه | نتیجه |
-|---|---|
-| تست JVM منطق خالص | **55 PASS / 0 FAIL** |
-| تست مهاجرت دیتابیس ۱→۲ | **11 PASS / 0 FAIL** |
-| تست اجرای JavaScript موتور بصری (`tests/visual_engine.test.js`, Node) | **16 PASS / 0 FAIL** |
-| تست استاتیک ساختار، نگارش فارسی، فونت، امنیت، طراحی و APK | **74 PASS / 0 FAIL** |
-| ساخت APK 2.1.0 / versionCode 5 / امضای همان گواهی 2.0.0 (`ef4f7b81…`) | PASS |
-| فونت فارسی محلی + ۴ تصویر WebP اختصاصی داخل APK | PASS |
-| تمام Sceneها رندر میشوند؛ کاهش حرکت/کممصرف و Fallback کار میکنند | PASS (تست JS) |
-| جلوگیری از بارگذاری منبع غیرمحلی در WebView | PASS (استاتیک) |
+| حوزه | نتیجه | مدرک |
+|---|---|---|
+| JVM منطق خالص | **55 PASS / 0 FAIL** | خروجی `TestRunner` |
+| مهاجرت دیتابیس ۱→۲ | **11 PASS / 0 FAIL** | `test_migration.py` |
+| اجرای JavaScript موتور بصری | **29 PASS / 0 FAIL** | `tests/visual_engine.test.js` |
+| تست مرورگر واقعی Chromium | **PASS** | `tests/browser/browser_report.json` |
+| اسکرینشات قبل/بعد ۱۰ صفحه | **PASS** | `tests/browser/screenshots/before_*.png` / `after_*.png` |
+| اندازههای ۳۶۰، ۳۹۳، ۵۰۰ | **PASS** | `after_dashboard_*.png` |
+| تم روشن/تاریک، کاهش حرکت، کممصرف | **PASS** | اسکرینشات مربوطه |
+| خطای JavaScript در مرورگر | **هیچ** | `js_errors: []` |
+| تست استاتیک / امنیت / APK | **80 PASS / 0 FAIL** | `test_static.py` |
+| ساخت APK 2.2.0 (vc6)، امضای همان گواهی 2.1.0 | **PASS** | `apksigner verify` |
 
-## NOT TESTED
+## NOT TESTED / BLOCKED
 
-- نمایش واقعی WebView/Canvas روی گوشی و اسکرینشات در عرضهای ۳۶۰/۳۹۳/۵۰۰: **NOT TESTED** (دستگاه متصل نیست).
-- Accessibility Scanner، Maestro و UI Automator در محیط موجود وجود ندارند: **BLOCKED**.
-- تحویل اعلان، بیومتریک، ضبط صوت واقعی و Backup/Restore از SAF: **NOT TESTED**.
-- اتصال واقعی API: **NOT TESTED** (منتظر کلید مالک).
+- اجرای APK روی گوشی یا Emulator و Logcat: **NOT TESTED** (`adb devices` خالی).
+- Angular/UIAutomator/Maestro داخل دستگاه: **BLOCKED** (دستگاه متصل نیست).
+- تحویل اعلان، بیومتریک، ضبط صوت و Backup/Restore از SAF: **NOT TESTED**.
+- اتصال واقعی API: **NOT TESTED**.
 
-APK: `/sdcard/Download/HamrahMan-2.1.0.apk` — SHA-256:
-`09b293c727dbc9418f8afddb699adbda886de270cfdce50a42ce92877c59338c` (برابر فایل اصلی، مقایسه بایت به بایت PASS).
-
-هیچ موردی صرفاً بر اساس وجود کد PASS اعلام نشده است.
+**تذکر:** اسکرینشاتها از مرورگر واقعی Chromium و HTML/CSS/JS واقعی داخل APK گرفته شدهاند، نه از گوشی Android؛ بنابراین «نمایش روی دستگاه» PASS اعلام نمیشود.

@@ -42,6 +42,7 @@ public class DailyPilotActivity extends BaseActivity {
         suggest.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { previewPlan(); } });
         head.addView(suggest);
         outer.addView(head);
+        outer.addView(new VisualView(this, "daily", 112));
         list = Ui.column(this);
         outer.addView(list);
         s.addView(outer);

@@ -59,6 +59,7 @@ public class EnergyActivity extends BaseActivity {
         c.addView(save);
         c.addView(Ui.caption(this, "این اطلاعات فقط برای شماست و هیچ قضاوت یا تشخیصی ارائه نمیشود."));
         outer.addView(c);
+        outer.addView(new VisualView(this, "energy", 112));
         list = Ui.column(this);
         outer.addView(list);
         s.addView(outer);

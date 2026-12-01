@@ -53,6 +53,7 @@ public class CalendarActivity extends BaseActivity {
             t.setGravity(Gravity.CENTER); days.addView(t);
         }
         outer.addView(days);
+        outer.addView(new VisualView(this, "calendar", 112));
         grid = new LinearLayout(this); grid.setOrientation(LinearLayout.VERTICAL);
         outer.addView(grid);
         Button addEvent = Ui.btn(this, "افزودن رویداد یا قرار", Ui.ACCENT);

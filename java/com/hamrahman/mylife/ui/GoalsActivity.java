@@ -45,6 +45,7 @@ public class GoalsActivity extends BaseActivity {
             public void onClick(View v) { activeOnly = !activeOnly; render(); }
         });
         outer.addView(toggle);
+        outer.addView(new VisualView(this, "goals", 112));
         list = Ui.column(this); outer.addView(list);
         s.addView(outer);
         setThemedPage("اهداف", "اهداف کوتاه و بلندمدت", s, null);

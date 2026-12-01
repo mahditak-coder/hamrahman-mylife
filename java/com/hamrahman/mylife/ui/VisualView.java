@@ -57,6 +57,18 @@ public class VisualView extends WebView {
 
     public View getFallback() { return fallback; }
 
+    /** بهجای ساخت WebView جدید، فقط داده و صحنه را به موتور فعال منتقل میکند. */
+    public void refresh(String scene) {
+        String js = "window.HamrahRefresh && window.HamrahRefresh('" + scene + "')";
+        if (android.os.Build.VERSION.SDK_INT >= 19) evaluateJavascript(js, null);
+        else loadUrl("javascript:" + js);
+    }
+
     public void pause() { pauseTimers(); }
     public void resume() { resumeTimers(); }
+    public void release() {
+        pauseTimers();
+        try { clearCache(true); } catch (Exception ignored) {}
+        try { destroy(); } catch (Exception ignored) {}
+    }
 }

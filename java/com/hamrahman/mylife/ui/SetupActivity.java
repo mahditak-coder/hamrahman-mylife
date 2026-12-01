@@ -25,7 +25,8 @@ public class SetupActivity extends BaseActivity {
         Ui.init(this);
         setTitle("راهاندازی همراه من");
         LinearLayout box = Ui.column(this);
-        box.setPadding(Ui.dp(this, 22), Ui.dp(this, 28), Ui.dp(this, 22), Ui.dp(this, 24));
+        box.addView(new VisualView(this, "settings", 90));
+        box.setPadding(Ui.dp(this, 22), Ui.dp(this, 16), Ui.dp(this, 22), Ui.dp(this, 24));
 
         LinearLayout card = Ui.card(this);
         card.addView(Ui.iconView(this, com.hamrahman.mylife.R.drawable.ic_brand, Ui.ACCENT, 44));

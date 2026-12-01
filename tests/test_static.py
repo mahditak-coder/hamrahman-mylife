@@ -4,7 +4,7 @@ import os, re, sqlite3, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA = os.path.join(ROOT, "java")
-APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.1.0.apk")
+APK = os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.2.0.apk")
 PASS = FAIL = 0
 
 def ok(name, cond, extra=""):
@@ -100,8 +100,24 @@ ok("inexact fallback present", "setAndAllowWhileIdle" in rem_src)
 ok("task reminder cancellation", "cancelTask" in rem_src and "cancelTask" in all_java)
 ok("duplicate notification prevented", "nm.cancel(nid)" in recv_src)
 build_src = open(os.path.join(ROOT, "scripts", "build-apk.sh")).read()
-ok("version bumped to 2.1.0", 'VNAME="${VNAME:-2.1.0}"' in build_src
-   and 'VCODE="${VCODE:-5}"' in build_src)
+ok("version bumped to 2.2.0", 'VNAME="${VNAME:-2.2.0}"' in build_src
+   and 'VCODE="${VCODE:-6}"' in build_src)
+visual_activities = ["MainActivity", "InboxActivity", "DailyPilotActivity", "TasksActivity",
+                     "HabitsActivity", "GoalsActivity", "LifeMapActivity", "FocusRoomActivity",
+                     "EnergyActivity", "DecisionsActivity", "ReportsActivity", "FinanceActivity",
+                     "CalendarActivity", "NotesActivity", "SearchActivity", "AssistantActivity",
+                     "MoreActivity", "SettingsActivity", "LockActivity", "SetupActivity"]
+ok("every activity connects a scene", all("new VisualView(" in next(v for k, v in src.items()
+   if k.endswith(a + ".java")) for a in visual_activities))
+ok("WebView reused instead of recreated", "visual.refresh(" in next(v for k, v in src.items()
+   if k.endswith("MainActivity.java")))
+ok("WebView released on destroy", "visual.release()" in next(v for k, v in src.items()
+   if k.endswith("MainActivity.java")))
+ok("system theme detected", "UI_MODE_NIGHT_MASK" in next(v for k, v in src.items()
+   if k.endswith("VisualBridge.java")))
+ok("life map counts real data", "domainCount" in next(v for k, v in src.items()
+   if k.endswith("VisualBridge.java")))
+ok("browser evidence present", os.path.exists(os.path.join(ROOT, "tests", "browser", "browser_report.json")))
 ok("local Persian font bundled", all(os.path.exists(os.path.join(ROOT, "assets", "fonts", f))
    for f in ("NotoNaskhArabic-Regular.ttf", "NotoNaskhArabic-Bold.ttf", "NOTICE.md")))
 ui_src_early = next(v for k, v in src.items() if k.endswith("ui/Ui.java"))

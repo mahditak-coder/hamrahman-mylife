@@ -18,6 +18,7 @@ public class MoreActivity extends BaseActivity {
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
+        outer.addView(new VisualView(this, "settings", 112));
         LinearLayout grid = new LinearLayout(this);
         grid.setOrientation(LinearLayout.VERTICAL);
         row(grid, "صندوق ورودی ذهن", R.drawable.ic_notes, InboxActivity.class);

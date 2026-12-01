@@ -35,6 +35,7 @@ public class SearchActivity extends BaseActivity {
             public void afterTextChanged(android.text.Editable x) {}
         });
         outer.addView(query);
+        outer.addView(new VisualView(this, "search", 112));
         results = Ui.column(this);
         outer.addView(results);
         s.addView(outer);

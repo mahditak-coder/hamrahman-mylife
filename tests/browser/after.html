@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="file:///data/data/com.termux/files/home/AI-Factory/projects/همراه%20من/assets/visual/">
+<link rel="stylesheet" href="file:///data/data/com.termux/files/home/AI-Factory/projects/همراه%20من/assets/visual/style.css">
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var scene = p.get('scene') || 'dashboard';
+  var fixtures = {
+    dashboard: {title:'شنبه ۱ آذر ۱۴۰۵', progress:68, items:['گزارش پروژه','خرید نان']},
+    inbox: {count:7, items:[]},
+    daily: {total:180, blocks:[{done:true},{done:false},{done:false}]},
+    habits: {items:[{name:'خواندن',streak:12,doneToday:true},{name:'پیادهروی',streak:3,doneToday:false}]},
+    goals: {items:[{title:'پروژهٔ شخصی',progress:60},{title:'کتاب',progress:25}]},
+    focus: {remaining:'18:42'},
+    energy: {items:[{energy:3},{energy:4},{energy:2},{energy:5}]},
+    decisions: {count:4, items:[]},
+    finance: {income:420, expense:180, items:[]},
+    review: {items:[{value:3},{value:5},{value:2},{value:7},{value:4}]},
+    map: {items:[{name:'کار',count:5},{name:'سلامت',count:3},{name:'مالی',count:8},{name:'یادگیری',count:2}]},
+    settings: {themeLabel:'تمسیاه'},
+    tasks: {open:6, items:[]}, notes: {count:9, items:[]},
+    calendar: {title:'۱۴۰۵/۹/۱۱'}, assistant: {status:'دستیار اختیاری'}, search: {title:'جستجو'}
+  };
+  window.HamrahBridge = {
+    getData: function () { return JSON.stringify(fixtures[scene] || {title:'همراه من',items:[]}); },
+    reducedMotion: function () { return p.get('motion') === 'reduced'; },
+    powerSave: function () { return p.get('power') === '1'; },
+    lightTheme: function () { return p.get('theme') === 'light'; },
+    reportError: function (m) { window.__bridgeError = m; document.title = 'JS_ERROR: ' + m; }
+  };
+})();
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="label"></div>
+<script src="file:///data/data/com.termux/files/home/AI-Factory/projects/همراه%20من/assets/visual/app.js"></script>
+</body>
+</html>

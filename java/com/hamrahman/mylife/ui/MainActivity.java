@@ -29,6 +29,7 @@ import java.util.List;
 /** داشبورد ۱.۰.۲ — مرکز کنترل روز: اطلاعات مفید، قابل اقدام و بدون فضای خالی. */
 public class MainActivity extends BaseActivity {
     private LinearLayout root;
+    private LinearLayout cards;
     private Db db;
     private VisualView visual;
 
@@ -40,8 +41,13 @@ public class MainActivity extends BaseActivity {
         Permissions.requestNotifications(this);
         db = Db.get(this);
         root = Ui.column(this);
-        root.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
-                Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
+        root.setPadding(0, 0, 0, Ui.dp(this, Ui.SPACE_XL));
+        visual = new VisualView(this, "dashboard", 240);
+        root.addView(visual);
+        cards = Ui.column(this);
+        cards.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
+                Ui.dp(this, Ui.SPACE_L), 0);
+        root.addView(cards);
         ScrollView scroll = Ui.scroll(this);
         scroll.addView(root);
         setThemedPage("همراه من", "دستیار شخصی همراه من", scroll, bottomNav());
@@ -57,6 +63,11 @@ public class MainActivity extends BaseActivity {
     @Override protected void onPause() {
         if (visual != null) visual.pause();
         super.onPause();
+    }
+
+    @Override protected void onDestroy() {
+        if (visual != null) visual.release();
+        super.onDestroy();
     }
 
     private View bottomNav() {
@@ -86,16 +97,14 @@ public class MainActivity extends BaseActivity {
     }
 
     private void render() {
-        root.removeAllViews();
-        visual = new VisualView(this, "dashboard", 170);
-        root.addView(visual);
+        cards.removeAllViews();
         final Runnable refresh = new Runnable() { public void run() { render(); } };
         long now = System.currentTimeMillis();
         String day = PersianDate.weekday(now), date = PersianDate.format(now);
 
         // ۱) خوشامدگویی + اقدام سریع
         LinearLayout head = Ui.hero(this, "سلام، " + day + " " + date,
-                "امروز چه چیزی را پیش میبریم؟");
+                "امروز چه چیزی را پیش‌میبریم؟");
         LinearLayout quickRow = Ui.row(this);
         quickRow.setPadding(0, Ui.dp(this, Ui.SPACE_M), 0, 0);
         LinearLayout add = Ui.iconButton(this, R.drawable.ic_add, "کار سریع", false,
@@ -112,7 +121,7 @@ public class MainActivity extends BaseActivity {
         hint.setPadding(Ui.dp(this, Ui.SPACE_M), 0, 0, 0);
         quickRow.addView(hint);
         head.addView(quickRow);
-        root.addView(head);
+        cards.addView(head);
 
         // ۲) خلاصهٔ روز — حلقه + شاخص‌ها + نوار پیشرفت
         int progress = Stats.dailyProgress(this);
@@ -147,7 +156,7 @@ public class MainActivity extends BaseActivity {
                 Ui.dp(this, 8)));
         bar.setPadding(0, Ui.dp(this, Ui.SPACE_S), 0, 0);
         focus.addView(bar);
-        root.addView(focus);
+        cards.addView(focus);
 
         // ۳) کار‌های پیشرو و عقب افتاده
         List<Models.Task> important = db.overdueTasks();
@@ -163,7 +172,7 @@ public class MainActivity extends BaseActivity {
                 : important.subList(0, Math.min(3, important.size()));
         for (Models.Task t : shown) upcoming.addView(taskRow(t, refresh));
         }
-        root.addView(upcoming);
+        cards.addView(upcoming);
 
         // ۴) عادت‌ها — نوار افقی قابل لمس
         LinearLayout habitCard = Ui.card(this);
@@ -177,7 +186,7 @@ public class MainActivity extends BaseActivity {
                 strip.addView(habitChip(habits.get(i), key, refresh));
             habitCard.addView(strip);
         }
-        root.addView(habitCard);
+        cards.addView(habitCard);
 
         // ۵) اهداف فعال — پیشرفت خطی
         List<Models.Goal> goals = db.goals(true);
@@ -185,14 +194,14 @@ public class MainActivity extends BaseActivity {
         goalCard.addView(sectionTitle("اهداف فعال", "مسیر پیشرفت شما"));
         if (goals.isEmpty()) {
             goalCard.addView(Ui.emptyState(this, R.drawable.ic_goals,
-                    "هدف فعالی وجود ندارد", "یک هدف کوچک انتخاب کنید تا مسیر روشنتر شود"));
+                    "هدف فعالی وجود ندارد", "یک هدف کوچک انتخاب کنید تا مسیر روشن‌تر شود"));
         } else {
             for (Models.Goal g : goals.subList(0, Math.min(2, goals.size()))) {
                 int p = g.target <= 0 ? 0 : (int) Math.round(100 * g.current / g.target);
                 goalCard.addView(goalRow(g.title, p));
             }
         }
-        root.addView(goalCard);
+        cards.addView(goalCard);
 
         // ۶) دسترسی سریع بدون کارت اضافی
         LinearLayout tools = Ui.card(this);
@@ -213,8 +222,9 @@ public class MainActivity extends BaseActivity {
                     }
                 }));
         tools.addView(grid);
-        root.addView(tools);
-        for (int i = 0; i < root.getChildCount(); i++) Ui.animate(root.getChildAt(i), i * 24);
+        cards.addView(tools);
+        for (int i = 0; i < cards.getChildCount(); i++) Ui.animate(cards.getChildAt(i), i * 24);
+        if (visual != null) visual.refresh("dashboard");
     }
 
     private View.OnClickListener open(final Class<?> cls) {

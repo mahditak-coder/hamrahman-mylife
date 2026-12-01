@@ -1,7 +1,6 @@
 (function () {
   'use strict';
 
-  /* لایهٔ خطاها: هر شکست قابل شناسایی است و صفحه خالی نمیماند. */
   var ErrorHandler = {
     errors: [],
     capture: function (e) {
@@ -10,10 +9,8 @@
     }
   };
 
-  /* خواندن داده فقط از رابط محدود Java —Without دسترسی مستقیم به SQLite. */
   var Bridge = {
-    scene: 'dashboard', data: {title: 'همراه من', progress: 0, items: []},
-    reduced: false, power: false, dark: true,
+    scene: 'dashboard', data: {}, reduced: false, power: false, dark: true,
     read: function () {
       try {
         var q = (typeof location !== 'undefined' && location.search) ? location.search : '';
@@ -35,19 +32,26 @@
     get: function () {
       return Bridge.dark
         ? {bg1:'#12213D', bg2:'#1B3A6B', text:'#F0F5FD', muted:'#A8B8D2',
-           accent:'#5B8DFF', good:'#2BC79F', track:'rgba(255,255,255,.16)', image:'hero_dawn.webp'}
+           accent:'#5B8DFF', good:'#2BC79F', warn:'#E0A93B', danger:'#E2657A',
+           track:'rgba(255,255,255,.18)'}
         : {bg1:'#E8F0FF', bg2:'#F7FAFF', text:'#101B30', muted:'#5F7089',
-           accent:'#2E6BFF', good:'#0E9F7B', track:'rgba(30,79,209,.15)', image:'hero_dawn.webp'};
+           accent:'#2E6BFF', good:'#0E9F7B', warn:'#C98720', danger:'#D14D63',
+           track:'rgba(30,79,209,.16)'};
     }
   };
 
-  /* بارگذاری داراییهای محلی — کش شده وWithout درخواست شبکهای. */
   var AssetManager = {
     cache: {},
-    load: function (names, done) {
-      var left = names.length, self = this;
+    names: ['hero_dawn.webp','habit_garden.webp','goal_path.webp','focus_sea.webp',
+      'inbox_clean.webp','daily_timeline.webp','energy_calm.webp','decisions_path.webp',
+      'finance_chart.webp','settings_calm.webp','texture.webp',
+      'hero_dawn_light.webp','habit_garden_light.webp','goal_path_light.webp','focus_sea_light.webp',
+      'inbox_clean_light.webp','daily_timeline_light.webp','energy_calm_light.webp',
+      'decisions_path_light.webp','finance_chart_light.webp','settings_calm_light.webp'],
+    load: function (done) {
+      var left = this.names.length, self = this;
       if (typeof Image === 'undefined' || !left) { done(); return; }
-      names.forEach(function (n) {
+      this.names.forEach(function (n) {
         var im = new Image();
         im.onload = function () { self.cache[n] = im; if (--left === 0) done(); };
         im.onerror = function () { ErrorHandler.capture('asset ' + n); if (--left === 0) done(); };
@@ -56,7 +60,6 @@
     }
   };
 
-  /* کنترل حرکت: کاهش حرکت، حالت کممصرف و توقف در پسزمینه. */
   var MotionController = {
     raf: 0, t: 0, enabled: false,
     init: function () { this.enabled = !Bridge.reduced && !Bridge.power; },
@@ -77,116 +80,202 @@
     refresh: function () { this.stop(); Bridge.read(); this.init(); }
   };
 
+  var ImageRenderer = {
+    draw: function (name, alpha, offset) {
+      var r = CanvasRenderer;
+      var key = (!Bridge.dark && AssetManager.cache[name.replace('.webp', '_light.webp')])
+        ? name.replace('.webp', '_light.webp') : name;
+      var im = AssetManager.cache[key];
+      if (!im || !r.ctx) return false;
+      r.ctx.save(); r.ctx.globalAlpha = alpha == null ? 0.32 : alpha;
+      var dx = offset || 0;
+      r.ctx.drawImage(im, dx, 0, r.w + Math.abs(dx), r.h);
+      r.ctx.restore(); return true;
+    }
+  };
+
   var CanvasRenderer = {
-    ctx: null, c: null,
+    ctx: null, c: null, w: 360, h: 200,
     init: function (canvas) {
-      this.c = canvas;
-      this.ctx = canvas.getContext('2d');
-      this.resize();
+      this.c = canvas; this.ctx = canvas.getContext('2d'); this.resize();
     },
     resize: function () {
       if (!this.c || !this.ctx) return;
       var dpr = (typeof devicePixelRatio !== 'undefined') ? Math.min(devicePixelRatio, 2) : 1;
-      var w = this.c.clientWidth || 360, h = this.c.clientHeight || 160;
-      this.c.width = w * dpr; this.c.height = h * dpr;
+      this.w = this.c.clientWidth || 360; this.h = this.c.clientHeight || 200;
+      this.c.width = this.w * dpr; this.c.height = this.h * dpr;
       this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      this.w = w; this.h = h;
     },
     gradient: function (a, b) {
       var g = this.ctx.createLinearGradient(0, 0, this.w, this.h);
       g.addColorStop(0, a); g.addColorStop(1, b); return g;
     },
-    image: function (name, alpha) {
-      var im = AssetManager.cache[name];
-      if (!im) return false;
-      this.ctx.save(); this.ctx.globalAlpha = alpha == null ? 0.35 : alpha;
-      this.ctx.drawImage(im, 0, 0, this.w, this.h); this.ctx.restore(); return true;
+    base: function (img, alpha) {
+      var th = ThemeController.get();
+      this.ctx.fillStyle = this.gradient(th.bg1, th.bg2);
+      this.ctx.fillRect(0, 0, this.w, this.h);
+      if (img) ImageRenderer.draw(img, alpha == null ? 0.3 : alpha);
     },
-    text: function (s, x, y, size, weight) {
-      this.ctx.fillStyle = ThemeController.get().text;
+    text: function (s, x, y, size, weight, color) {
+      var th = ThemeController.get();
+      this.ctx.fillStyle = color || th.text;
       this.ctx.font = (weight || '400') + ' ' + size + 'px NotoNaskh, Tahoma, sans-serif';
-      this.ctx.textAlign = 'center'; this.ctx.fillText(String(s), x, y);
+      this.ctx.textAlign = 'center';
+      try { this.ctx.direction = 'rtl'; } catch (e) {}
+      this.ctx.fillText(String(s), x, y);
+    },
+    mist: function (t, count) {
+      var th = ThemeController.get(), r = this;
+      r.ctx.save(); r.ctx.globalAlpha = 0.05; r.ctx.fillStyle = th.text;
+      for (var i = 0; i < (count || 2); i++) {
+        var x = MotionController.enabled
+          ? ((t * (0.18 + i * 0.09) + i * 190) % (r.w + 240)) - 120 : r.w * (0.3 + i * 0.4);
+        var y = r.h * (0.24 + i * 0.14);
+        r.ctx.beginPath();
+        if (r.ctx.ellipse) r.ctx.ellipse(x, y, 70 + i * 20, 16 + i * 4, 0, 0, Math.PI * 2);
+        else r.ctx.arc(x, y, 30, 0, Math.PI * 2);
+        r.ctx.fill();
+      }
+      r.ctx.restore();
     }
   };
 
-  /* رندرر صحنهها — هر صحنه فقط از دادهٔ واقعی Bridge تغذیه میشود. */
+  /* Scenes: تصویر هنری اصل است؛ Canvas فقط نور، مه و حرکت طبیعی را تکمیل میکند. */
   var Scenes = {
     dashboard: function (t) {
       var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
-      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
-      r.image(th.image, 0.30);
-      var p = Bridge.data.progress || 0, cx = r.w / 2, cy = r.h / 2, rad = Math.min(r.w, r.h) * 0.27;
-      x.lineWidth = 8; x.lineCap = 'round'; x.strokeStyle = th.track;
+      r.base('hero_dawn.webp', 0.62); r.mist(t, 2);
+      var p = Bridge.data.progress || 0, cx = r.w / 2, cy = r.h * 0.52, rad = Math.min(r.w, r.h) * 0.24;
+      x.lineWidth = 7; x.lineCap = 'round'; x.strokeStyle = th.track;
       x.beginPath(); x.arc(cx, cy, rad, 0, Math.PI * 2); x.stroke();
       x.strokeStyle = th.accent;
       x.beginPath(); x.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p / 100); x.stroke();
       r.text(p + '%', cx, cy + 8, 26, '700');
-      if (MotionController.enabled) {
-        x.fillStyle = th.muted; x.globalAlpha = 0.12;
-        var dx = ((t * 0.4) % (r.w + 120)) - 60;
-        x.beginPath(); x.arc(dx, r.h * 0.32, 26, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+      var title = Bridge.data.title || '';
+      if (title) r.text(title, cx, r.h - 16, 13, '400', th.muted);
+    },
+    inbox: function (t) {
+      var r = CanvasRenderer, th = ThemeController.get();
+      r.base('inbox_clean.webp', 0.38); r.mist(t, 2);
+      r.text(Bridge.data.count != null ? Bridge.data.count + ' ورودی' : '', r.w / 2, r.h - 16, 13, '400', th.muted);
+    },
+    daily: function (t) {
+      var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
+      r.base('daily_timeline.webp', 0.40);
+      var d = Bridge.data, blocks = d.blocks || [];
+      for (var i = 0; i < blocks.length; i++) {
+        var px = r.w * (i + 1) / (blocks.length + 1);
+        x.fillStyle = blocks[i].done ? th.good : th.accent;
+        x.beginPath(); x.arc(px, r.h * 0.55, 7, 0, Math.PI * 2); x.fill();
       }
+      r.text((d.total || 0) + ' دقیقه برنامه', r.w / 2, r.h - 16, 13, '400', th.muted);
     },
     habits: function () {
       var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
-      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
-      r.image('habit_garden.webp', 0.32);
+      r.base('habit_garden.webp', 0.42);
       var items = Bridge.data.items || [];
       for (var i = 0; i < items.length; i++) {
         var px = r.w * (i + 1) / (items.length + 1), grow = Math.min(1, (items[i].streak || 0) / 14);
         x.strokeStyle = th.good; x.lineWidth = 3;
-        x.beginPath(); x.moveTo(px, r.h); x.lineTo(px, r.h - 24 - grow * 50); x.stroke();
+        x.beginPath(); x.moveTo(px, r.h); x.lineTo(px, r.h - 30 - grow * 46); x.stroke();
         x.fillStyle = items[i].doneToday ? th.good : th.track;
-        for (var j = 0; j < 3; j++) {
-          if (x.ellipse) { x.beginPath(); x.ellipse(px + (j % 2 ? 11 : -11), r.h - 26 - j * 18, 10, 6, 0.5, 0, Math.PI * 2); x.fill(); }
-          else { x.beginPath(); x.arc(px + (j % 2 ? 11 : -11), r.h - 26 - j * 18, 7, 0, Math.PI * 2); x.fill(); }
-        }
+        if (x.ellipse) { x.beginPath(); x.ellipse(px + 10, r.h - 34 - grow * 30, 11, 6, 0.5, 0, Math.PI * 2); x.fill(); }
       }
     },
     goals: function () {
       var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
-      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
-      r.image('goal_path.webp', 0.34);
+      r.base('goal_path.webp', 0.44);
       var items = Bridge.data.items || [];
       for (var i = 0; i < Math.min(4, items.length); i++) {
         var p = (items[i].progress || 0) / 100, px = r.w * (0.18 + i * 0.22), py = r.h * (0.78 - p * 0.36);
-        x.fillStyle = th.accent; x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.fill();
+        x.fillStyle = th.accent; x.beginPath(); x.arc(px, py, 6, 0, Math.PI * 2); x.fill();
       }
     },
     focus: function (t) {
       var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
-      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
-      r.image('focus_sea.webp', 0.36);
+      r.base('focus_sea.webp', 0.46);
       x.strokeStyle = th.accent; x.lineWidth = 2;
-      for (var k = 0; k < 3; k++) {
+      for (var k = 0; k < 2; k++) {
         x.beginPath();
         for (var px = 0; px <= r.w; px += 8) {
-          var py = r.h * 0.55 + Math.sin(px / 38 + t / 40 + k) * (8 + k * 6);
+          var py = r.h * 0.58 + Math.sin(px / 42 + t / 45 + k) * (7 + k * 5);
           if (px === 0) x.moveTo(px, py); else x.lineTo(px, py);
         }
         x.stroke();
       }
+      if (Bridge.data.remaining) r.text(Bridge.data.remaining, r.w / 2, r.h - 16, 14, '700');
+    },
+    energy: function () {
+      var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
+      r.base('energy_calm.webp', 0.42);
+      var items = Bridge.data.items || [];
+      for (var i = 0; i < items.length; i++) {
+        var bh = Math.max(3, (items[i].energy || 0) * r.h * 0.45 / 5);
+        x.fillStyle = th.accent; x.fillRect(r.w * (i + 0.5) / (items.length || 1) - 8, r.h * 0.82 - bh, 16, bh);
+      }
+    },
+    decisions: function () {
+      var r = CanvasRenderer, th = ThemeController.get();
+      r.base('decisions_path.webp', 0.44);
+      r.text((Bridge.data.count || 0) + ' تصمیم ثبتشده', r.w / 2, r.h - 16, 13, '400', th.muted);
+    },
+    finance: function () {
+      var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
+      r.base('finance_chart.webp', 0.40);
+      var inc = Bridge.data.income || 0, exp = Bridge.data.expense || 0, max = Math.max(inc, exp, 1);
+      x.fillStyle = th.good; x.fillRect(r.w * 0.34, r.h * 0.8 - inc / max * r.h * 0.4, 28, inc / max * r.h * 0.4);
+      x.fillStyle = th.danger; x.fillRect(r.w * 0.56, r.h * 0.8 - exp / max * r.h * 0.4, 28, exp / max * r.h * 0.4);
     },
     review: function () {
       var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
-      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
+      r.base('hero_dawn.webp', 0.34);
       var items = Bridge.data.items || [], n = items.length || 1;
       for (var i = 0; i < n; i++) {
-        var bh = Math.max(2, (items[i].value || 0) * r.h * 0.5 / 10);
-        x.fillStyle = th.accent; x.fillRect(r.w * (i + 0.5) / n - 6, r.h * 0.82 - bh, 12, bh);
+        var bh = Math.max(2, (items[i].value || 0) * r.h * 0.45 / 10);
+        x.fillStyle = th.accent; x.fillRect(r.w * (i + 0.5) / n - 6, r.h * 0.84 - bh, 12, bh);
       }
     },
     map: function () {
       var r = CanvasRenderer, x = r.ctx, th = ThemeController.get();
-      x.fillStyle = r.gradient(th.bg1, th.bg2); x.fillRect(0, 0, r.w, r.h);
+      r.base('goal_path.webp', 0.38);
       var items = Bridge.data.items || [], n = items.length || 1;
       for (var i = 0; i < n; i++) {
         var a = i / n * Math.PI * 2, px = r.w / 2 + Math.cos(a) * r.w * 0.25,
-            py = r.h / 2 + Math.sin(a) * r.h * 0.26;
-        x.fillStyle = th.accent; x.globalAlpha = 0.25;
-        x.beginPath(); x.arc(px, py, 20, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
+            py = r.h / 2 + Math.sin(a) * r.h * 0.24;
+        x.fillStyle = th.accent; x.globalAlpha = 0.22;
+        x.beginPath(); x.arc(px, py, 18, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
         r.text(String(items[i].count || 0), px, py + 4, 12, '400');
       }
+    },
+    settings: function () {
+      var r = CanvasRenderer, th = ThemeController.get();
+      r.base('settings_calm.webp', 0.36);
+      r.text(Bridge.data.themeLabel || '', r.w / 2, r.h - 16, 13, '400', th.muted);
+    },
+    tasks: function () {
+      var r = CanvasRenderer, th = ThemeController.get();
+      r.base('daily_timeline.webp', 0.34);
+      r.text((Bridge.data.open || 0) + ' کار باز', r.w / 2, r.h - 16, 13, '400', th.muted);
+    },
+    notes: function () {
+      var r = CanvasRenderer, th = ThemeController.get();
+      r.base('inbox_clean.webp', 0.32);
+      r.text((Bridge.data.count || 0) + ' یادداشت', r.w / 2, r.h - 16, 13, '400', th.muted);
+    },
+    calendar: function () {
+      var r = CanvasRenderer, th = ThemeController.get();
+      r.base('hero_dawn.webp', 0.32);
+      r.text(Bridge.data.title || '', r.w / 2, r.h - 16, 13, '400', th.muted);
+    },
+    assistant: function () {
+      var r = CanvasRenderer, th = ThemeController.get();
+      r.base('focus_sea.webp', 0.34);
+      r.text(Bridge.data.status || '', r.w / 2, r.h - 16, 13, '400', th.muted);
+    },
+    search: function () {
+      var r = CanvasRenderer, th = ThemeController.get();
+      r.base('inbox_clean.webp', 0.30);
+      r.text(Bridge.data.title || '', r.w / 2, r.h - 16, 13, '400', th.muted);
     }
   };
 
@@ -196,12 +285,13 @@
     render: function (t) {
       try { Scenes[this.current](t || 0); }
       catch (e) { ErrorHandler.capture(e); Fallback.show(e); }
-    }
+    },
+    list: function () { return Object.keys(Scenes); }
   };
 
   var Fallback = {
     shown: false,
-    show: function (reason) {
+    show: function () {
       if (this.shown) return;
       this.shown = true;
       var el = document.getElementById('label');
@@ -215,8 +305,6 @@
       if (scene) SceneManager.set(scene);
       MotionController.refresh();
       MotionController.start(function (t) { SceneManager.render(t); });
-      if (!MotionController.enabled) SceneManager.render(0);
-      SceneManager.set(scene);
       SceneManager.render(0);
     }
   };
@@ -226,17 +314,13 @@
       var canvas = document.getElementById('scene');
       if (!canvas || !canvas.getContext) { Fallback.show('no canvas'); return; }
       CanvasRenderer.init(canvas);
-      Bridge.read();
-      SceneManager.set(Bridge.scene);
-      var label = document.getElementById('label');
-      if (label) label.textContent = Bridge.data.title || 'همراه من';
-      AssetManager.load(['hero_dawn.webp', 'habit_garden.webp', 'goal_path.webp', 'focus_sea.webp'], function () {
-        PerformanceController.refresh(Bridge.scene);
-      });
+      Bridge.read(); SceneManager.set(Bridge.scene);
+      AssetManager.load(function () { PerformanceController.refresh(Bridge.scene); });
       if (typeof window !== 'undefined') {
+        window.HamrahRefresh = function (scene) { PerformanceController.refresh(scene); };
         window.addEventListener('resize', function () { CanvasRenderer.resize(); SceneManager.render(0); });
         document.addEventListener('visibilitychange', function () {
-          if (document.hidden) MotionController.stop(); else PerformanceController.refresh(Bridge.scene);
+          if (document.hidden) MotionController.stop(); else PerformanceController.refresh(SceneManager.current);
         });
       }
     } catch (e) { ErrorHandler.capture(e); Fallback.show(e); }
@@ -246,7 +330,8 @@
     module.exports = {Bridge:Bridge, SceneManager:SceneManager, Scenes:Scenes,
       MotionController:MotionController, AssetManager:AssetManager,
       ThemeController:ThemeController, CanvasRenderer:CanvasRenderer,
-      ErrorHandler:ErrorHandler, Fallback:Fallback, boot:boot};
+      ImageRenderer:ImageRenderer, ErrorHandler:ErrorHandler, Fallback:Fallback,
+      PerformanceController:PerformanceController, boot:boot};
   }
   boot();
 })();

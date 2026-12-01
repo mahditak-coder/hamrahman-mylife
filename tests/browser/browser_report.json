@@ -1,0 +1,64 @@
+{
+  "browser": "chromium-browser",
+  "scenes": {
+    "dashboard": {
+      "before": true,
+      "after": true,
+      "js": true
+    },
+    "inbox": {
+      "before": true,
+      "after": true,
+      "js": true
+    },
+    "daily": {
+      "before": true,
+      "after": true,
+      "js": true
+    },
+    "habits": {
+      "before": true,
+      "after": true,
+      "js": true
+    },
+    "goals": {
+      "before": true,
+      "after": true,
+      "js": true
+    },
+    "map": {
+      "before": true,
+      "after": true,
+      "js": true
+    },
+    "focus": {
+      "before": true,
+      "after": true,
+      "js": true
+    },
+    "review": {
+      "before": true,
+      "after": true,
+      "js": true
+    },
+    "finance": {
+      "before": true,
+      "after": true,
+      "js": true
+    },
+    "settings": {
+      "before": true,
+      "after": true,
+      "js": true
+    }
+  },
+  "sizes": {
+    "360": true,
+    "393": true,
+    "500": true
+  },
+  "js_errors": [],
+  "light_theme": true,
+  "reduced_motion": true,
+  "power_save": true
+}

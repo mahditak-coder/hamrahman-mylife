@@ -34,6 +34,7 @@ public class LifeMapActivity extends BaseActivity {
         Button add = Ui.ghostBtn(this, "افزودن حوزهٔ شخصی");
         add.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { addDomain(); } });
         outer.addView(add);
+        outer.addView(new VisualView(this, "map", 120));
         list = Ui.column(this);
         outer.addView(list);
         s.addView(outer);

@@ -55,15 +55,20 @@ function ok(name, cond) {
 
 ok('bridge data reaches scene', V.Bridge.data.progress === 42);
 ok('scene manager selected dashboard', V.SceneManager.current === 'dashboard');
-ok('all required scenes registered',
-  ['dashboard', 'habits', 'goals', 'focus', 'review', 'map'].every(s => !!V.Scenes[s]));
+const requiredScenes = ['dashboard', 'inbox', 'daily', 'habits', 'goals', 'focus',
+  'energy', 'decisions', 'finance', 'review', 'map', 'settings', 'tasks', 'notes',
+  'calendar', 'assistant', 'search'];
+ok('all required scenes registered', requiredScenes.every(s => !!V.Scenes[s]));
+ok('scene manager lists every scene', V.SceneManager.list().length === requiredScenes.length);
 ok('canvas rendered', calls.fillRect > 0 || calls.arc > 0);
 ok('text uses local Persian font stack',
   require('fs').readFileSync('assets/visual/style.css', 'utf8').includes("font-family: 'NotoNaskh'"));
+ok('all art assets declared', V.AssetManager.names.length >= 10,
+  V.AssetManager.names.join(','));
 ok('text drawn', calls.fillText > 0);
 ok('no JavaScript errors', V.ErrorHandler.errors.length === 0, V.ErrorHandler.errors.join(','));
 
-for (const s of ['habits', 'goals', 'focus', 'review', 'map', 'dashboard']) {
+for (const s of requiredScenes) {
   V.SceneManager.set(s);
   calls.arc = 0; calls.fillRect = 0;
   V.SceneManager.render(12);
