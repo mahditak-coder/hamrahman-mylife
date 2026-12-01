@@ -22,4 +22,7 @@
 - تحویل اعلان، بیومتریک، ضبط صوت واقعی و Backup/Restore از SAF: **NOT TESTED**.
 - اتصال واقعی API: **NOT TESTED** (منتظر کلید مالک).
 
+APK: `/sdcard/Download/HamrahMan-2.1.0.apk` — SHA-256:
+`09b293c727dbc9418f8afddb699adbda886de270cfdce50a42ce92877c59338c` (برابر فایل اصلی، مقایسه بایت به بایت PASS).
+
 هیچ موردی صرفاً بر اساس وجود کد PASS اعلام نشده است.
