@@ -1,37 +1,32 @@
-# وضعیت تستها — سورس فعلی (پایه 2.2.0 + تغییرات آزمایشی)
+# وضعیت تستها — نسخه 2.3.0
 
-تاریخ: ۱۴۰۵/۹/۱۱
+تاریخ: ۱۴۰۵/۹/۱۲
 
 ## PASS (با مدرک)
 
 | حوزه | نتیجه | مدرک |
 |---|---|---|
-| تولید واقعی تصویر Cloudflare Workers AI | **PASS** | `assets/generated/MANIFEST.json` + `.json` مربوطه |
-| JVM منطق خالص | **55 PASS / 0 FAIL** | خروجی `TestRunner` |
+| JVM منطق خالص | **55 PASS / 0 FAIL** | `TestRunner` |
 | مهاجرت دیتابیس ۱→۲ | **11 PASS / 0 FAIL** | `test_migration.py` |
-| اجرای JavaScript موتور بصری | **30 PASS / 0 FAIL** | `tests/visual_engine.test.js` |
-| تست مرورگر واقعی Chromium | **PASS** | `tests/browser/browser_report.json` |
-| اسکرینشات قبل/بعد ۱۰ صحنه | **PASS** | `tests/browser/screenshots/` |
-| سه چرخه مقایسهٔ طراحی | **PASS** | `tests/browser/design_cycles/` + `REFERENCE_COMPARISON.md` |
-| اندازههای ۳۶۰، ۳۹۳، ۵۰۰ | **PASS** | اسکرینشات مربوطه |
-| تم روشن/تاریک، کاهش حرکت، کممصرف | **PASS** | اسکرینشات مربوطه |
-| تست استاتیک / امنیت / APK | **80 PASS / 0 FAIL** | `test_static.py` |
-| ساخت APK آزمایشی 2.3.0-test (vc7) | **PASS** | `apksigner verify`، گواهی `ef4f7b81…` |
-| کپی APK در Shared Storage گوشی | **PASS** | `/storage/emulated/0/Download/hamrahman-mylife-2.3.0-test.apk`، SHA برابر |
+| JavaScript موتور بصری | **32 PASS / 0 FAIL** | `visual_engine.test.js` |
+| مرورگر واقعی Chromium | **PASS** | `browser_report.json` |
+| سه چرخه مقایسه طراحی | **PASS** | `design_cycles/` + `REFERENCE_COMPARISON.md` |
+| اندازههای ۳۶۰، ۳۹۳، ۵۰۰ | **PASS** | اسکرینشاتها |
+| تم روشن/تاریک، Reduce Motion، Power Save | **PASS** | JS + مرورگر |
+| استاتیک / امنیت / ساختار | **90 PASS / 0 FAIL** | `test_static.py` |
+| ساخت APK 2.3.0 (vc7) و امضا | **PASS** | `apksigner verify`، گواهی `ef4f7b81…` |
+| تطبیق محتویات APK و نبود Secret | **PASS** | `test_static.py` |
 
 ## NOT TESTED / BLOCKED
 
-- اجرای APK روی گوشی/Emulator و Logcat: **NOT TESTED** (`adb devices` خالی).
-- UI Automator / Maestro / Accessibility Scanner: **BLOCKED**.
-- تحویل اعلان، بیومتریک، ضبط صوت و Backup/Restore از SAF: **NOT TESTED**.
-- اتصال واقعی API: **NOT TESTED**.
-- Blur کامل Glassmorphism در Native: محدودیت framework (در پیشنمایش وب وجود دارد).
+- نصب و اجرا روی گوشی/Emulator و Logcat: **NOT TESTED**
+- UI Automator / Maestro / Accessibility Scanner: **BLOCKED**
+- تحویل اعلان، بیومتریک، ضبط صوت، Backup/Restore از SAF و اتصال API: **NOT TESTED**
 
-**تذکر:** اسکرینشاتها از مرورگر واقعی Chromium و HTML/CSS/JS واقعی داخل APK گرفته شدهاند، نه از گوشی Android؛ بنابراین «نمایش روی دستگاه» PASS اعلام نمیشود.
+اسکرینشاتها از مرورگر واقعی Chromium و HTML/CSS/JS واقعی داخل APK گرفته شدهاند، نه از گوشی Android؛ بنابراین نمایش روی دستگاه PASS اعلام نمیشود.
 
-## تأیید APK آزمایشی
+## APK نهایی
 
-- فایل: `artifacts/hamrahman-mylife-2.3.0-test.apk`
-- حجم: ۱۱٬۴۰۶٬۰۲۶ بایت
-- SHA-256: `c2e1d29618971fc730eddabc192c29034f9ebeb72d12273c8d021d523823e2ed`
-- کپی در `/storage/emulated/0/Download/hamrahman-mylife-2.3.0-test.apk` با مقایسه بایت به بایت PASS.
+- فایل: `artifacts/hamrahman-mylife-2.3.0.apk`
+- حجم: ۱۱٬۴۰۶٬۰۹۸ بایت
+- SHA-256: `02431d79ffd3fa4ec28c56562260b7f1eb1c294f370f10d4e556cc29caf4124b`

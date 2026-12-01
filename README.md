@@ -1,8 +1,10 @@
-# همراه من (MyLife)
+# همراه من (MyLife) 2.3.0
 
 دستیار شخصی فارسی، RTL، آفلاینمحور و امن برای مدیریت زندگی روزمره — اپلیکیشن بومی Android مبتنی بر Java framework.
 
-> وضعیت سورس فعلی: نسخهٔ منتشرشدهٔ مبنا **2.2.0** است. آخرین تغییرات صفحهٔ خانه بهصورت آزمایشی با `versionName=2.3.0-test` / `versionCode=7` ساخته شده و **منتشر نشده است**. هیچ قابلیت، مهاجرت مخرب یا تغییر امضایی اضافه نشد.
+![داشبورد همراه من](tests/browser/screenshots/after_dashboard_393.png)
+
+نسخهٔ 2.3.0 (`versionCode=7`) با همان گواهی امضای نسخههای قبل ساخته شد تا ارتقا بدون حذف اطلاعات ممکن باشد. تمام قابلیتها و مهاجرتهای قبلی حفظ شدند.
 
 ## هدف و قابلیت‌ها
 
@@ -29,8 +31,7 @@ aapt2 compile --dir res -A assets → javac (android.jar API 35) → d8 (minSdk 
 ## ساخت و تست
 
 ```bash
-bash scripts/build-apk.sh                                  # 2.2.0
-VNAME=2.3.0-test VCODE=7 bash scripts/build-apk.sh          # APK آزمایشی فعلی
+bash scripts/build-apk.sh          # artifacts/hamrahman-mylife-2.3.0.apk
 java -cp tests/jvm/out tests.TestRunner
 python3 tests/test_migration.py
 node tests/visual_engine.test.js
@@ -59,3 +60,15 @@ scripts/                           ساخت APK و ابزارهای کمکی
 - Blur کامل Glassmorphism در Native Framework محدود است؛ نسخهٔ وب Blur واقعی دارد.
 - تصویر مرجع پیوستشده در محیط توسعه قابلخواندن نبود؛ مقایسه بر اساس توصیف ساختاری آن در `tests/browser/REFERENCE_COMPARISON.md` انجام شد.
 - قابلیتهای آزمایشنشده در `TESTING.md` PASS اعلام نشدهاند.
+
+## مجوز و داراییها
+
+- کد منبع تحت مجوز MIT (`LICENSE`).
+- فونت `Noto Naskh Arabic` تحت SIL Open Font License 1.1 (`assets/fonts/NOTICE.md`).
+- تصاویر اختصاصی توسط Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) تولید و در `assets/generated/` همراه با `MANIFEST.json` ثبت شدند (`ASSET_LICENSES.md`).
+- هیچ Secret، API Token یا کلید امضایی در مخزن وجود ندارد.
+
+## مشارکت و گزارش مشکل
+
+راهنمای مشارکت: `CONTRIBUTING.md` — خط مشی امنیتی: `SECURITY.md` —و تاریخچهٔ تغییرات: `CHANGELOG.md`.
+برای گزارش مشکل ازبخش Issues مخزن GitHub استفاده کنید؛ هرگز Token یا اطلاعات خصوصی را در Issue قرار ندهید.
