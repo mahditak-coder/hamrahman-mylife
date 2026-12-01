@@ -1,63 +1,61 @@
-# همراه من (MyLife) — 2.2.0
+# همراه من (MyLife)
 
-سیستم شخصی مدیریت زندگی: صندوق ورودی ذهن، برنامهٔ روز، تقویم و یادآور‌ها، عادت‌ها و اهداف، نقشهٔ زندگی، حالت روز سخت، اتاق تمرکز واقعی، حال و انرژی، دفتر تصمیم، امور مالی، جستجوی سراسری، پشتیبان رمزگذاریشده و دستیار AI کاملاً اختیاری. تمام قابلیت‌های اصلی آفلایناند و هیچ حساب کاربری یا سرور اجباری وجود ندارد.
+دستیار شخصی فارسی، RTL، آفلاینمحور و امن برای مدیریت زندگی روزمره — اپلیکیشن بومی Android مبتنی بر Java framework.
 
-موتور بصری محلی (`assets/visual/`) از HTML/CSS/JavaScript و Canvas 2D با رابط محدود `VisualBridge` تغذیه میشود و فقط محتوای داخل APK را بارگذاری میکند.
+> وضعیت سورس فعلی: نسخهٔ منتشرشدهٔ مبنا **2.2.0** است. آخرین تغییرات صفحهٔ خانه بهصورت آزمایشی با `versionName=2.3.0-test` / `versionCode=7` ساخته شده و **منتشر نشده است**. هیچ قابلیت، مهاجرت مخرب یا تغییر امضایی اضافه نشد.
 
-## چشمانداز
+## هدف و قابلیت‌ها
 
-مدیریت کار‌ها، عادت‌ها، اهداف، یادداشت‌های شخصی، تقویم فارسی، یادآوری‌های محلی، گزارش‌های بر اساس داده‌های ثبت‌شده، پشتیبان گیری رمزگذاریشده و دستیار هوش مصنوعی اختیاری متصل به API شخصی مالک.
+مدیریت کارها و برنامهٔ روز، صندوق ورودی ذهن، عادت‌ها و استمرار، اهداف و پروژهها، تقویم شمسی و یادآور محلی، یادداشت و دفتر تصمیم، نقشهٔ زندگی، حالت روز سخت، اتاق تمرکز، حال و انرژی، امور مالی، گزارشها، جستجوی سراسری، پشتیبان رمزگذاریشده و دستیار AI کاملاً اختیاری. تمام قابلیت‌های اصلی آفلایناند؛ هیچ حساب کاربری یا سرور اجباری وجود ندارد.
 
 ## معماری واقعی
 
-محیط Termux فاقد Flutter/Dart و SDK کامل Gradle/AGP است؛ بنابراین از خط ساخت آزمونشده AI Factory برای ساخت APK بومی بدون Gradle استفاده میشود:
+محیط Termux فاقد Flutter/Dart و SDK کامل Gradle/AGP است؛ خط ساخت آزمونشدهٔ AI Factory استفاده میشود:
 
 ```
-aapt2 compile/link → javac (android.jar API 35) → d8 (minSdk 24)
+aapt2 compile --dir res -A assets → javac (android.jar API 35) → d8 (minSdk 24)
 → zipalign-mini → apksigner (v1+v2+v3)
 ```
 
-- **زبان:** Java خالص، تن‌ها از framework اندروید (بدون AndroidX / Room / کتابخانه خارجی).
-- **پایگاه داده:** `android.database.sqlite` با هشت جدول: `projects, tasks, habits, habit_logs, goals, goal_steps, notes, settings`.
-- **امنیت:** PIN با PBKDF2، قفل خودکار، بیومتریک در صفحه قفل، API Key در Android Keystore (AES-GCM)، عدم نگهداری رمز‌ها در Git/لاگ/پشتیبان.
-- **پشتیبان:** فایل `.hmb` با AES-256-GCM و رمز مالک، نسخهبندی، checksum، شمارش رکورد‌ها و بازیابی تراکنشی.
-- **هوش مصنوعی:** کلاینت OpenAI-compatible با Base URL و مدل قابلتنظیم، رضایت صریح قبل از ارسال، پیشنهاد قابلبررسی قبل از اعمال، محدودیت درخواست روزانه و غیر‌فعال بودن کامل در حالت آفلاین.
-- **هویت بصری ۱.۰.۲:** Design System اختصاصی (`Ui`، `ProgressRing`، `LinearProgress`) با توکن‌های رنگ، فاصله و تایپوگرافی مشخص؛ ۱۷ آیکون برداری یکپارچه در `res/drawable-nodpi/` و تم‌های جداگانه در `res/values/styles.xml`.
-- **RTL:** `android:supportsRtl="true"` و چیدمان کاملاً راستبهچپ با فونت پیش‌فرض فارسی اندروید و اعداد فارسی.
-- **تم:** روشن و تاریک کاملاً مجزا (سیستمی هم پشتیبانی میشود)؛ نوار عنوان و ناوبری آیکوندار، حالت خالی طراحی شده و انیمیشن کوتاه.
-- **تایمر تمرکز:** در نسخهٔ ۱.۰.۲ قابلیتی با این نام وجود نداشت؛ صفحهٔ نمایشی هم ساخته نشد (NOT APPLICABLE).
+- **زبان:** Java خالص، تنها framework اندروید (بدون AndroidX / Room / وابستگی خارجی).
+- **داده:** `android.database.sqlite`، نسخهٔ دیتابیس ۲ با ۱۶ جدول؛ مهاجرت ۱→۲ فقط `CREATE`/`ADD COLUMN` و بدون حذف رکورد.
+- **امنیت:** PIN با PBKDF2،Android Keystore، قفل بیومتریک واقعی، مجوزهای زمان اجرا، عدم ذخیرهٔ رمز یا کلید در Git/لاگ/پشتیبان.
+- **پشتیبان:** فایل `.hmb` رمزگذاریشده با AES-256-GCM، نسخهبندی، checksum، انتخابsection و بازیابی تراکنشی.
+- **هوش مصنوعی:** کلاینت OpenAI-compatible با تنظیمات مالک، رضایت صریح، انتخاب منابع ارسال، پیشنهاد قبل از اعمال، محدودیت درخواست و غیرفعال در حالت آفلاین.
+- **موتور بصری:** `assets/visual/` شامل HTML/CSS/JavaScript + Canvas 2D؛ رابط محدود `VisualBridge` فقط اطلاعات نمایشی منتقل میکند و WebView تنها محتوای محلی `file:///android_asset/` بارگذاری مینماید.
+- **تایپوگرافی:** فونت محلی `Noto Naskh Arabic` با مجوز SIL OFL 1.1 (`assets/fonts/NOTICE.md`) در Native و WebView.
+- **دارایی هنری:** تصاویر واقعی Cloudflare Workers AI (`@cf/black-forest-labs/flux-1-schnell`) در `assets/generated/`؛ سرویس مرکزی `AI-Factory/core/cloudflare_assets.py` است، نه اتصال دوم یا کپی Token.
 
-## ساخت APK
-
-```bash
-bash scripts/build-apk.sh
-```
-
-خروجی: `artifacts/hamrahman-mylife-1.0.0.apk` (امضاشده با کلید اختصاصی محصول در `~/.af-keys/products/`، خارج از مخزن).
-
-## تست‌ها
+## ساخت و تست
 
 ```bash
-java -cp tests/jvm/out tests.TestRunner   # post-compile: see TESTING.md
+bash scripts/build-apk.sh                                  # 2.2.0
+VNAME=2.3.0-test VCODE=7 bash scripts/build-apk.sh          # APK آزمایشی فعلی
+java -cp tests/jvm/out tests.TestRunner
+python3 tests/test_migration.py
+node tests/visual_engine.test.js
+python3 tests/browser/run_browser_tests.py
 python3 tests/test_static.py
 ```
 
-جزئیات و وضعیت صادقانه تست‌ها: [TESTING.md](TESTING.md).
-
-## ساختار
+## ساختار MAIN
 
 ```
-AndroidManifest.xml          مانیفست بومی، مجوز‌ها، تمام Activity و Receiver
-res/values/strings.xml       نام برنامه
-res/mipmap-*/ic_launcher.png آیکن بومی
+AndroidManifest.xml                 Activityها، مجوزها و Receiverها
 java/com/hamrahman/mylife/
-  App.java                   چرخه حیات، کانال اعلان، قفل خودکار
-  core/                      Db, Crypto, PersianDate, BackupManager, AiClient, AiTools,...
-  ui/                        داشبورد و تمام صفحات + سیستم طراحی و نمودار‌ها
-scripts/build-apk.sh         خط ساخت واقعی
-tests/                       تست JVM و تست‌های ساختاری
+  App.java                         چرخهٔ حیات، کانال اعلان، قفل خودکار
+  core/                            Db, Crypto, BackupManager, Planner, Stats, VisualBridge,...
+  ui/                              MainActivity و تمام صفحات + Ui, LinearProgress, VisualView
+res/                               آیکونها، تمها، تصاویر هنری محلی
+assets/visual/                     موتور بصری محلی
+assets/generated/                  تصاویر Cloudflare + MANIFEST.json
+tests/                             تست JVM، migration، JS، مرورگر و استاتیک
+scripts/                           ساخت APK و ابزارهای کمکی
 ```
 
-## حریم خصوصی
+## محدودیت‌های شناختهشده
 
-هیچ حساب کاربری، سرور اجباری، تبلیغات یا ارسال خودکار داده وجود ندارد. تمام اطلاعات در فضای خصوصی برنامه روی گوشی میماند. کلید API فقط با رضایت و تن‌ها هنگام استفاده از دستیار ارسال میشود و پیش‌فرض در پشتیبان ذخیره نمیشود.
+- تست روی گوشی/Emulator و Logcat: **NOT TESTED** (دستگاه متصل نیست).
+- Blur کامل Glassmorphism در Native Framework محدود است؛ نسخهٔ وب Blur واقعی دارد.
+- تصویر مرجع پیوستشده در محیط توسعه قابلخواندن نبود؛ مقایسه بر اساس توصیف ساختاری آن در `tests/browser/REFERENCE_COMPARISON.md` انجام شد.
+- قابلیتهای آزمایشنشده در `TESTING.md` PASS اعلام نشدهاند.
