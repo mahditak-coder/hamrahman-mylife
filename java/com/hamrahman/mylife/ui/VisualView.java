@@ -25,7 +25,6 @@ public class VisualView extends WebView {
         ws.setAllowFileAccess(true);
         ws.setAllowContentAccess(false);
         ws.setMediaPlaybackRequiresUserGesture(true);
-        ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
         setBackgroundColor(Color.TRANSPARENT);
         addJavascriptInterface(new VisualBridge(c, scene), "HamrahBridge");
         setWebViewClient(new WebViewClient() {
@@ -68,7 +67,6 @@ public class VisualView extends WebView {
     public void resume() { resumeTimers(); }
     public void release() {
         pauseTimers();
-        try { clearCache(true); } catch (Exception ignored) {}
         try { destroy(); } catch (Exception ignored) {}
     }
 }

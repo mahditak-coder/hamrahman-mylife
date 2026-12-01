@@ -61,14 +61,17 @@
   };
 
   var MotionController = {
-    raf: 0, t: 0, enabled: false,
+    raf: 0, enabled: false,
     init: function () { this.enabled = !Bridge.reduced && !Bridge.power; },
-    start: function (draw) {
+    now: function () { return Date.now() / 1000; },
+    /** فقط صحنههای متحرک وارد حلقهٔ RAF میشوند؛ صحنههای ثابت یکبار رندر میشوند. */
+    start: function (draw, animated) {
       var self = this;
-      if (!this.enabled) { draw(0); return; }
+      this.stop();
+      if (!this.enabled || !animated) { draw(this.now()); return; }
       var loop = function () {
         if (typeof document !== 'undefined' && document.hidden) { self.raf = 0; return; }
-        self.t++; draw(self.t);
+        draw(self.now());
         self.raf = (typeof requestAnimationFrame !== 'undefined') ? requestAnimationFrame(loop) : 0;
       };
       loop();
@@ -129,7 +132,7 @@
       r.ctx.save(); r.ctx.globalAlpha = 0.05; r.ctx.fillStyle = th.text;
       for (var i = 0; i < (count || 2); i++) {
         var x = MotionController.enabled
-          ? ((t * (0.18 + i * 0.09) + i * 190) % (r.w + 240)) - 120 : r.w * (0.3 + i * 0.4);
+          ? ((t * (2.4 + i * 1.2) + i * 190) % (r.w + 240)) - 120 : r.w * (0.3 + i * 0.4);
         var y = r.h * (0.24 + i * 0.14);
         r.ctx.beginPath();
         if (r.ctx.ellipse) r.ctx.ellipse(x, y, 70 + i * 20, 16 + i * 4, 0, 0, Math.PI * 2);
@@ -202,7 +205,7 @@
       for (var k = 0; k < 2; k++) {
         x.beginPath();
         for (var px = 0; px <= r.w; px += 8) {
-          var py = r.h * 0.58 + Math.sin(px / 42 + t / 45 + k) * (7 + k * 5);
+          var py = r.h * 0.58 + Math.sin(px / 42 + t * 0.35 + k) * (7 + k * 5);
           if (px === 0) x.moveTo(px, py); else x.lineTo(px, py);
         }
         x.stroke();
@@ -285,7 +288,9 @@
 
   var SceneManager = {
     current: 'dashboard',
+    animatedScenes: ['hero', 'dashboard', 'focus'],
     set: function (name) { if (Scenes[name]) this.current = name; },
+    isAnimated: function () { return this.animatedScenes.indexOf(this.current) >= 0; },
     render: function (t) {
       try { Scenes[this.current](t || 0); }
       catch (e) { ErrorHandler.capture(e); Fallback.show(e); }
@@ -308,8 +313,7 @@
       Bridge.read();
       if (scene) SceneManager.set(scene);
       MotionController.refresh();
-      MotionController.start(function (t) { SceneManager.render(t); });
-      SceneManager.render(0);
+      MotionController.start(function (t) { SceneManager.render(t); }, SceneManager.isAnimated());
     }
   };
 

@@ -15,6 +15,7 @@ public class LinearProgress extends View {
 
     public LinearProgress(Context c, int progress, int from, int to) {
         super(c);
+        setContentDescription("نوار پیشرفت");
         this.progress = Math.max(0, Math.min(100, progress));
         track.setColor(Ui.LINE);
         fill.setShader(new LinearGradient(0, 0, 100, 0, from, to, Shader.TileMode.CLAMP));

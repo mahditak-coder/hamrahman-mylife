@@ -8,37 +8,53 @@ import android.widget.ScrollView;
 
 import com.hamrahman.mylife.R;
 
-/** درج‌های ساده برای دسترسی به تمام بخش‌ها بدون شلوغ کردن ناوبری اصلی. */
+/** دستهبندی شفاف تمام قابلیتها — بدون فهرست طولانی و نامنظم. */
 public class MoreActivity extends BaseActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!ready()) return;
-        Ui.init(this); setTitle("همهٔ بخش‌ها");
+        Ui.init(this); setTitle("همهٔ بخشها");
         ScrollView s = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
-        outer.addView(new VisualView(this, "settings", 112));
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.VERTICAL);
-        row(grid, "صندوق ورودی ذهن", R.drawable.ic_notes, InboxActivity.class);
-        row(grid, "برنامهٔ امروز", R.drawable.ic_calendar, DailyPilotActivity.class);
-        row(grid, "اتاق تمرکز", R.drawable.ic_assistant, FocusRoomActivity.class);
-        row(grid, "حال و انرژی", R.drawable.ic_habits, EnergyActivity.class);
-        row(grid, "دفتر تصمیم", R.drawable.ic_notes, DecisionsActivity.class);
-        row(grid, "نقشهٔ زندگی", R.drawable.ic_goals, LifeMapActivity.class);
-        row(grid, "امور مالی", R.drawable.ic_reports, FinanceActivity.class);
-        row(grid, "جستجوی سراسری", R.drawable.ic_assistant, SearchActivity.class);
-        row(grid, "تقویم", R.drawable.ic_calendar, CalendarActivity.class);
-        row(grid, "گزارش‌ها", R.drawable.ic_reports, ReportsActivity.class);
-        row(grid, "اهداف", R.drawable.ic_goals, GoalsActivity.class);
-        row(grid, "یادداشت ها", R.drawable.ic_notes, NotesActivity.class);
-        outer.addView(grid);
+        outer.addView(new VisualView(this, "settings", 100));
+
+        group(outer, "زندگی روزمره");
+        rowHolder(outer, "وظایف و کارها", R.drawable.ic_tasks, TasksActivity.class);
+        rowHolder(outer, "برنامهٔ امروز", R.drawable.ic_calendar, DailyPilotActivity.class);
+        rowHolder(outer, "تقویم و رویدادها", R.drawable.ic_calendar, CalendarActivity.class);
+        rowHolder(outer, "عادت‌ها", R.drawable.ic_habits, HabitsActivity.class);
+
+        group(outer, "رشد و اهداف");
+        rowHolder(outer, "اهداف", R.drawable.ic_goals, GoalsActivity.class);
+        rowHolder(outer, "نقشهٔ زندگی", R.drawable.ic_goals, LifeMapActivity.class);
+        rowHolder(outer, "دفتر تصمیم", R.drawable.ic_notes, DecisionsActivity.class);
+
+        group(outer, "سلامت و تمرکز");
+        rowHolder(outer, "اتاق تمرکز", R.drawable.ic_assistant, FocusRoomActivity.class);
+        rowHolder(outer, "حال و انرژی", R.drawable.ic_habits, EnergyActivity.class);
+
+        group(outer, "یادداشت و ایدهها");
+        rowHolder(outer, "صندوق ورودی ذهن", R.drawable.ic_notes, InboxActivity.class);
+        rowHolder(outer, "یادداشت‌ها", R.drawable.ic_notes, NotesActivity.class);
+        rowHolder(outer, "جستجوی سراسری", R.drawable.ic_assistant, SearchActivity.class);
+
+        group(outer, "مدیریت و ابزارها");
+        rowHolder(outer, "امور مالی", R.drawable.ic_reports, FinanceActivity.class);
+        rowHolder(outer, "گزارشها", R.drawable.ic_reports, ReportsActivity.class);
+        rowHolder(outer, "دستیار هوشمند", R.drawable.ic_assistant, AssistantActivity.class);
+        rowHolder(outer, "تنظیمات و امنیت", R.drawable.ic_settings, SettingsActivity.class);
+
         s.addView(outer);
-        setThemedPage("همهٔ بخش‌ها", "همیشه میدانید کجا بروید", s, null);
+        setThemedPage("همهٔ بخشها", "همیشه میدانید کجا بروید", s, null);
     }
 
-    private void row(LinearLayout host, String label, int icon, final Class<?> cls) {
+    private void group(LinearLayout host, String title) {
+        host.addView(Ui.section(this, title));
+    }
+
+    private void rowHolder(LinearLayout host, String label, int icon, final Class<?> cls) {
         host.addView(Ui.actionButton(this, icon, label, Ui.CHIP, Ui.ACCENT,
                 new View.OnClickListener() {
                     public void onClick(View v) { startActivity(new Intent(MoreActivity.this, cls)); }

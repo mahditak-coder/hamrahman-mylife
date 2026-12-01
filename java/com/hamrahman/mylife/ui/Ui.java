@@ -109,6 +109,8 @@ public final class Ui {
 
     /** انیمیشن ورود کوتاه و ملایم — بدون تأخیر یا تزئین اضافی. */
     public static void animate(View v, int delayMs) {
+        if (Prefs.getBool(v.getContext(), Prefs.KEY_REDUCE_MOTION, false)
+                || Prefs.getBool(v.getContext(), "power_save", false)) return;
         AnimationSet set = new AnimationSet(true);
         AlphaAnimation alpha = new AlphaAnimation(0f, 1f);
         TranslateAnimation move = new TranslateAnimation(0, 0, dp(v.getContext(), 8), 0);
@@ -155,13 +157,14 @@ public final class Ui {
 
     public static TextView title(Context c, String value) { return tv(c, value, 19, TEXT, true); }
     public static TextView subtitle(Context c, String value) { return tv(c, value, 13, MUTED, false); }
-    public static TextView caption(Context c, String value) { return tv(c, value, 11.5f, MUTED, false); }
+    public static TextView caption(Context c, String value) { return tv(c, value, 12f, MUTED, false); }
     public static TextView display(Context c, String value) { return tv(c, value, 26, TEXT, true); }
 
     /** آیکون برداری یکپارچه — بدون ایموجی یا کاراکتر نامتجانس. */
     public static ImageView iconView(Context c, int resId, int color, int sizeDp) {
         ImageView iv = new ImageView(c);
         iv.setImageResource(resId);
+        iv.setContentDescription(c.getString(com.hamrahman.mylife.R.string.app_name));
         iv.setColorFilter(color);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         iv.setLayoutParams(new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));

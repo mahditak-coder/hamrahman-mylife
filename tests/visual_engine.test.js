@@ -25,7 +25,8 @@ global.document = {
 };
 global.location = {search: '?scene=dashboard'};
 global.devicePixelRatio = 1;
-global.requestAnimationFrame = () => 1;
+global.rafCalls = 0;
+global.requestAnimationFrame = () => { global.rafCalls++; return 1; };
 global.cancelAnimationFrame = () => {};
 global.Image = class {
   set src(v) { this._src = v; if (this.onload) this.onload(); }
@@ -79,6 +80,12 @@ V.window = global.window;
 global.window.HamrahBridge.reducedMotion = () => true;
 V.MotionController.refresh();
 ok('reduced motion stops animation loop', V.MotionController.enabled === false);
+ok('only animated scenes enter RAF loop',
+  V.SceneManager.animatedScenes.length === 3 &&
+  V.SceneManager.animatedScenes.indexOf('habits') === -1);
+const beforeStatic = global.rafCalls;
+V.MotionController.start(function () {}, false);
+ok('static scene does not request animation frames', global.rafCalls === beforeStatic);
 global.window.HamrahBridge.powerSave = () => true;
 V.MotionController.refresh();
 ok('power save stops animation loop', V.MotionController.enabled === false);

@@ -34,6 +34,7 @@ public class MainActivity extends BaseActivity {
     private LinearLayout cards;
     private Db db;
     private VisualView visual;
+    private boolean rendered = false;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -83,7 +84,9 @@ public class MainActivity extends BaseActivity {
     @Override protected void onResume() {
         super.onResume();
         if (visual != null) visual.resume();
-        if (cards != null) render();
+        if (visual != null) visual.refresh("hero");
+        // بازگشت از صفحات دیگر نباید کل کارتها و انیمیشنها را دوباره بسازد.
+        if (cards != null && !rendered) render();
     }
 
     @Override protected void onPause() {
@@ -123,7 +126,9 @@ public class MainActivity extends BaseActivity {
 
     private void render() {
         cards.removeAllViews();
-        final Runnable refresh = new Runnable() { public void run() { render(); } };
+        final Runnable refresh = new Runnable() {
+            public void run() { rendered = false; render(); }
+        };
         long now = System.currentTimeMillis();
 
         // سربرگ: ساعت و وضعیت، جستوجو/تنظیمات در راست، نمایه در چپ
@@ -145,6 +150,12 @@ public class MainActivity extends BaseActivity {
         bar.addView(clock);
         ImageView profile = Ui.iconView(this, R.drawable.ic_user, Color.WHITE, 22);
         profile.setBackground(Ui.shape(Color.argb(70, 255, 255, 255), 18, this));
+        profile.setContentDescription("نمایه و تنظیمات");
+        profile.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+            }
+        });
         bar.addView(profile);
         cards.addView(bar);
 
@@ -223,6 +234,7 @@ public class MainActivity extends BaseActivity {
 
         for (int i = 0; i < cards.getChildCount(); i++) Ui.animate(cards.getChildAt(i), i * 18);
         if (visual != null) visual.refresh("hero");
+        rendered = true;
     }
 
     private Models.Task priorityTask() {
@@ -239,9 +251,12 @@ public class MainActivity extends BaseActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1));
         c.setPadding(Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12));
         c.addView(Ui.iconView(this, icon, color, 18));
-        c.addView(Ui.text(this, Ui.PersianDateDigits(value + "%"), 17, Color.WHITE, true, Gravity.CENTER));
-        c.addView(Ui.text(this, label, 10.5f, Color.argb(210, 230, 240, 255), false, Gravity.CENTER));
-        LinearProgress p = new LinearProgress(this, value, color, color);
+        boolean unset = value < 0;
+        c.addView(Ui.text(this, unset ? "—" : Ui.PersianDateDigits(value + "%"), 17,
+                Color.WHITE, true, Gravity.CENTER));
+        c.addView(Ui.text(this, unset ? label + " · ثبت نشده" : label, 11.5f,
+                Color.argb(210, 230, 240, 255), false, Gravity.CENTER));
+        LinearProgress p = new LinearProgress(this, unset ? 0 : value, color, color);
         p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 5)));
         c.addView(p);
         if (label.equals("حال من") || label.equals("انرژی من")) {
@@ -270,7 +285,7 @@ public class MainActivity extends BaseActivity {
         iv.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 84)));
         l.addView(iv);
-        l.addView(Ui.text(this, label, 10.5f, Color.WHITE, true, Gravity.CENTER));
+        l.addView(Ui.text(this, label, 11.5f, Color.WHITE, true, Gravity.CENTER));
         l.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, cls)); }
         });
@@ -279,12 +294,12 @@ public class MainActivity extends BaseActivity {
 
     private int moodPercent() {
         Models.EnergyLog e = db.energy(PersianDate.dateKey(System.currentTimeMillis()));
-        return e == null ? 0 : e.mood * 20;
+        return e == null ? -1 : e.mood * 20;
     }
 
     private int energyPercent() {
         Models.EnergyLog e = db.energy(PersianDate.dateKey(System.currentTimeMillis()));
-        return e == null ? 0 : e.energy * 20;
+        return e == null ? -1 : e.energy * 20;
     }
 
     private int goalPercent() {
@@ -327,6 +342,9 @@ public class MainActivity extends BaseActivity {
                                 Models.Task t = new Models.Task();
                                 t.title = s; t.notes = notes.getText().toString();
                                 cal.set(Calendar.HOUR_OF_DAY, 9); cal.set(Calendar.MINUTE, 0);
+                                // جلوگیری از ساخت کار با سررسید گذشته بعد از ساعت ۹ صبح
+                                if (cal.getTimeInMillis() <= System.currentTimeMillis())
+                                    cal.setTimeInMillis(System.currentTimeMillis() + 3600000L);
                                 t.dueAt = cal.getTimeInMillis(); t.priority = 1;
                                 db.addTask(t);
                                 com.hamrahman.mylife.core.ReminderScheduler.reschedule(MainActivity.this);

@@ -4,7 +4,7 @@ import os, re, sqlite3, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA = os.path.join(ROOT, "java")
-APK = os.environ.get("APK_PATH") or os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.2.0.apk")
+APK = os.environ.get("APK_PATH") or os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.3.0.apk")
 PASS = FAIL = 0
 
 def ok(name, cond, extra=""):
@@ -100,8 +100,8 @@ ok("inexact fallback present", "setAndAllowWhileIdle" in rem_src)
 ok("task reminder cancellation", "cancelTask" in rem_src and "cancelTask" in all_java)
 ok("duplicate notification prevented", "nm.cancel(nid)" in recv_src)
 build_src = open(os.path.join(ROOT, "scripts", "build-apk.sh")).read()
-ok("version bumped to 2.2.0", 'VNAME="${VNAME:-2.2.0}"' in build_src
-   and 'VCODE="${VCODE:-6}"' in build_src)
+ok("version bumped to 2.3.0", 'VNAME="${VNAME:-2.3.0}"' in build_src
+   and 'VCODE="${VCODE:-7}"' in build_src)
 visual_activities = ["MainActivity", "InboxActivity", "DailyPilotActivity", "TasksActivity",
                      "HabitsActivity", "GoalsActivity", "LifeMapActivity", "FocusRoomActivity",
                      "EnergyActivity", "DecisionsActivity", "ReportsActivity", "FinanceActivity",
@@ -118,6 +118,21 @@ ok("system theme detected", "UI_MODE_NIGHT_MASK" in next(v for k, v in src.items
 ok("life map counts real data", "domainCount" in next(v for k, v in src.items()
    if k.endswith("VisualBridge.java")))
 ok("browser evidence present", os.path.exists(os.path.join(ROOT, "tests", "browser", "browser_report.json")))
+ok("static scenes skip RAF", "animatedScenes" in open(os.path.join(ROOT, "assets", "visual", "app.js")).read())
+visual_src_early = next(v for k, v in src.items() if k.endswith("VisualView.java"))
+ok("WebView cache reload removed", "LOAD_NO_CACHE" not in visual_src_early
+   and "clearCache(true)" not in visual_src_early)
+ui_src_fix = next(v for k, v in src.items() if k.endswith("ui/Ui.java"))
+ok("native reduce motion respected", "KEY_REDUCE_MOTION" in ui_src_fix and "power_save" in ui_src_fix)
+main_src_fix = next(v for k, v in src.items() if k.endswith("ui/MainActivity.java"))
+ok("dashboard avoids re-render on resume", "!rendered" in main_src_fix and "rendered = true" in main_src_fix)
+ok("quick add prevents past due", "System.currentTimeMillis() + 3600000L" in main_src_fix)
+ok("unset mood shown as empty", 'unset ? "—"' in main_src_fix)
+ok("profile has real action", "نمایه و تنظیمات" in main_src_fix)
+ok("search includes app destinations", "DESTINATIONS" in next(v for k, v in src.items() if k.endswith("SearchActivity.java")))
+ok("more screen grouped", "زندگی روزمره" in next(v for k, v in src.items() if k.endswith("MoreActivity.java")))
+ok("accessibility descriptions", "setContentDescription" in ui_src_fix
+   and "setContentDescription" in next(v for k, v in src.items() if k.endswith("LinearProgress.java")))
 ok("local Persian font bundled", all(os.path.exists(os.path.join(ROOT, "assets", "fonts", f))
    for f in ("NotoNaskhArabic-Regular.ttf", "NotoNaskhArabic-Bold.ttf", "NOTICE.md")))
 ui_src_early = next(v for k, v in src.items() if k.endswith("ui/Ui.java"))

@@ -15,6 +15,17 @@ import java.util.List;
 
 /** جستجوی سراسری واقعی در کار‌ها، یادداشت‌ها، صندوق ورودی، اهداف، تصمیم‌ها و رویداد‌ها. */
 public class SearchActivity extends BaseActivity {
+    private static final Object[][] DESTINATIONS = {
+            {"خانه", MainActivity.class}, {"وظایف و کارها", TasksActivity.class},
+            {"برنامه روز", DailyPilotActivity.class}, {"صندوق ورودی ذهن", InboxActivity.class},
+            {"تقویم و رویدادها", CalendarActivity.class}, {"عادت‌ها", HabitsActivity.class},
+            {"اهداف", GoalsActivity.class}, {"نقشه زندگی", LifeMapActivity.class},
+            {"اتاق تمرکز", FocusRoomActivity.class}, {"حال و انرژی", EnergyActivity.class},
+            {"دفتر تصمیم", DecisionsActivity.class}, {"گزارش‌ها", ReportsActivity.class},
+            {"امور مالی", FinanceActivity.class}, {"یادداشت‌ها", NotesActivity.class},
+            {"جستجو", SearchActivity.class}, {"دستیار هوشمند", AssistantActivity.class},
+            {"همه بخشها", MoreActivity.class}, {"تنظیمات و امنیت", SettingsActivity.class}
+    };
     private Db db;
     private LinearLayout results;
     private EditText query;
@@ -70,8 +81,15 @@ public class SearchActivity extends BaseActivity {
         for (Models.Event e : db.events(0, Long.MAX_VALUE)) if (hit(e.title, e.body, q)) {
             results.addView(result("رویداد", e.title, CalendarActivity.class)); count++;
         }
+        for (Object[] d : DESTINATIONS) {
+            String label = (String) d[0];
+            if (label.contains(q) || q.contains(label)) {
+                results.addView(result("بخش اپ", label, (Class<?>) d[1]));
+                count++;
+            }
+        }
         if (count == 0) results.addView(Ui.emptyState(this, R.drawable.ic_notes,
-                "نتیج‌های یافت نشد", "عبارت دیگری امتحان کنید"));
+                "نتیجهای یافت نشد", "عبارت دیگری امتحان کنید"));
     }
 
     private boolean hit(String a, String b, String q) {

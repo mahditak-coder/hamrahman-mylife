@@ -9,8 +9,8 @@ KS="$HOME/.af-keys/products/hamrahman.mylife.jks"
 KENV="$HOME/.af-keys/products/hamrahman.mylife.env"
 MIN_SDK=24
 TGT_SDK=35
-VNAME="${VNAME:-2.2.0}"
-VCODE="${VCODE:-6}"
+VNAME="${VNAME:-2.3.0}"
+VCODE="${VCODE:-7}"
 
 [ -f "$SDK_JAR" ] || { echo "android.jar یافت نشد"; exit 1; }
 [ -f "$KS" ] || { echo "keystore محصول یافت نشد: $KS"; exit 1; }
