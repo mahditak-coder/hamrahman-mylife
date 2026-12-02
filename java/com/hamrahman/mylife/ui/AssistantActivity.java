@@ -43,8 +43,6 @@ public class AssistantActivity extends BaseActivity {
         addMode(modes, R.drawable.ic_habits, "تحلیل عادت", "habits");
         addMode(modes, R.drawable.ic_reports, "توضیح گزارش", "report");
         outer.addView(modes);
-
-        outer.addView(new VisualView(this, "assistant", 112));
         input = Ui.edit(this, "درخواست خود را بنویسید…", true);
         outer.addView(input);
         consent = new CheckBox(this);

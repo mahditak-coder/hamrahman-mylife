@@ -168,10 +168,14 @@ public class MainActivity extends BaseActivity {
         // سربرگ: ساعت و وضعیت، جستوجو/تنظیمات در راست، نمایه در چپ
         LinearLayout bar = Ui.row(this);
         ImageView search = Ui.iconView(this, R.drawable.ic_search, Color.WHITE, 22);
+        Ui.minTouch(search, this);
+        search.setContentDescription("جستجوی سراسری");
         search.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, SearchActivity.class)); }
         });
         ImageView settings = Ui.iconView(this, R.drawable.ic_settings, Color.WHITE, 22);
+        Ui.minTouch(settings, this);
+        settings.setContentDescription("تنظیمات");
         settings.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, SettingsActivity.class)); }
         });
@@ -184,6 +188,7 @@ public class MainActivity extends BaseActivity {
         bar.addView(clock);
         ImageView profile = Ui.iconView(this, R.drawable.ic_user, Color.WHITE, 22);
         profile.setBackground(Ui.shape(Color.argb(70, 255, 255, 255), 18, this));
+        Ui.minTouch(profile, this);
         profile.setContentDescription("نمایه و تنظیمات");
         profile.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {

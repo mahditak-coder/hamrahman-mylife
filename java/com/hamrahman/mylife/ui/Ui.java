@@ -98,6 +98,12 @@ public final class Ui {
         return gd;
     }
 
+    /** حداقل هدف لمسی 48dp برای عناصر عملیاتی. */
+    public static void minTouch(View v, Context c) {
+        v.setMinimumWidth(dp(c, 48));
+        v.setMinimumHeight(dp(c, 48));
+    }
+
     public static void round(View v, int color, float radiusDp, Context c) {
         v.setBackground(shape(color, radiusDp, c));
     }
@@ -150,6 +156,7 @@ public final class Ui {
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setTypeface(font(c, bold), Typeface.NORMAL);
+        t.setLineSpacing(0, 1.15f);
         t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         t.setGravity(gravity);
         return t;

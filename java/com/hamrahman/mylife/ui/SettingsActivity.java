@@ -41,7 +41,6 @@ public class SettingsActivity extends BaseActivity {
         if (!ready()) return;
         Ui.init(this); setTitle("تنظیمات");
         root = Ui.column(this);
-        root.addView(new VisualView(this, "settings", 100));
         root.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
         ScrollView s = Ui.scroll(this); s.addView(root);
         setThemedPage("تنظیمات", "امنیت، دسترسی‌ها و پشتیبان", s, null);

@@ -63,10 +63,14 @@ public class VisualView extends WebView {
         else loadUrl("javascript:" + js);
     }
 
-    public void pause() { pauseTimers(); }
-    public void resume() { resumeTimers(); }
+    /** بدون توقف سراسری؛ فقط حلقهٔ صحنهٔ همین WebView متوقف میشود. */
+    public void pause() {
+        evaluateJavascript("window.HamrahPause && window.HamrahPause()", null);
+    }
+    public void resume() {
+        evaluateJavascript("window.HamrahResume && window.HamrahResume()", null);
+    }
     public void release() {
-        pauseTimers();
         try { destroy(); } catch (Exception ignored) {}
     }
 }

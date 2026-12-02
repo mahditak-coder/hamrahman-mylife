@@ -18,7 +18,6 @@ public class MoreActivity extends BaseActivity {
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
-        outer.addView(new VisualView(this, "settings", 100));
 
         group(outer, "زندگی روزمره");
         rowHolder(outer, "وظایف و کارها", R.drawable.ic_tasks, TasksActivity.class);

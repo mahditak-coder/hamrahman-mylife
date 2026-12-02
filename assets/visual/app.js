@@ -48,10 +48,15 @@
       'hero_dawn_light.webp','habit_garden_light.webp','goal_path_light.webp','focus_sea_light.webp',
       'inbox_clean_light.webp','daily_timeline_light.webp','energy_calm_light.webp',
       'decisions_path_light.webp','finance_chart_light.webp','settings_calm_light.webp'],
-    load: function (done) {
-      var left = this.names.length, self = this;
-      if (typeof Image === 'undefined' || !left) { done(); return; }
-      this.names.forEach(function (n) {
+    /** فقط تصاویر موردنیاز صحنهٔ فعال بارگذاری میشوند. */
+    ensure: function (names, done) {
+      var need = [], self = this;
+      (names || []).forEach(function (n) {
+        if (!self.cache[n] && self.names.indexOf(n) >= 0) need.push(n);
+      });
+      if (typeof Image === 'undefined' || need.length === 0) { done(); return; }
+      var left = need.length;
+      need.forEach(function (n) {
         var im = new Image();
         im.onload = function () { self.cache[n] = im; if (--left === 0) done(); };
         im.onerror = function () { ErrorHandler.capture('asset ' + n); if (--left === 0) done(); };
@@ -291,6 +296,20 @@
     animatedScenes: ['hero', 'dashboard', 'focus'],
     set: function (name) { if (Scenes[name]) this.current = name; },
     isAnimated: function () { return this.animatedScenes.indexOf(this.current) >= 0; },
+    imageNames: function () {
+      var map = {
+        hero: ['hero_dawn.webp'], dashboard: ['hero_dawn.webp'],
+        inbox: ['inbox_clean.webp'], daily: ['daily_timeline.webp'],
+        habits: ['habit_garden.webp'], goals: ['goal_path.webp'],
+        focus: ['focus_sea.webp'], energy: ['energy_calm.webp'],
+        decisions: ['decisions_path.webp'], finance: ['finance_chart.webp'],
+        review: ['hero_dawn.webp'], map: ['goal_path.webp'],
+        settings: ['settings_calm.webp'], tasks: ['daily_timeline.webp'],
+        notes: ['inbox_clean.webp'], calendar: ['hero_dawn.webp'],
+        assistant: ['focus_sea.webp'], search: ['inbox_clean.webp']
+      };
+      return map[this.current] || [];
+    },
     render: function (t) {
       try { Scenes[this.current](t || 0); }
       catch (e) { ErrorHandler.capture(e); Fallback.show(e); }
@@ -312,8 +331,11 @@
     refresh: function (scene) {
       Bridge.read();
       if (scene) SceneManager.set(scene);
-      MotionController.refresh();
-      MotionController.start(function (t) { SceneManager.render(t); }, SceneManager.isAnimated());
+      MotionController.stop();
+      AssetManager.ensure(SceneManager.imageNames(), function () {
+        MotionController.refresh();
+        MotionController.start(function (t) { SceneManager.render(t); }, SceneManager.isAnimated());
+      });
     }
   };
 
@@ -323,9 +345,11 @@
       if (!canvas || !canvas.getContext) { Fallback.show('no canvas'); return; }
       CanvasRenderer.init(canvas);
       Bridge.read(); SceneManager.set(Bridge.scene);
-      AssetManager.load(function () { PerformanceController.refresh(Bridge.scene); });
+      PerformanceController.refresh(Bridge.scene);
       if (typeof window !== 'undefined') {
         window.HamrahRefresh = function (scene) { PerformanceController.refresh(scene); };
+        window.HamrahPause = function () { MotionController.stop(); };
+        window.HamrahResume = function () { PerformanceController.refresh(SceneManager.current); };
         window.addEventListener('resize', function () { CanvasRenderer.resize(); SceneManager.render(0); });
         document.addEventListener('visibilitychange', function () {
           if (document.hidden) MotionController.stop(); else PerformanceController.refresh(SceneManager.current);

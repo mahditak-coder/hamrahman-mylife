@@ -69,6 +69,8 @@ public abstract class BaseActivity extends Activity {
         ImageView brand = Ui.iconView(this, R.drawable.ic_brand, Ui.ACCENT, 24);
         brand.setBackground(Ui.shape(Ui.ACCENT_SOFT, 12, this));
         brand.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8));
+        Ui.minTouch(brand, this);
+        brand.setContentDescription("نشان همراه من");
         bar.addView(brand);
 
         LinearLayout texts = new LinearLayout(this);
@@ -84,6 +86,8 @@ public abstract class BaseActivity extends Activity {
         ImageView back = Ui.iconView(this, R.drawable.ic_back, Ui.ICON, 22);
         back.setBackground(Ui.shape(Ui.CHIP, 12, this));
         back.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        Ui.minTouch(back, this);
+        back.setContentDescription("بازگشت");
         back.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { finish(); }
         });

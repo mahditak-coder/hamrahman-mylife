@@ -34,7 +34,6 @@ public class LockActivity extends BaseActivity {
         Ui.init(this);
         setTitle("قفل همراه من");
         LinearLayout box = Ui.column(this);
-        box.addView(new VisualView(this, "settings", 90));
         box.setPadding(Ui.dp(this, 24), Ui.dp(this, 20), Ui.dp(this, 24), Ui.dp(this, 24));
         LinearLayout card = Ui.card(this);
         card.addView(Ui.iconView(this, com.hamrahman.mylife.R.drawable.ic_lock, Ui.ACCENT, 44));

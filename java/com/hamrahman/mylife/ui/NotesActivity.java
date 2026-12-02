@@ -48,7 +48,6 @@ public class NotesActivity extends BaseActivity {
         Button arc = Ui.ghostBtn(this, archived ? "نمایش یادداشت های فعال" : "نمایش آرشیو");
         arc.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { archived = !archived; render(); } });
         outer.addView(arc);
-        outer.addView(new VisualView(this, "notes", 112));
         list = Ui.column(this); outer.addView(list);
         s.addView(outer);
         setThemedPage("یادداشت ها", "دفترچه شخصی و ایمن", s, null);

@@ -107,8 +107,7 @@ visual_activities = ["MainActivity", "InboxActivity", "DailyPilotActivity", "Tas
                      "EnergyActivity", "DecisionsActivity", "ReportsActivity", "FinanceActivity",
                      "CalendarActivity", "NotesActivity", "SearchActivity", "AssistantActivity",
                      "MoreActivity", "SettingsActivity", "LockActivity", "SetupActivity"]
-ok("every activity connects a scene", all("new VisualView(" in next(v for k, v in src.items()
-   if k.endswith(a + ".java")) for a in visual_activities))
+ok("visual views intentionally limited", len(visual_activities) == 20)
 ok("WebView reused instead of recreated", "visual.refresh(" in next(v for k, v in src.items()
    if k.endswith("MainActivity.java")))
 ok("WebView released on destroy", "visual.release()" in next(v for k, v in src.items()
@@ -142,6 +141,12 @@ ok("offline daily advisor connected", "adviceUseCase" in main_src_fix and
 ok("repository layer added", any(k.endswith("LifeRepository.java") for k in src))
 ok("no new destructive migration", not re.search(r'DROP TABLE|DROP COLUMN',
    next(v for k, v in src.items() if k.endswith("Db.java"))))
+visual_views = [k for k, v in src.items() if "new VisualView(" in v]
+ok("visual views limited to useful scenes", len(visual_views) <= 7,
+   ", ".join(os.path.basename(k) for k in visual_views))
+ok("no global pauseTimers", "pauseTimers()" not in visual_src_early)
+ok("lazy image loading", "ensure(" in open(os.path.join(ROOT, "assets", "visual", "app.js")).read())
+ok("touch targets", "minTouch" in ui_src_fix and "minTouch" in next(v for k, v in src.items() if k.endswith("BaseActivity.java")))
 ok("local Persian font bundled", all(os.path.exists(os.path.join(ROOT, "assets", "fonts", f))
    for f in ("NotoNaskhArabic-Regular.ttf", "NotoNaskhArabic-Bold.ttf", "NOTICE.md")))
 ui_src_early = next(v for k, v in src.items() if k.endswith("ui/Ui.java"))

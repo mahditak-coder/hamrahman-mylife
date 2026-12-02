@@ -66,6 +66,8 @@ ok('text uses local Persian font stack',
   require('fs').readFileSync('assets/visual/style.css', 'utf8').includes("font-family: 'NotoNaskh'"));
 ok('all art assets declared', V.AssetManager.names.length >= 10,
   V.AssetManager.names.join(','));
+ok('scene loads only its own image', V.SceneManager.imageNames().length <= 2,
+  V.SceneManager.imageNames().join(','));
 ok('text drawn', calls.fillText > 0);
 ok('no JavaScript errors', V.ErrorHandler.errors.length === 0, V.ErrorHandler.errors.join(','));
 

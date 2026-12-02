@@ -58,8 +58,6 @@ public class InboxActivity extends BaseActivity {
         });
         capture.addView(rec);
         outer.addView(capture);
-
-        outer.addView(new VisualView(this, "inbox", 112));
         list = Ui.column(this);
         outer.addView(list);
         s.addView(outer);
