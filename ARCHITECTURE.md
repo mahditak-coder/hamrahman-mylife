@@ -46,6 +46,20 @@
 | نصب روی گوشی | NOT TESTED (adb devices خالی) |
 | Maestro / UI Automator / TalkBack | BLOCKED |
 
+## لایههای جدید (فاز سوم)
+
+- `data/repository/LifeRepository.java` — منبع واحد دسترسی به Db.
+- `domain/usecase/CaptureUseCase.java` و `DailyAdviceUseCase.java` — منطق کسبوکار مستقل از Activity.
+- `core/QuickCaptureParser.java`، `core/UiDigits.java`، `core/DailyAdvisor.java` — قاعدههای خالص و قابل تست JVM.
+- `.github/workflows/verify.yml` و `tools/verify.sh` — CI بدون نیاز به SDK کامل.
+
+### بررسی فناوری
+
+- Gradle 9.9.1 موجود است، ولی AGP و SDK کامل/AndroidX در محیط مقدور نیستند.
+- `kotlinc` موجود نیست؛ مهاجرت Kotlin/Compose فعلاً BLOCKED است (نبود kotlinc و AGP).
+- Room ریسک بالایی برای migration دیتای کاربر دارد؛ SQLite v2 فعلی حفظ شد.
+- R8/Paging/Baseline Profile بدون زنجیره Gradle قابل اجرا نیستند، از اینرو اضافه نشدند.
+
 ## مسائل شناختهشده
 
 - Navigation فعلی پنج گزینهٔ قدیمی دارد و «ثبت سریع» یک دکمهٔ داخل داشبورد است.
