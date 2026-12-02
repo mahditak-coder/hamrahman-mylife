@@ -28,16 +28,17 @@
     }
   };
 
+  // همان مقادیر DesignTokens.java (توسط tools/sync_design_tokens.py سینک میشوند)
+  var TOKENS = {
+    dark: {bg1:'#0B1220', bg2:'#101B2E', text:'#F0F5FD', muted:'#A8B8D2',
+      accent:'#7BA5FF', good:'#48D6AC', warn:'#EDB95A', danger:'#F08297',
+      track:'rgba(255,255,255,.18)'},
+    light: {bg1:'#F3F6FB', bg2:'#EAF0F8', text:'#101B30', muted:'#4E6079',
+      accent:'#1E4FD1', good:'#0A7D63', warn:'#9A6407', danger:'#B02B45',
+      track:'rgba(30,79,209,.16)'}
+  };
   var ThemeController = {
-    get: function () {
-      return Bridge.dark
-        ? {bg1:'#12213D', bg2:'#1B3A6B', text:'#F0F5FD', muted:'#A8B8D2',
-           accent:'#5B8DFF', good:'#2BC79F', warn:'#E0A93B', danger:'#E2657A',
-           track:'rgba(255,255,255,.18)'}
-        : {bg1:'#E8F0FF', bg2:'#F7FAFF', text:'#101B30', muted:'#5F7089',
-           accent:'#2E6BFF', good:'#0E9F7B', warn:'#C98720', danger:'#D14D63',
-           track:'rgba(30,79,209,.16)'};
-    }
+    get: function () { return Bridge.dark ? TOKENS.dark : TOKENS.light; }
   };
 
   var AssetManager = {
@@ -127,7 +128,7 @@
     text: function (s, x, y, size, weight, color) {
       var th = ThemeController.get();
       this.ctx.fillStyle = color || th.text;
-      this.ctx.font = (weight || '400') + ' ' + size + 'px NotoNaskh, Tahoma, sans-serif';
+      this.ctx.font = (weight || '400') + ' ' + size + 'px HamrahUI, Tahoma, sans-serif';
       this.ctx.textAlign = 'center';
       try { this.ctx.direction = 'rtl'; } catch (e) {}
       this.ctx.fillText(String(s), x, y);

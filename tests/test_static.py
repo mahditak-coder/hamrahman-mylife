@@ -187,7 +187,10 @@ ok("distinct theme palettes", "#F3F6FB" in colors and "#0D1524" in colors)
 icons = [f for f in os.listdir(os.path.join(ROOT, "res", "drawable-nodpi")) if f.endswith(".png")]
 ok("vector-style icon set", len(icons) >= 15, str(len(icons)) + " icons")
 ui_src = next(v for k, v in src.items() if k.endswith("ui/Ui.java"))
-ok("dark UI palette distinct", "#0B1220" in ui_src and "#101B30" in ui_src)
+dt_src = next(v for k, v in src.items() if k.endswith("DesignTokens.java"))
+ok("dark UI palette distinct", "#0B1220" in dt_src and "#101B30" in dt_src)
+ok("design tokens central", "DesignTokens." in ui_src and "@import url('tokens.css')" in
+   open(os.path.join(ROOT, "assets", "visual", "style.css")).read())
 ok("design tokens present", "SPACE_XS" in ui_src and "SPACE_XL" in ui_src)
 ok("icon components", "iconView" in ui_src and "actionButton" in ui_src)
 ok("empty states designed", "emptyState" in ui_src)

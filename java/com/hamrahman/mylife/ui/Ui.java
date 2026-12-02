@@ -23,6 +23,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.hamrahman.mylife.core.DesignTokens;
 import com.hamrahman.mylife.core.Prefs;
 
 /**
@@ -32,7 +33,9 @@ import com.hamrahman.mylife.core.Prefs;
 public final class Ui {
     public static int BG, BG2, CARD, CARD2, TEXT, MUTED, ACCENT, ACCENT_DARK,
             ACCENT_SOFT, DEEP, DEEP2, OK, WARN, DANGER, LINE, CHIP, ICON, GLASS, GLASS_STROKE;
-    public static final int SPACE_XS = 4, SPACE_S = 8, SPACE_M = 14, SPACE_L = 20, SPACE_XL = 28;
+    public static final int SPACE_XS = DesignTokens.SPACE_XS, SPACE_S = DesignTokens.SPACE_S,
+            SPACE_M = DesignTokens.SPACE_M, SPACE_L = DesignTokens.SPACE_L,
+            SPACE_XL = DesignTokens.SPACE_XL;
     private static boolean dark;
 
     private Ui() {}
@@ -48,27 +51,33 @@ public final class Ui {
             dark = mask == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         } else dark = "dark".equals(t);
         if (dark) {
-            BG = color("#0B1220"); BG2 = color("#101B2E");
-            CARD = color("#16233A"); CARD2 = color("#1C2C48");
-            TEXT = color("#F0F5FD"); MUTED = color("#92A3BC");
-            LINE = color("#2A3B57"); CHIP = color("#223350"); ICON = color("#B7C9E6");
-            ACCENT = color("#5B8DFF"); ACCENT_DARK = color("#3F6FE0");
-            ACCENT_SOFT = color("#1B3261"); DEEP = color("#101E38"); DEEP2 = color("#17325C");
-            OK = color("#2BC79F"); WARN = color("#E0A93B"); DANGER = color("#E2657A");
-            GLASS = Color.argb(150, 26, 48, 86); GLASS_STROKE = Color.argb(80, 220, 235, 255);
+            BG = color(DesignTokens.DARK_BG); BG2 = color(DesignTokens.DARK_BG2);
+            CARD = color(DesignTokens.DARK_CARD); CARD2 = color(DesignTokens.DARK_CARD2);
+            TEXT = color(DesignTokens.DARK_TEXT); MUTED = color(DesignTokens.DARK_MUTED);
+            LINE = color(DesignTokens.DARK_LINE); CHIP = color(DesignTokens.DARK_CHIP); ICON = color(DesignTokens.DARK_MUTED);
+            ACCENT = color(DesignTokens.DARK_ACCENT); ACCENT_DARK = color(DesignTokens.DARK_ACCENT);
+            ACCENT_SOFT = color(DesignTokens.DARK_CHIP); DEEP = color(DesignTokens.DARK_BG2); DEEP2 = color(DesignTokens.DARK_CARD2);
+            OK = color(DesignTokens.DARK_OK); WARN = color(DesignTokens.DARK_WARN); DANGER = color(DesignTokens.DARK_DANGER);
+            GLASS = alpha(CARD, DesignTokens.GLASS_ALPHA_DARK);
+            GLASS_STROKE = Color.argb(48, 220, 235, 255);
         } else {
-            BG = color("#F3F6FB"); BG2 = color("#EAF0F8");
-            CARD = color("#FFFFFF"); CARD2 = color("#F8FAFE");
-            TEXT = color("#101B30"); MUTED = color("#5F7089");
-            LINE = color("#DCE5F2"); CHIP = color("#EAF0FA"); ICON = color("#3C5274");
-            ACCENT = color("#2E6BFF"); ACCENT_DARK = color("#1E4FD1");
-            ACCENT_SOFT = color("#DFE9FF"); DEEP = color("#12213D"); DEEP2 = color("#1B3A6B");
-            OK = color("#0E9F7B"); WARN = color("#C98720"); DANGER = color("#D14D63");
-            GLASS = Color.argb(185, 255, 255, 255); GLASS_STROKE = Color.argb(140, 255, 255, 255);
+            BG = color(DesignTokens.LIGHT_BG); BG2 = color(DesignTokens.LIGHT_BG2);
+            CARD = color(DesignTokens.LIGHT_CARD); CARD2 = color(DesignTokens.LIGHT_CARD2);
+            TEXT = color(DesignTokens.LIGHT_TEXT); MUTED = color(DesignTokens.LIGHT_MUTED);
+            LINE = color(DesignTokens.LIGHT_LINE); CHIP = color(DesignTokens.LIGHT_CHIP); ICON = color(DesignTokens.LIGHT_MUTED);
+            ACCENT = color(DesignTokens.LIGHT_ACCENT); ACCENT_DARK = color(DesignTokens.LIGHT_ACCENT);
+            ACCENT_SOFT = color(DesignTokens.LIGHT_CHIP); DEEP = color(DesignTokens.LIGHT_BG2); DEEP2 = color(DesignTokens.LIGHT_LINE);
+            OK = color(DesignTokens.LIGHT_OK); WARN = color(DesignTokens.LIGHT_WARN); DANGER = color(DesignTokens.LIGHT_DANGER);
+            GLASS = alpha(CARD, DesignTokens.GLASS_ALPHA_LIGHT);
+            GLASS_STROKE = Color.argb(60, 255, 255, 255);
         }
     }
 
     private static int color(String hex) { return Color.parseColor(hex); }
+
+    private static int alpha(int color, float factor) {
+        return Color.argb(Math.round(255 * factor), Color.red(color), Color.green(color), Color.blue(color));
+    }
 
     public static int dp(Context c, float v) {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
@@ -140,8 +149,8 @@ public final class Ui {
     public static Typeface font(Context c, boolean bold) {
         if (boldFont == null || regularFont == null) {
             try {
-                regularFont = Typeface.createFromAsset(c.getAssets(), "fonts/NotoNaskhArabic-Regular.ttf");
-                boldFont = Typeface.createFromAsset(c.getAssets(), "fonts/NotoNaskhArabic-Bold.ttf");
+                regularFont = Typeface.createFromAsset(c.getAssets(), "fonts/NotoNaskhArabicUI-Regular.ttf");
+                boldFont = Typeface.createFromAsset(c.getAssets(), "fonts/NotoNaskhArabicUI-Bold.ttf");
             } catch (Exception e) {
                 regularFont = Typeface.DEFAULT; boldFont = Typeface.DEFAULT_BOLD;
             }
@@ -162,10 +171,11 @@ public final class Ui {
         return t;
     }
 
-    public static TextView title(Context c, String value) { return tv(c, value, 19, TEXT, true); }
-    public static TextView subtitle(Context c, String value) { return tv(c, value, 13, MUTED, false); }
-    public static TextView caption(Context c, String value) { return tv(c, value, 12f, MUTED, false); }
-    public static TextView display(Context c, String value) { return tv(c, value, 26, TEXT, true); }
+    public static TextView title(Context c, String value) { return tv(c, value, DesignTokens.TYPE_TITLE, TEXT, true); }
+    public static TextView subtitle(Context c, String value) { return tv(c, value, DesignTokens.TYPE_BODY, MUTED, false); }
+    public static TextView caption(Context c, String value) { return tv(c, value, DesignTokens.TYPE_CAPTION, MUTED, false); }
+    public static TextView display(Context c, String value) { return tv(c, value, DesignTokens.TYPE_DISPLAY, TEXT, true); }
+    public static TextView body(Context c, String value) { return tv(c, value, DesignTokens.TYPE_BODY, TEXT, false); }
 
     /** آیکون برداری یکپارچه — بدون ایموجی یا کاراکتر نامتجانس. */
     public static ImageView iconView(Context c, int resId, int color, int sizeDp) {

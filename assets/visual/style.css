@@ -1,38 +1,36 @@
+@import url('tokens.css');
+
 @font-face {
-  font-family: 'NotoNaskh';
-  src: url('../fonts/NotoNaskhArabic-Regular.ttf') format('truetype');
+  font-family: 'HamrahUI';
+  src: url('../fonts/NotoNaskhArabicUI-Regular.ttf') format('truetype');
   font-weight: 400;
 }
 @font-face {
-  font-family: 'NotoNaskh';
-  src: url('../fonts/NotoNaskhArabic-Bold.ttf') format('truetype');
+  font-family: 'HamrahUI';
+  src: url('../fonts/NotoNaskhArabicUI-Bold.ttf') format('truetype');
   font-weight: 700;
 }
 :root {
-  --accent: #2E6BFF;
-  --accent-deep: #1E4FD1;
-  --ok: #12A886;
-  --warn: #D99528;
-  --danger: #D95367;
-  --text-dark: #F0F5FD;
-  --muted-dark: #A8B8D2;
-  --text-light: #101B30;
-  --muted-light: #5F7089;
-  --radius: 22px;
+  --accent: var(--hm-light-accent);
+  --ok: var(--hm-light-ok);
+  --warn: var(--hm-light-warn);
+  --danger: var(--hm-light-danger);
+  --radius: calc(var(--hm-radius-card) * 1px);
+  --space-m: calc(var(--hm-space-m) * 1px);
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 html, body {
   width:100%; height:100%; overflow:hidden;
-  background:#101E38 url(hero_dawn.webp) center/cover no-repeat;
-  font-family:'NotoNaskh', Tahoma, sans-serif;
-  color:var(--text-dark);
+  background:var(--hm-light-bg) url(hero_dawn.webp) center/cover no-repeat;
+  font-family:'HamrahUI', Tahoma, sans-serif;
+  color:var(--hm-light-text);
   line-height:1.55;
   -webkit-font-smoothing:antialiased;
 }
 #scene { display:block; width:100%; height:100%; }
 #label {
-  position:absolute; right:18px; bottom:12px; font-size:13px; opacity:.9;
+  position:absolute; right:18px; bottom:12px; font-size:13px; opacity:.92;
   text-shadow:0 1px 4px rgba(0,0,0,.55); pointer-events:none;
-  font-family:'NotoNaskh', Tahoma, sans-serif;
+  font-family:'HamrahUI', Tahoma, sans-serif;
 }
 @media (prefers-reduced-motion: reduce) { #scene { animation:none !important; } }
