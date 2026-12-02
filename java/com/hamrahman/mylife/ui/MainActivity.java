@@ -145,7 +145,7 @@ public class MainActivity extends BaseActivity {
             }
         });
         item.addView(plus);
-        item.addView(Ui.text(this, "ثبت سریع", 10.5f, Color.WHITE, true, Gravity.CENTER));
+        item.addView(Ui.text(this, "ثبت سریع", 12f, Color.WHITE, true, Gravity.CENTER));
         nav.addView(item);
     }
 
@@ -319,7 +319,7 @@ public class MainActivity extends BaseActivity {
         boolean unset = value < 0;
         c.addView(Ui.text(this, unset ? "—" : Ui.PersianDateDigits(value + "%"), 17,
                 Color.WHITE, true, Gravity.CENTER));
-        c.addView(Ui.text(this, unset ? label + " · ثبت نشده" : label, 11.5f,
+        c.addView(Ui.text(this, unset ? label + " · ثبت نشده" : label, 12f,
                 Color.argb(210, 230, 240, 255), false, Gravity.CENTER));
         LinearProgress p = new LinearProgress(this, unset ? 0 : value, color, color);
         p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 5)));
@@ -350,7 +350,7 @@ public class MainActivity extends BaseActivity {
         iv.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 84)));
         l.addView(iv);
-        l.addView(Ui.text(this, label, 11.5f, Color.WHITE, true, Gravity.CENTER));
+        l.addView(Ui.text(this, label, 12f, Color.WHITE, true, Gravity.CENTER));
         l.setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { startActivity(new Intent(MainActivity.this, cls)); }
         });

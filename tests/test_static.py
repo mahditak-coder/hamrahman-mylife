@@ -194,6 +194,8 @@ ok("design tokens central", "DesignTokens." in ui_src and "@import url('tokens.c
 ok("contrast report PASS", "18 PASS / 0 FAIL" in
    open(os.path.join(ROOT, "docs", "CONTRAST.md")).read())
 ok("editorial report present", os.path.exists(os.path.join(ROOT, "docs", "EDITORIAL_CHANGES.md")))
+ok("page audit covers all activities", "جمع صفحات: **20**" in
+   open(os.path.join(ROOT, "docs", "PAGE_AUDIT.md")).read())
 ok("design tokens present", "SPACE_XS" in ui_src and "SPACE_XL" in ui_src)
 ok("icon components", "iconView" in ui_src and "actionButton" in ui_src)
 ok("empty states designed", "emptyState" in ui_src)

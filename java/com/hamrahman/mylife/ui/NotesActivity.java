@@ -82,7 +82,7 @@ public class NotesActivity extends BaseActivity {
         if (preview.length() > 110) preview = preview.substring(0, 110) + "…";
         c.addView(Ui.tv(this, n.locked ? "این یادداشت قفل است" : preview, 13, Ui.MUTED, false));
         if (n.category.length() > 0) c.addView(Ui.tv(this, "دسته: " + n.category, 12, Ui.MUTED, false));
-        c.addView(Ui.tv(this, PersianDate.formatShort(n.updatedAt), 11, Ui.MUTED, false));
+        c.addView(Ui.tv(this, PersianDate.formatShort(n.updatedAt), 12f, Ui.MUTED, false));
         LinearLayout acts = new LinearLayout(this); acts.setOrientation(LinearLayout.HORIZONTAL);
         Button open = Ui.ghostBtn(this, "باز کردن");
         open.setOnClickListener(new View.OnClickListener() {
