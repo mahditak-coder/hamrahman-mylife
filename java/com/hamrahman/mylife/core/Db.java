@@ -14,7 +14,7 @@ import java.util.List;
 /** پایگاه داده محلی پایدار — تمام اطلاعات روی گوشی، بدون هرگونه سرور. */
 public class Db extends SQLiteOpenHelper {
     public static final String DB_NAME = "hamrahman.db";
-    public static final int DB_VERSION = 2;
+    public static final int DB_VERSION = 3;
     private static Db instance;
 
     public static synchronized Db get(Context c) {
@@ -65,6 +65,7 @@ public class Db extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE IF NOT EXISTS finance_tx (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, amount_cents INTEGER NOT NULL, category TEXT, note TEXT, due_at INTEGER DEFAULT 0, repeat_rule TEXT DEFAULT 'none', paid INTEGER DEFAULT 1, created_at INTEGER NOT NULL)");
         db.execSQL("CREATE INDEX IF NOT EXISTS idx_finance_date ON finance_tx(due_at)");
         db.execSQL("CREATE TABLE IF NOT EXISTS life_domains (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, active INTEGER DEFAULT 1, color INTEGER DEFAULT 0, created_at INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS assistant_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL, created_at INTEGER NOT NULL)");
     }
 
     /** مهاجرت ایمن ۱→۲: فقط CREATE و ADD COLUMN؛ هیچ DELETE و هیچ DROP. */
@@ -73,6 +74,10 @@ public class Db extends SQLiteOpenHelper {
         if (oldV < 2) {
             createV2Tables(db);
             addV2Columns(db);
+        }
+        if (oldV < 3) {
+            // جدولnew —Without حذف یا تغییر جدولهای قبلی
+            db.execSQL("CREATE TABLE IF NOT EXISTS assistant_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT NOT NULL, role TEXT NOT NULL, content TEXT NOT NULL, created_at INTEGER NOT NULL)");
         }
     }
 
@@ -691,4 +696,24 @@ public class Db extends SQLiteOpenHelper {
         return out;
     }
     public void deleteDomain(long id) { w().delete("life_domains", "id=?", new String[]{String.valueOf(id)}); }
+
+    // ================= دستیار =================
+    public void addAssistantMessage(String session, String role, String content) {
+        ContentValues cv = new ContentValues();
+        cv.put("session_id", session); cv.put("role", role); cv.put("content", content);
+        cv.put("created_at", System.currentTimeMillis());
+        w().insert("assistant_messages", null, cv);
+    }
+    public List<String[]> assistantMessages(String session, int limit) {
+        List<String[]> out = new ArrayList<String[]>();
+        Cursor c = r().rawQuery("SELECT role,content FROM assistant_messages WHERE session_id=? ORDER BY id DESC LIMIT ?",
+                new String[]{session, String.valueOf(limit)});
+        try { while (c.moveToNext()) out.add(new String[]{c.getString(0), c.getString(1)}); }
+        finally { c.close(); }
+        java.util.Collections.reverse(out);
+        return out;
+    }
+    public void clearAssistantSession(String session) {
+        w().delete("assistant_messages", "session_id=?", new String[]{session});
+    }
 }

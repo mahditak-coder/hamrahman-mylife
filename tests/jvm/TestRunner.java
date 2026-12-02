@@ -4,6 +4,7 @@ import com.hamrahman.mylife.core.ActionParser;
 import com.hamrahman.mylife.core.Crypto;
 import com.hamrahman.mylife.core.HardDay;
 import com.hamrahman.mylife.core.Models;
+import com.hamrahman.mylife.core.AssistantEngine;
 import com.hamrahman.mylife.core.DailyAdvisor;
 import com.hamrahman.mylife.core.PersianDate;
 import com.hamrahman.mylife.core.QuickCaptureParser;
@@ -40,6 +41,7 @@ public final class TestRunner {
         hardDay();
         quickCapture();
         advisor();
+        assistantEngine();
         System.out.println("\nJVM TESTS: PASS=" + pass + " FAIL=" + fail);
         if (fail > 0) System.exit(1);
     }
@@ -138,6 +140,43 @@ public final class TestRunner {
         QuickCaptureParser.Result report = QuickCaptureParser.parse("فردا گزارش کار را تمام کنم", now);
         eq("quick capture report title", report.title, "تمام کردن گزارش کار");
         ok("quick capture ambiguity noted", report.notes.contains("ساعت مشخص"));
+    }
+
+    private static AssistantEngine.Context assistantCtx() {
+        AssistantEngine.Context c = new AssistantEngine.Context();
+        c.openTasks = 4; c.habitsDone = 2; c.habitsTotal = 3;
+        c.goals = 1; c.notes = 7; c.inbox = 2;
+        c.focusSuggestion = "گزارش فوری — کار فوری";
+        c.topTitles = "• خرید نان\n";
+        return c;
+    }
+
+    private static void assistantEngine() {
+        long now = System.currentTimeMillis();
+        AssistantEngine.Reply summary = AssistantEngine.respond("خلاصه وضعیت من", now, assistantCtx());
+        ok("assistant summary real counts", summary.text.contains("4 کار باز")
+           && summary.text.contains("2 از 3 عادت"));
+        ok("assistant summary no proposal", !summary.needsConfirmation());
+
+        AssistantEngine.Reply plan = AssistantEngine.respond("الان چه کاری انجام بدهم؟", now, assistantCtx());
+        ok("assistant plan offline", plan.text.contains("پیشنهاد آفلاین"));
+
+        AssistantEngine.Reply task = AssistantEngine.respond(
+                "فردا ساعت ۵ به علی زنگ بزنم", now, assistantCtx());
+        ok("assistant task proposal", task.needsConfirmation()
+           && task.proposals.get(0).type.equals("task")
+           && task.proposals.get(0).title.contains("زنگ زدن به علی"));
+
+        AssistantEngine.Reply note = AssistantEngine.respond(
+                "این ایده را برای بعداً نگه دار", now, assistantCtx());
+        ok("assistant note proposal", note.needsConfirmation()
+           && note.proposals.get(0).type.equals("note"));
+
+        AssistantEngine.Reply generic = AssistantEngine.respond("سلام", now, assistantCtx());
+        ok("assistant generic no write", !generic.needsConfirmation() && generic.text.length() > 20);
+
+        ok("action registry whitelist task", AssistantEngine.isAllowedType("task"));
+        ok("action registry rejects sql", !AssistantEngine.isAllowedType("sql"));
     }
 
     private static void advisor() {

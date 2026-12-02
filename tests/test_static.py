@@ -74,8 +74,11 @@ ok("notifications hide content", "یک کار یا عادت منتظر شماس�
    in next(v for k, v in src.items() if k.endswith("ReminderReceiver.java")))
 ok("backup uses AES-GCM", "AES/GCM/NoPadding" in next(v for k, v in src.items() if k.endswith("Crypto.java")))
 ok("backup versioned", "VERSION = 1" in backup_src and "BACKUP_VERSION" in next(v for k, v in src.items() if k.endswith("Crypto.java")))
-ok("consent before AI", "موافقم فقط عناوین" in next(v for k, v in src.items() if k.endswith("AssistantActivity.java")))
-ok("AI preview before apply", "تأیید پیشنهاد" in next(v for k, v in src.items() if k.endswith("AssistantActivity.java")))
+assistant_src_check = next(v for k, v in src.items() if k.endswith("AssistantActivity.java"))
+ok("assistant confirmation before apply", "تأیید عملیات" in assistant_src_check
+   and "اعمال" in assistant_src_check)
+ok("assistant tool registry", "AssistantActionRegistry.apply" in assistant_src_check
+   and any(k.endswith("AssistantActionRegistry.java") for k in src))
 
 # ---------- 3b. v1.0.1 fixes ----------
 settings_src = next(v for k, v in src.items() if k.endswith("SettingsActivity.java"))
@@ -162,7 +165,8 @@ ok("art assets bundled", all(os.path.exists(os.path.join(ROOT, "assets", "visual
    for f in ("hero_dawn.webp", "habit_garden.webp", "goal_path.webp", "focus_sea.webp")))
 ok("scene manager real", "SceneManager" in open(os.path.join(ROOT, "assets", "visual", "app.js")).read())
 ok("visual engine node test available", os.path.exists(os.path.join(ROOT, "tests", "visual_engine.test.js")))
-ok("DB migrated to v2", "DB_VERSION = 2" in db_src and "onUpgrade" in db_src)
+ok("DB migrated to v3", "DB_VERSION = 3" in db_src and "assistant_messages" in db_src
+   and "onUpgrade" in db_src)
 ok("migration has no destructive SQL", not re.search(r'\b(DROP TABLE|DELETE FROM)\b', db_src))
 ok("visual assets present", all(os.path.exists(os.path.join(ROOT, "assets", "visual", f))
    for f in ("index.html", "style.css", "app.js", "texture.webp")))

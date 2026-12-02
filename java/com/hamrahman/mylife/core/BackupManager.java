@@ -25,7 +25,7 @@ public final class BackupManager {
     public static final int VERSION = 1;
     public static final String[] TABLES = {"projects", "tasks", "habits", "habit_logs", "goals", "goal_steps",
             "notes", "settings", "inbox_items", "daily_plan", "events", "focus_sessions", "energy_logs",
-            "decisions", "finance_tx", "life_domains"};
+            "decisions", "finance_tx", "life_domains", "assistant_messages"};
     private static final String[] SAFE_SETTINGS = {"theme", "auto_lock_minutes", "pin_lock_enabled",
             "ai_enabled", "ai_base_url", "ai_model", "ai_daily_limit"};
 

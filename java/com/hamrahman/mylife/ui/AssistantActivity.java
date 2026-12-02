@@ -2,155 +2,166 @@ package com.hamrahman.mylife.ui;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
-import android.content.Intent;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.hamrahman.mylife.R;
-import com.hamrahman.mylife.core.AiClient;
-import com.hamrahman.mylife.core.ActionParser;
-import com.hamrahman.mylife.core.AiTools;
+import com.hamrahman.mylife.core.AssistantActionRegistry;
+import com.hamrahman.mylife.core.AssistantEngine;
+import com.hamrahman.mylife.core.Db;
+import com.hamrahman.mylife.core.DailyAdvisor;
+import com.hamrahman.mylife.core.Models;
+import com.hamrahman.mylife.core.PersianDate;
 import com.hamrahman.mylife.core.Prefs;
+import com.hamrahman.mylife.domain.usecase.DailyAdviceUseCase;
 
 import java.util.List;
+import java.util.UUID;
 
-/** دستیار هوشمند اختیاری — قبل از هر تغییر، پیشنهاد به مالک نمایش و تأیید میشود. */
+/** دستیار واقعی همراه من — گفتگوی فارسی + Tool Registry امن،Without نیاز به اینترنت. */
 public class AssistantActivity extends BaseActivity {
+    private Db db;
+    private String session;
+    private LinearLayout chat;
+    private ScrollView scroller;
     private EditText input;
-    private TextView status;
-    private CheckBox consent;
-    private CheckBox cbTasks, cbHabits, cbGoals, cbNotes;
-    private String mode = "text";
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!ready()) return;
         Ui.init(this); setTitle("دستیار هوشمند");
+        db = Db.get(this);
+        session = Prefs.get(this, "assistant_session", "");
+        if (session.length() == 0) {
+            session = UUID.randomUUID().toString();
+            Prefs.put(this, "assistant_session", session);
+        }
+
         ScrollView s = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
-        outer.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
+        outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
+                Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_XL));
 
-        LinearLayout modes = new LinearLayout(this); modes.setOrientation(LinearLayout.HORIZONTAL);
-        addMode(modes, R.drawable.ic_notes, "تبدیل متن", "text");
-        addMode(modes, R.drawable.ic_calendar, "برنامهٔ روز", "plan");
-        addMode(modes, R.drawable.ic_tasks, "تقسیم کار", "split");
-        addMode(modes, R.drawable.ic_habits, "تحلیل عادت", "habits");
-        addMode(modes, R.drawable.ic_reports, "توضیح گزارش", "report");
-        outer.addView(modes);
-        input = Ui.edit(this, "درخواست خود را بنویسید…", true);
-        outer.addView(input);
-        consent = new CheckBox(this);
-        consent.setTextColor(Ui.TEXT);
-        consent.setText("موافقم فقط عناوین کار‌ها/عادت‌ها/اهداف (بدون محتوای یادداشت‌های قفلشده) به API ارسال شود");
-        consent.setChecked(false);
-        outer.addView(consent);
-        outer.addView(Ui.caption(this, "انتخاب اطلاعات مجاز برای ارسال:"));
-        cbTasks = dataBox("عناوین کار‌ها", true);
-        cbHabits = dataBox("عناوین عادت‌ها", true);
-        cbGoals = dataBox("عناوین اهداف", true);
-        cbNotes = dataBox("عناوین یادداشت‌های غیرقفلشده", false);
-        Button send = Ui.btn(this, "دریافت پیشنهاد", Ui.ACCENT);
-        send.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { run(); } });
-        outer.addView(send);
-        status = Ui.tv(this, "", 13, Ui.MUTED, false);
-        outer.addView(status);
-        Button settings = Ui.ghostBtn(this, "تنظیمات اتصال API");
-        settings.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(AssistantActivity.this, SettingsActivity.class)); }
-        });
-        outer.addView(settings);
-        TextView note = Ui.tv(this, "توجه: بدون اینترنت یا بدون تنظیم کلید، دستیار غیر‌فعال است و بقیهٔ برنامه عادی کار میکند.", 12, Ui.MUTED, false);
-        outer.addView(note);
-        s.addView(outer);
-        setThemedPage("دستیار هوشمند", "کاملاً اختیاری و تحت کنترل شما", s, null);
-        refreshStatus();
-    }
+        LinearLayout intro = Ui.glass(this);
+        intro.addView(Ui.title(this, "دستیار همراه من"));
+        intro.addView(Ui.caption(this, "برای ذخیره یا تغییر اطلاعات، پیشنهاد پیش از اعمال به شما نشان داده میشود"));
+        outer.addView(intro);
 
-    @Override protected void onResume() { super.onResume(); refreshStatus(); }
+        chat = Ui.column(this);
+        outer.addView(chat);
 
-    private CheckBox dataBox(String label, boolean checked) {
-        CheckBox c = new CheckBox(this);
-        c.setText(label); c.setTextColor(Ui.TEXT); c.setChecked(checked);
-        return c;
-    }
-
-    private void addMode(LinearLayout p, int icon, String label, final String m) {
-        p.addView(Ui.iconButton(this, icon, label, "text".equals(m), new View.OnClickListener() {
-            public void onClick(View v) { mode = m; }
-        }));
-    }
-
-    private void refreshStatus() {
-        String s;
-        if (!Prefs.getBool(this, Prefs.KEY_AI_ENABLED, false)) s = "دستیار غیر‌فعال است.";
-        else if (!AiClient.online(this)) s = "اینترنت در دسترس نیست — بقیهٔ قابلیت‌ها آفلاین کار میکنند.";
-        else if (!AiClient.ready(this)) s = "تنظیمات API ناقص است (کلید / آدرس / مدل).";
-        else s = "دستیار آماده است.";
-        status.setText(s);
-    }
-
-    private void run() {
-        final String text = input.getText().toString().trim();
-        if (text.length() == 0) { Ui.toast(this, "متن خود را وارد کنید"); return; }
-        if (!consent.isChecked()) { Ui.toast(this, "برای ارسال اطلاعات باید موافقت کنید"); return; }
-        if (!Prefs.getBool(this, Prefs.KEY_AI_ENABLED, false)) { Ui.toast(this, "دستیار در تنظیمات غیر‌فعال است"); return; }
-        if (!AiClient.online(this)) { Ui.toast(this, "دستگاه آفلاین است"); return; }
-        if (!AiClient.ready(this)) { Ui.toast(this, "تنظیمات API ناقص است"); return; }
-        status.setText("در حال دریافت پیشنهاد…");
-        final String prompt = buildPrompt(text);
-        new Thread(new Runnable() {
-            public void run() {
-                try {
-                    final String reply = AiClient.chat(AssistantActivity.this, AiTools.SYSTEM, prompt);
-                    final List<ActionParser.Action> actions = AiTools.parse(reply);
-                    runOnUiThread(new Runnable() { public void run() { showPreview(actions); } });
-                } catch (final Exception e) {
-                    runOnUiThread(new Runnable() {
-                        public void run() {
-                            status.setText("خطا: " + (e.getMessage() == null ? "نامشخص" : e.getMessage()));
-                            Ui.toast(AssistantActivity.this, "ارتباط با API ناموفق بود");
-                        }
-                    });
-                }
+        input = Ui.edit(this, "پیام خود را به فارسی بنویسید…", true);
+        Button send = Ui.btn(this, "ارسال", Ui.ACCENT);
+        send.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { send(); } });
+        Button reset = Ui.ghostBtn(this, "گفتگویجدید");
+        reset.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                db.clearAssistantSession(session);
+                chat.removeAllViews();
+                Ui.toast(AssistantActivity.this, "گفتگو پاک شد");
             }
-        }).start();
+        });
+        outer.addView(input); outer.addView(send); outer.addView(reset);
+        s.addView(outer);
+        scroller = s;
+        setThemedPage("دستیار هوشمند", "متصل به قابلیت های واقعی برنامه", s, null);
+        loadHistory();
     }
 
-    private String allowedContext() {
-        return AiTools.context(this, cbTasks.isChecked(), cbHabits.isChecked(),
-                cbGoals.isChecked(), cbNotes.isChecked());
+    private void loadHistory() {
+        chat.removeAllViews();
+        List<String[]> msgs = db.assistantMessages(session, 60);
+        if (msgs.isEmpty()) {
+            bubble("assistant", "سلام! میتوانم کار ثبت کنم، یادداشت ذخیره کنم، عادت ثبت کنم و خلاصهٔ وضعیت بدهم.");
+            return;
+        }
+        for (String[] m : msgs) bubble(m[0], m[1]);
+        scrollBottom();
     }
 
-    private String buildPrompt(String text) {
-        String ctx = allowedContext();
-        if ("plan".equals(mode)) return "Using this context, propose a realistic daily plan:\n" + ctx + "\nUser: " + text;
-        if ("split".equals(mode)) return "Break this into small steps as separate task actions:\n" + text;
-        if ("habits".equals(mode)) return "Analyze these habits and propose at most 3 concrete improvements:\n"
-                + allowedContext() + "\nUser: " + text;
-        if ("report".equals(mode)) return "Explain this progress data briefly and propose next actions:\n" + ctx + "\nUser: " + text;
-        return "Convert the user's text into actions. Only use the context when needed:\n" + ctx + "\nUser: " + text;
+    private void send() {
+        String text = input.getText().toString().trim();
+        if (text.length() == 0) { Ui.toast(this, "پیامی وارد نشد"); return; }
+        input.setText("");
+        bubble("user", text);
+        db.addAssistantMessage(session, "user", text);
+
+        AssistantEngine.Reply reply = AssistantEngine.respond(text, System.currentTimeMillis(), buildContext());
+        bubble("assistant", reply.text);
+        db.addAssistantMessage(session, "assistant", reply.text);
+        scrollBottom();
+
+        if (reply.needsConfirmation()) showProposals(reply);
     }
 
-    private void showPreview(final List<ActionParser.Action> actions) {
-        status.setText("پیشنهاد آماده شد");
-        if (actions.isEmpty()) { Ui.toast(this, "پیشنهادی برای اعمال وجود ندارد"); return; }
-        StringBuilder b = new StringBuilder("پیشنهاد‌ها (هیچ تغییری تا تأیید شما اعمال نمی‌شود):\n\n");
-        for (int i = 0; i < actions.size(); i++) b.append(i + 1).append(". ").append(actions.get(i).display()).append("\n");
-        new AlertDialog.Builder(this).setTitle("تأیید پیشنهاد‌ها")
+    private void showProposals(final AssistantEngine.Reply reply) {
+        StringBuilder b = new StringBuilder("پیشنهادها (تا تأیید شما اعمال نمیشوند):\n\n");
+        for (AssistantEngine.Proposal p : reply.proposals) b.append("• ").append(p.display()).append("\n");
+        new AlertDialog.Builder(this).setTitle("تأیید عملیات")
                 .setMessage(b.toString())
-                .setPositiveButton("اعمال همه", new DialogInterface.OnClickListener() {
+                .setPositiveButton("اعمال", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int i) {
-                        AiTools.apply(AssistantActivity.this, actions);
-                        Ui.toast(AssistantActivity.this, "پیشنهاد‌ها اعمال شد");
-                        status.setText("اعمال شد");
+                        StringBuilder result = new StringBuilder();
+                        for (AssistantEngine.Proposal p : reply.proposals)
+                            result.append(AssistantActionRegistry.apply(AssistantActivity.this, p)).append("\n");
+                        String msg = result.toString().trim();
+                        bubble("assistant", msg);
+                        db.addAssistantMessage(session, "assistant", msg);
+                        scrollBottom();
                     }
                 })
                 .setNegativeButton("لغو", null).show();
+    }
+
+    private AssistantEngine.Context buildContext() {
+        AssistantEngine.Context ctx = new AssistantEngine.Context();
+        ctx.openTasks = db.tasks("archived=0 AND done=0", null, "id").size();
+        ctx.doneTasksToday = db.countCompletedBetween(PersianDate.startOfToday(), System.currentTimeMillis());
+        String key = PersianDate.dateKey(System.currentTimeMillis());
+        List<Models.Habit> habits = db.habits(true);
+        ctx.habitsTotal = habits.size();
+        for (Models.Habit h : habits) if (db.habitStatus(h.id, key) == 1) ctx.habitsDone++;
+        ctx.goals = db.goals(true).size();
+        ctx.notes = db.notes(false, null).size();
+        ctx.inbox = db.inboxNewCount();
+        DailyAdvisor.Suggestion s = new DailyAdviceUseCase(new com.hamrahman.mylife.data.repository.LifeRepository(this))
+                .get(3, 120);
+        ctx.focusSuggestion = s.title + " — " + s.reason;
+        StringBuilder t = new StringBuilder();
+        for (Models.Task task : db.tasks("archived=0 AND done=0", null, "priority DESC").subList(0,
+                Math.min(5, db.tasks("archived=0 AND done=0", null, "priority DESC").size())))
+            t.append("• ").append(task.title).append("\n");
+        ctx.topTitles = t.toString();
+        return ctx;
+    }
+
+    private void bubble(String role, String text) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = Ui.dp(this, Ui.SPACE_S);
+        row.setLayoutParams(lp);
+        boolean user = "user".equals(role);
+        LinearLayout card = user ? Ui.card(this) : Ui.glass(this);
+        if (user) card.setBackgroundColor(Ui.ACCENT_SOFT);
+        TextView label = Ui.caption(this, user ? "شما" : "دستیار");
+        TextView body = Ui.text(this, text, 14, Ui.TEXT, false, Gravity.RIGHT);
+        card.addView(label); card.addView(body);
+        row.addView(card);
+        chat.addView(row);
+    }
+
+    private void scrollBottom() {
+        scroller.post(new Runnable() {
+            public void run() { scroller.fullScroll(View.FOCUS_DOWN); }
+        });
     }
 }

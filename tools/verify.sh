@@ -16,6 +16,8 @@ find tests/jvm/stubs \
   java/com/hamrahman/mylife/core/QuickCaptureParser.java \
   java/com/hamrahman/mylife/core/UiDigits.java \
   java/com/hamrahman/mylife/core/DailyAdvisor.java \
+  java/com/hamrahman/mylife/core/AssistantEngine.java \
+  java/com/hamrahman/mylife/core/AssistantEngine.java \
   tests/jvm/TestRunner.java -name '*.java' > tests/jvm/sources.txt
 javac -encoding UTF-8 -d tests/jvm/out @tests/jvm/sources.txt
 java -cp tests/jvm/out tests.TestRunner
