@@ -1,36 +1,25 @@
-# همراه من 2.4.0
+# همراه من 2.5.0
 
-نسخهٔ 2.4.0 (`versionCode=8`) با همان گواهی امضای 2.3.0 — ارتقا بدون حذف اطلاعات.
+نسخهٔ 2.5.0 (`versionCode=9`)همان گواهی امضای 2.4.0 — ارتقابدون حذف اطلاعات.
 
-## قابلیتهای جدید
+## تغییرات واقعی
 
-- تجزیهگر محلی ثبت سریع فارسی («فردا ساعت ۵ به علی زنگ بزنم» → عنوان، تاریخ شمسی، ساعت، یادآور و تکرار) —بدون اینترنت و بدون AI.
-- پیشنهاد آفلاین «الان چه کاری انجام بدهم؟» بر اساس انرژی، اولویت، موعد و استمرار عادتها همراه دلیل.
-- ناوبری ساده: امروز، برنامه، ثبت سریع (مرکزی)، پیشرفت، بیشتر.
-- لایههای Domain/Data همراه Repository، UseCase و مدلهای خالص قابل تست.
-- خروجی و وارد کردن JSON با پیشنمایش، تأیید و نادیدهگرفتن رکورد تکراری؛ `.hmb` رمزگذاریشده حفظ شد.
-- Design System مرکزی،Reduce Motion و Power Saveدر تمام لایهها، هدف لمس 48dp و توضیح آیکونها.
-- کاهش WebViewها از ۲۰ به ۶ صحنهٔ ارزشمند، بارگذاری Lazy تصاویر و حذف pauseTimers سراسری.
-- GitHub Actions و اسکریپت `tools/verify.sh` برای تست قابل تکرار.
-
-## حفظ محصول
-
-DB v2 و تمام migrationها، PIN/Keystore/بیومتریک، یادآورها، پشتیبان، دستیار AI اختیاری و دادههای کاربر حفظ شدند.
+- استخراج 863 رشتهٔ فارسی و اعمال 15 اصلاح نگارشی و نیمفاصلهٔ مستند در `docs/EDITORIAL_CHANGES.md`.
+- واژهنامهٔ مرکزی `docs/EDITORIAL_GLOSSARY.md`.
+- Design Token مرکزی `core/DesignTokens.java` و سینک خودکار به `assets/visual/tokens.css`; Native و WebView همان رنگها را استفاده میکنند.
+- فونت UI مجاز `Noto Naskh Arabic UI` (SIL OFL 1.1) در Native، WebView و Canvas. Vazirmatn در محیط موجود نبود: **BLOCKED**.
+- مقیاس تایپوگرافی استاندارد: Display/Title/Card/Body/Caption/Label؛ متنهای کوچکتر از 12sp حذف شدند.
+- محاسبهٔ واقعی WCAG: **18 PASS / 0 FAIL** در `docs/CONTRAST.md`.
+- ممیزی تمام 20 Activity در `docs/PAGE_AUDIT.md` و یکدستسازی صفحات.
+- Glassmorphism اصلاح،touch targets 48dp، Reduce Motion و Power Save حفظ شدند.
+- امضا، DB v2، `.hmb`، مجوزها و تمام قابلیتها حفظ شدند.
 
 ## تستها
 
-| تست | نتیجه |
-|---|---|
-| JVM | PASS 72/72 |
-| Migration | PASS 11/11 |
-| JavaScript | PASS 33/33 |
-| Chromium | PASS — 10 صحنه، 360/393/500 |
-| Static/Security | PASS 102/102 |
-| امضای APK | PASS |
-
-نصب و اجرا روی گوشی واقعی: **NOT TESTED**.
+JVM 72/72 · Migration 11/11 · JS 32/32 · Chromium PASS · Static 106/106 · Contrast 18/18.
+نصب/اجرا روی گوشی: **NOT TESTED**.
 
 ## فایل
 
-`hamrahman-mylife-2.4.0.apk`
-SHA-256: `78b7facbe861953ffa1c2a85583dfed4c5269c83c1617bbce8b348dab4246084`
+`hamrahman-mylife-2.5.0.apk`
+SHA-256: `2e25eeb2e9293b3fe9fff847fdb492195b0d1a38b4bf5ef645bc082d61c2dbfe`

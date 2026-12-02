@@ -1,30 +1,30 @@
-# وضعیت تستها — نسخه 2.4.0
-
-تاریخ: ۱۴۰۵/۹/۱۲
+# وضعیت تستها — نسخه 2.5.0
 
 ## PASS
 
 | حوزه | نتیجه | مدرک |
 |---|---|---|
-| JVM (تقویم، رمزنگاری، Planner، HardDay، ثبت سریع، advisor) | **72 PASS / 0 FAIL** | `tools/verify.sh` |
-| مهاجرت دیتابیس ۱→۲ | **11 PASS / 0 FAIL** | `test_migration.py` |
-| JavaScript موتور بصری | **33 PASS / 0 FAIL** | `visual_engine.test.js` |
-| مرورگر Chromium | **PASS** | `browser_report.json` |
-| استاتیک / امنیت / ساختار / نسخه | **102 PASS / 0 FAIL** | `test_static.py` |
-| ساخت APK 2.4.0 (vc8) و امضا | **PASS** | `apksigner verify`، گواهی `ef4f7b81…` |
-| مهاجرت بدون DROP و حفظ `.hmb` | **PASS** | تست مهاجرت + استاتیک |
-| CI قابل تکرار | **PASS** | `.github/workflows/verify.yml`, `tools/verify.sh` |
+| JVM | **72 PASS / 0 FAIL** | `tools/verify.sh` |
+| Migration دیتابیس | **11 PASS / 0 FAIL** | `test_migration.py` |
+| JavaScript | **32 PASS / 0 FAIL** | `visual_engine.test.js` |
+| Chromium | **PASS** | `browser_report.json` — 10 صحنه، 360/393/500 |
+| Static/Security | **106 PASS / 0 FAIL** | `test_static.py` |
+| کنتراست WCAG | **18 PASS / 0 FAIL** | `docs/CONTRAST.md` |
+| ویراستاری فارسی | **863 رشته استخراج، 15 اصلاح** | `docs/PERSIAN_STRINGS.md`, `docs/EDITORIAL_CHANGES.md` |
+| ممیزی صفحات | **20 Activity** | `docs/PAGE_AUDIT.md` |
+| ساخت و امضای APK 2.5.0 (vc9) | **PASS** | `apksigner verify`، گواهی `ef4f7b81…` برابر 2.4.0 |
+| حفظ DB v2 و `.hmb` | **PASS** | تست مهاجرت + استاتیک |
 
 ## NOT TESTED / BLOCKED
 
-- نصب و اجرا روی گوشی/Emulator و Logcat: **NOT TESTED**
+- نصب و اجرا روی گوشی/Emulator، Logcat: **NOT TESTED**
 - Maestro / UI Automator / TalkBack / فونت بزرگ: **BLOCKED**
-- تحویل اعلان، بیومتریک، ضبط صوت، Restore از SAF و اتصال API: **NOT TESTED**
-- Vazirmatn و Gradle/Kotlin/Compose/Room: **BLOCKED** در محیط فعلی (نبود فونت، AGP و kotlinc).
+- Vazirmatn: **BLOCKED** — فونت در محیط موجود نبود؛ Noto Naskh UI معتبر جایگزین شد.
+- اعلان/بیومتریک/ضبط صوت/RestoreSAF و API واقعی: **NOT TESTED**
 
-اسکرینشاتها از مرورگر Chromium واقعیاند، نه از گوشی Android.
+اسکرینشاتها از Chromium واقعیاند، نه از گوشی Android.
 
 ## APK
 
-`artifacts/hamrahman-mylife-2.4.0.apk` — ۱۱٬۴۱۴٬۲۹۰ بایت
-SHA-256: `78b7facbe861953ffa1c2a85583dfed4c5269c83c1617bbce8b348dab4246084`
+`artifacts/hamrahman-mylife-2.5.0.apk`
+SHA-256: `2e25eeb2e9293b3fe9fff847fdb492195b0d1a38b4bf5ef645bc082d61c2dbfe`

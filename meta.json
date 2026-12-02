@@ -1,15 +1,15 @@
 {
   "name": "همراه من",
   "type": "android-native",
-  "description": "سیستم شخصی مدیریت زندگی — آفلاین، امن، RTL، با تجزیهگر فارسی و موتور بصری محلی",
+  "description": "سیستم شخصی مدیریت زندگی — بازطراحی بصری 2.5.0، Design Token مرکزی و ویراستاری فارسی",
   "created": "2026-11-30T13:59:17",
-  "modified": "2026-12-02T14:00:00",
-  "version": "2.4.0",
-  "versionCode": 8,
+  "modified": "2026-12-02T16:00:00",
+  "version": "2.5.0",
+  "versionCode": 9,
   "package": "com.hamrahman.mylife",
   "minSdk": 24,
   "targetSdk": 35,
   "databaseVersion": 2,
-  "font": "Noto Naskh Arabic (SIL OFL 1.1, bundled locally)",
+  "font": "Noto Naskh Arabic UI (SIL OFL 1.1, bundled locally)",
   "build": "framework-only Java (aapt2 → javac → d8 → zipalign-mini → apksigner)"
 }
