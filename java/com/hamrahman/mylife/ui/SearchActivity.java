@@ -24,7 +24,7 @@ public class SearchActivity extends BaseActivity {
             {"دفتر تصمیم", DecisionsActivity.class}, {"گزارش‌ها", ReportsActivity.class},
             {"امور مالی", FinanceActivity.class}, {"یادداشت‌ها", NotesActivity.class},
             {"جستجو", SearchActivity.class}, {"دستیار هوشمند", AssistantActivity.class},
-            {"همه بخشها", MoreActivity.class}, {"تنظیمات و امنیت", SettingsActivity.class}
+            {"همه بخش‌ها", MoreActivity.class}, {"تنظیمات و امنیت", SettingsActivity.class}
     };
     private Db db;
     private LinearLayout results;
@@ -88,7 +88,7 @@ public class SearchActivity extends BaseActivity {
             }
         }
         if (count == 0) results.addView(Ui.emptyState(this, R.drawable.ic_notes,
-                "نتیجهای یافت نشد", "عبارت دیگری امتحان کنید"));
+                "نتیجه‌ای یافت نشد", "عبارت دیگری امتحان کنید"));
     }
 
     private boolean hit(String a, String b, String q) {

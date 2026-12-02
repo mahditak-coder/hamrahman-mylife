@@ -221,7 +221,7 @@ public class MainActivity extends BaseActivity {
         priorityCard.addView(ph);
         priorityCard.addView(Ui.text(this, priority == null
                         ? "کاری ثبت نشده است — میتوانید یک کار جدید اضافه کنید"
-                        : (priority.done ? "انجامشده" : "در انتظار انجام")
+                        : (priority.done ? "انجام‌شده" : "در انتظار انجام")
                         + (priority.dueAt > 0 ? "  ·  " + PersianDate.formatShort(priority.dueAt) : ""),
                 12, Color.argb(225, 230, 240, 255), false, Gravity.RIGHT));
         ImageView art = new ImageView(this);
@@ -271,7 +271,7 @@ public class MainActivity extends BaseActivity {
         row.addView(featureCard(R.drawable.feature_goals, "اهداف", GoalsActivity.class));
         row.addView(featureCard(R.drawable.feature_reports, "گزارش‌ها", ReportsActivity.class));
         panel.addView(row);
-        panel.addView(Ui.caption(this, "سایر امکانات از جستوجو و صفحات داخلی دردسترساند"));
+        panel.addView(Ui.caption(this, "سایر امکانات از جستجو و صفحات داخلی دردسترساند"));
         cards.addView(panel);
 
         for (int i = 0; i < cards.getChildCount(); i++) Ui.animate(cards.getChildAt(i), i * 18);

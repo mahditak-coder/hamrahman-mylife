@@ -138,7 +138,7 @@ public final class BackupManager {
         JSONObject root = new JSONObject(new String(plain, StandardCharsets.UTF_8));
         if (!"hamrahman".equals(root.optString("app"))) throw new Exception("این فایل متعلق به همراه من نیست");
         if (!"hamrahman-backup-data".equals(root.optString("format"))) throw new Exception("قالب فایل ناشناخته است");
-        if (root.optInt("v") != VERSION) throw new Exception("نسخهٔ پشتیبان پشتیبانی نمیشود");
+        if (root.optInt("v") != VERSION) throw new Exception("نسخهٔ پشتیبان پشتیبانی نمی‌شود");
         JSONObject tables = root.getJSONObject("tables");
         int present = 0;
         for (String t : TABLES) if (tables.has(t)) present++;

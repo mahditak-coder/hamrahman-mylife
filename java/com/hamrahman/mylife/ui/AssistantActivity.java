@@ -140,7 +140,7 @@ public class AssistantActivity extends BaseActivity {
     private void showPreview(final List<ActionParser.Action> actions) {
         status.setText("پیشنهاد آماده شد");
         if (actions.isEmpty()) { Ui.toast(this, "پیشنهادی برای اعمال وجود ندارد"); return; }
-        StringBuilder b = new StringBuilder("پیشنهاد‌ها (هیچ تغییری تا تأیید شما اعمال نمیشود):\n\n");
+        StringBuilder b = new StringBuilder("پیشنهاد‌ها (هیچ تغییری تا تأیید شما اعمال نمی‌شود):\n\n");
         for (int i = 0; i < actions.size(); i++) b.append(i + 1).append(". ").append(actions.get(i).display()).append("\n");
         new AlertDialog.Builder(this).setTitle("تأیید پیشنهاد‌ها")
                 .setMessage(b.toString())

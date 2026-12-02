@@ -13,7 +13,7 @@ public class MoreActivity extends BaseActivity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!ready()) return;
-        Ui.init(this); setTitle("همهٔ بخشها");
+        Ui.init(this); setTitle("همهٔ بخش‌ها");
         ScrollView s = Ui.scroll(this);
         LinearLayout outer = Ui.column(this);
         outer.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
@@ -46,7 +46,7 @@ public class MoreActivity extends BaseActivity {
         rowHolder(outer, "تنظیمات و امنیت", R.drawable.ic_settings, SettingsActivity.class);
 
         s.addView(outer);
-        setThemedPage("همهٔ بخشها", "همیشه میدانید کجا بروید", s, null);
+        setThemedPage("همهٔ بخش‌ها", "همیشه میدانید کجا بروید", s, null);
     }
 
     private void group(LinearLayout host, String title) {

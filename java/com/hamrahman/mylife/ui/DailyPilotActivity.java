@@ -132,7 +132,7 @@ public class DailyPilotActivity extends BaseActivity {
         for (Planner.Slot s : r.slots)
             b.append(Planner.clock(s.startMin)).append(" — ").append(s.title)
                     .append(" (").append(s.durationMin).append(" دق)").append(s.overdue ? " · عقب افتاده" : "").append("\n");
-        b.append("\nپیشنهاد است؛ تا تأیید شما هیچ تغییری اعمال نمیشود.");
+        b.append("\nپیشنهاد است؛ تا تأیید شما هیچ تغییری اعمال نمی‌شود.");
         final Planner.Result finalResult = r;
         new AlertDialog.Builder(this).setTitle("پیشنهاد برنامهٔ امروز").setMessage(b.toString())
                 .setNeutralButton("کوچکتر کردن", new DialogInterface.OnClickListener() {

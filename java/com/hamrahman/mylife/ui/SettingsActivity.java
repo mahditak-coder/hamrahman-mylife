@@ -170,7 +170,7 @@ public class SettingsActivity extends BaseActivity {
             });
             c.addView(cb);
         }
-        c.addView(Ui.caption(this, "موتور بصری محلی است؛ کدی از اینترنت بارگذاری نمیشود."));
+        c.addView(Ui.caption(this, "موتور بصری محلی است؛ کدی از اینترنت بارگذاری نمی‌شود."));
         return c;
     }
 
@@ -292,7 +292,7 @@ public class SettingsActivity extends BaseActivity {
             Ui.toast(SettingsActivity.this, "ذخیره شد");
         } });
         c.addView(save);
-        c.addView(Ui.tv(this, "کلید در Android Keystore رمزگذاری میشود و در پشتیبان ذخیره نمیشود.", 12, Ui.MUTED, false));
+        c.addView(Ui.tv(this, "کلید در Android Keystore رمزگذاری میشود و در پشتیبان ذخیره نمی‌شود.", 12, Ui.MUTED, false));
         return c;
     }
 
@@ -344,7 +344,7 @@ public class SettingsActivity extends BaseActivity {
         final EditText e = Ui.edit(this, "رمز پشتیبان (حداقل ۶ کاراکتر)", false);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         new AlertDialog.Builder(this).setTitle(isExport ? "رمز پشتیبان" : "رمز بازیابی")
-                .setMessage("این رمز فقط شما میدانید و در فایل ذخیره نمیشود. بدون آن بازیابی ممکن نیست.")
+                .setMessage("این رمز فقط شما میدانید و در فایل ذخیره نمی‌شود. بدون آن بازیابی ممکن نیست.")
                 .setView(e)
                 .setPositiveButton("ادامه", new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int i) {

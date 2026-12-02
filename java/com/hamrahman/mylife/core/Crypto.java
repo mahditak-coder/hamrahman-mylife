@@ -174,7 +174,7 @@ public final class Crypto {
             dis.readFully(magic);
             if (!Arrays.equals(magic, MAGIC)) throw new GeneralSecurityException("فایل پشتیبان معتبر نیست");
             int version = dis.readInt();
-            if (version < 1 || version > BACKUP_VERSION) throw new GeneralSecurityException("نسخهٔ پشتیبان پشتیبانی نمیشود");
+            if (version < 1 || version > BACKUP_VERSION) throw new GeneralSecurityException("نسخهٔ پشتیبان پشتیبانی نمی‌شود");
             int hlen = dis.readInt();
             if (hlen < 10 || hlen > 65536) throw new GeneralSecurityException("سرصفحه خراب است");
             byte[] hb = new byte[hlen]; dis.readFully(hb);

@@ -57,7 +57,7 @@ public class EnergyActivity extends BaseActivity {
             Ui.toast(EnergyActivity.this, "ثبت شد"); render();
         } });
         c.addView(save);
-        c.addView(Ui.caption(this, "این اطلاعات فقط برای شماست و هیچ قضاوت یا تشخیصی ارائه نمیشود."));
+        c.addView(Ui.caption(this, "این اطلاعات فقط برای شماست و هیچ قضاوت یا تشخیصی ارائه نمی‌شود."));
         outer.addView(c);
         list = Ui.column(this);
         outer.addView(list);

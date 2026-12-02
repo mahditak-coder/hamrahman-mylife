@@ -57,7 +57,7 @@ public final class DailyAdvisor {
         }
         for (Models.Task t : tasks) {
             if (t.done || t.archived || t.dueAt <= 0 || t.dueAt > System.currentTimeMillis()) continue;
-            fill(s, "task", t.id, t.title, "کار عقبافتاده را امروز جبران کنید", Math.min(30, availableMinutes));
+            fill(s, "task", t.id, t.title, "کار عقب‌افتاده را امروز جبران کنید", Math.min(30, availableMinutes));
             return s;
         }
         for (HabitState h : habits) {
