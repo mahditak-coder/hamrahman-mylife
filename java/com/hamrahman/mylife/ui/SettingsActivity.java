@@ -414,7 +414,7 @@ public class SettingsActivity extends BaseActivity {
     private View info() {
         LinearLayout c = Ui.card(this);
         c.addView(Ui.tv(this, "همراه من", 17, Ui.TEXT, true));
-        c.addView(Ui.tv(this, "دستیار شخصی آفلاین — نسخه ۲.۵.۰", 13, Ui.MUTED, false));
+        c.addView(Ui.tv(this, "دستیار شخصی آفلاین — نسخه ۲.۶.۰", 13, Ui.MUTED, false));
         c.addView(Ui.tv(this, "تمام اطلاعات در فضای خصوصی همین دستگاه نگهداری میشود.", 12, Ui.MUTED, false));
         c.addView(Ui.tv(this, "هیچ حساب کاربری، سرور اجباری یا ارسال خودکار داده وجود ندارد.", 12, Ui.MUTED, false));
         return c;

@@ -1,10 +1,10 @@
-# وضعیت تستها — نسخه 2.5.0
+# وضعیت تستها — نسخه 2.6.0
 
 ## PASS
 
 | حوزه | نتیجه | مدرک |
 |---|---|---|
-| JVM | **72 PASS / 0 FAIL** | `tools/verify.sh` |
+| JVM | **80 PASS / 0 FAIL** | `tools/verify.sh` |
 | Migration دیتابیس | **11 PASS / 0 FAIL** | `test_migration.py` |
 | JavaScript | **32 PASS / 0 FAIL** | `visual_engine.test.js` |
 | Chromium | **PASS** | `browser_report.json` — 10 صحنه، 360/393/500 |
@@ -26,5 +26,5 @@
 
 ## APK
 
-`artifacts/hamrahman-mylife-2.5.0.apk`
-SHA-256: `2e25eeb2e9293b3fe9fff847fdb492195b0d1a38b4bf5ef645bc082d61c2dbfe`
+`artifacts/hamrahman-mylife-2.6.0.apk`
+SHA-256: `9baf2eed51ff9cd931f90c7f1db53eba88aeeae56bce194f8baa978568371a14`
