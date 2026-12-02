@@ -33,6 +33,8 @@ aapt2 compile --dir res -A assets → javac (android.jar API 35) → d8 (minSdk 
 ```bash
 bash scripts/build-apk.sh          # artifacts/hamrahman-mylife-2.4.0.apk
 bash tools/verify.sh               # JVM + migration + JS + static
+
+> GitHub Actions بهصورت `ci/verify.yml.example` ذخیره شده است؛ PAT فعلی مجوز `workflow` ندارد، بنابراین فعالسازی آن نیازمند اعطای scope مربوطه است.
 java -cp tests/jvm/out tests.TestRunner
 python3 tests/test_migration.py
 node tests/visual_engine.test.js
