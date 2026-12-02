@@ -133,6 +133,15 @@ ok("search includes app destinations", "DESTINATIONS" in next(v for k, v in src.
 ok("more screen grouped", "زندگی روزمره" in next(v for k, v in src.items() if k.endswith("MoreActivity.java")))
 ok("accessibility descriptions", "setContentDescription" in ui_src_fix
    and "setContentDescription" in next(v for k, v in src.items() if k.endswith("LinearProgress.java")))
+ok("quick capture parser exists", "QuickCaptureParser" in main_src_fix and
+   any(k.endswith("QuickCaptureParser.java") for k in src))
+ok("navigation has centered quick add", "addQuickAdd(nav)" in main_src_fix and
+   "ثبت سریع" in main_src_fix)
+ok("offline daily advisor connected", "adviceUseCase" in main_src_fix and
+   any(k.endswith("DailyAdvisor.java") for k in src))
+ok("repository layer added", any(k.endswith("LifeRepository.java") for k in src))
+ok("no new destructive migration", not re.search(r'DROP TABLE|DROP COLUMN',
+   next(v for k, v in src.items() if k.endswith("Db.java"))))
 ok("local Persian font bundled", all(os.path.exists(os.path.join(ROOT, "assets", "fonts", f))
    for f in ("NotoNaskhArabic-Regular.ttf", "NotoNaskhArabic-Bold.ttf", "NOTICE.md")))
 ui_src_early = next(v for k, v in src.items() if k.endswith("ui/Ui.java"))

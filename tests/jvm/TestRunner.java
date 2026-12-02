@@ -4,7 +4,9 @@ import com.hamrahman.mylife.core.ActionParser;
 import com.hamrahman.mylife.core.Crypto;
 import com.hamrahman.mylife.core.HardDay;
 import com.hamrahman.mylife.core.Models;
+import com.hamrahman.mylife.core.DailyAdvisor;
 import com.hamrahman.mylife.core.PersianDate;
+import com.hamrahman.mylife.core.QuickCaptureParser;
 import com.hamrahman.mylife.core.Planner;
 import com.hamrahman.mylife.core.SettingsGuard;
 
@@ -36,6 +38,8 @@ public final class TestRunner {
         settingsGuards();
         planner();
         hardDay();
+        quickCapture();
+        advisor();
         System.out.println("\nJVM TESTS: PASS=" + pass + " FAIL=" + fail);
         if (fail > 0) System.exit(1);
     }
@@ -104,6 +108,52 @@ public final class TestRunner {
         try { Crypto.decryptBackup(java.util.Arrays.copyOf(blob, 30), correct); }
         catch (Exception e) { truncatedRejected = true; }
         ok("Truncated backup rejected", truncatedRejected);
+    }
+
+    private static void quickCapture() {
+        long now = System.currentTimeMillis();
+        QuickCaptureParser.Result call = QuickCaptureParser.parse("فردا ساعت ۵ به علی زنگ بزنم", now);
+        ok("quick capture title (" + call.title + ")", call.title.contains("زنگ زدن به علی"));
+        ok("quick capture date", call.hasDate && call.hasTime);
+        Calendar c = Calendar.getInstance(); c.setTimeInMillis(call.dueAt);
+        eq("quick capture hour", c.get(Calendar.HOUR_OF_DAY), 17);
+        eq("quick capture reminder", call.reminderMinutes, 15);
+        eq("quick capture confidence", call.confidence >= 80, true);
+
+        QuickCaptureParser.Result shop = QuickCaptureParser.parse("امروز ساعت ۸ خرید کنم", now);
+        eq("quick capture shop title", shop.title, "خرید");
+        c.setTimeInMillis(shop.dueAt);
+        eq("quick capture shop hour", c.get(Calendar.HOUR_OF_DAY), 8);
+
+        QuickCaptureParser.Result doctor = QuickCaptureParser.parse("شنبه به دکتر زنگ بزنم", now);
+        ok("quick capture weekday", doctor.hasDate && !doctor.hasTime);
+        c.setTimeInMillis(doctor.dueAt);
+        eq("quick capture saturday", c.get(Calendar.DAY_OF_WEEK), Calendar.SATURDAY);
+
+        QuickCaptureParser.Result daily = QuickCaptureParser.parse("هر روز ساعت ۷ ورزش کنم", now);
+        eq("quick capture repeat", daily.repeatRule, "daily");
+        c.setTimeInMillis(daily.dueAt);
+        eq("quick capture daily hour", c.get(Calendar.HOUR_OF_DAY), 7);
+
+        QuickCaptureParser.Result report = QuickCaptureParser.parse("فردا گزارش کار را تمام کنم", now);
+        eq("quick capture report title", report.title, "تمام کردن گزارش کار");
+        ok("quick capture ambiguity noted", report.notes.contains("ساعت مشخص"));
+    }
+
+    private static void advisor() {
+        List<Models.Task> tasks = new ArrayList<Models.Task>();
+        Models.Task urgent = new Models.Task(); urgent.id = 1; urgent.title = "گزارش فوری";
+        urgent.priority = 3; urgent.estimatedMin = 40; tasks.add(urgent);
+        List<DailyAdvisor.HabitState> habits = new ArrayList<DailyAdvisor.HabitState>();
+        habits.add(new DailyAdvisor.HabitState(2, "خواندن", false, 6));
+        DailyAdvisor.Suggestion s = DailyAdvisor.suggest(4, 120, tasks, habits);
+        eq("advisor picks urgent", s.kind, "task");
+        eq("advisor reason", s.reason.contains("فوری"), true);
+        DailyAdvisor.Suggestion low = DailyAdvisor.suggest(1, 60, tasks, habits);
+        eq("advisor low energy picks habit", low.kind, "habit");
+        DailyAdvisor.Suggestion none = DailyAdvisor.suggest(4, 60,
+                new ArrayList<Models.Task>(), new ArrayList<DailyAdvisor.HabitState>());
+        eq("advisor empty state", none.kind, "break");
     }
 
     private static void hardDay() {

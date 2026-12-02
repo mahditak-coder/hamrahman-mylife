@@ -2,6 +2,7 @@ package com.hamrahman.mylife.ui;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
@@ -10,6 +11,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -18,12 +20,18 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.hamrahman.mylife.R;
+import com.hamrahman.mylife.core.DailyAdvisor;
 import com.hamrahman.mylife.core.Db;
+import com.hamrahman.mylife.core.QuickCaptureParser;
 import com.hamrahman.mylife.core.Models;
 import com.hamrahman.mylife.core.Permissions;
 import com.hamrahman.mylife.core.PersianDate;
 import com.hamrahman.mylife.core.Prefs;
 import com.hamrahman.mylife.core.Stats;
+import com.hamrahman.mylife.core.UiDigits;
+import com.hamrahman.mylife.data.repository.LifeRepository;
+import com.hamrahman.mylife.domain.usecase.CaptureUseCase;
+import com.hamrahman.mylife.domain.usecase.DailyAdviceUseCase;
 
 import java.util.Calendar;
 import java.util.List;
@@ -35,6 +43,9 @@ public class MainActivity extends BaseActivity {
     private Db db;
     private VisualView visual;
     private boolean rendered = false;
+    private LifeRepository repo;
+    private CaptureUseCase captureUseCase;
+    private DailyAdviceUseCase adviceUseCase;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -43,6 +54,9 @@ public class MainActivity extends BaseActivity {
         setTitle("همراه من");
         Permissions.requestNotifications(this);
         db = Db.get(this);
+        repo = new LifeRepository(this);
+        captureUseCase = new CaptureUseCase(repo);
+        adviceUseCase = new DailyAdviceUseCase(repo);
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Ui.BG);
@@ -107,12 +121,32 @@ public class MainActivity extends BaseActivity {
                 Ui.dp(this, Ui.SPACE_S), Ui.dp(this, Ui.SPACE_S));
         nav.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 68)));
-        addNav(nav, "خانه", R.drawable.ic_home, true, null);
-        addNav(nav, "کارها", R.drawable.ic_tasks, false, TasksActivity.class);
-        addNav(nav, "صندوق", R.drawable.ic_notes, false, InboxActivity.class);
-        addNav(nav, "تمرکز", R.drawable.ic_assistant, false, FocusRoomActivity.class);
+        addNav(nav, "امروز", R.drawable.ic_home, true, null);
+        addNav(nav, "برنامه", R.drawable.ic_calendar, false, DailyPilotActivity.class);
+        addQuickAdd(nav);
+        addNav(nav, "پیشرفت", R.drawable.ic_reports, false, ReportsActivity.class);
         addNav(nav, "بیشتر", R.drawable.ic_forward, false, MoreActivity.class);
         return nav;
+    }
+
+    private void addQuickAdd(LinearLayout nav) {
+        LinearLayout item = new LinearLayout(this);
+        item.setOrientation(LinearLayout.VERTICAL);
+        item.setGravity(Gravity.CENTER);
+        item.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.MATCH_PARENT, 1.25f));
+        ImageView plus = Ui.iconView(this, R.drawable.ic_add, Color.WHITE, 26);
+        plus.setBackground(Ui.shape(Ui.ACCENT, 20, this));
+        plus.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        plus.setContentDescription("ثبت سریع");
+        plus.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                quickAddTask(new Runnable() { public void run() { rendered = false; render(); } });
+            }
+        });
+        item.addView(plus);
+        item.addView(Ui.text(this, "ثبت سریع", 10.5f, Color.WHITE, true, Gravity.CENTER));
+        nav.addView(item);
     }
 
     private void addNav(LinearLayout nav, String label, int icon, boolean active, final Class<?> cls) {
@@ -195,6 +229,9 @@ public class MainActivity extends BaseActivity {
         });
         cards.addView(priorityCard);
 
+        // پیشنهاد آفلاین «الان چه کاری انجام بدهم؟»
+        addAdviceCard(refresh);
+
         // سه کارت وضعیت روز
         LinearLayout stats = Ui.row(this);
         stats.addView(statusCard(R.drawable.ic_heart, Color.parseColor("#FF7A8A"), "حال من", moodPercent(), refresh));
@@ -243,6 +280,29 @@ public class MainActivity extends BaseActivity {
         List<Models.Task> today = db.todayTasks();
         for (Models.Task t : today) if (!t.done && t.priority >= 2) return t;
         return today.isEmpty() ? null : today.get(0);
+    }
+
+    private void addAdviceCard(final Runnable refresh) {
+        Models.EnergyLog e = db.energy(PersianDate.dateKey(System.currentTimeMillis()));
+        final DailyAdvisor.Suggestion s = adviceUseCase.get(e == null ? 3 : e.energy, 120);
+        LinearLayout c = Ui.glass(this);
+        c.addView(Ui.text(this, "پیشنهاد آفلاین", 15, Color.WHITE, true, Gravity.RIGHT));
+        c.addView(Ui.text(this, s.title, 14, Color.WHITE, true, Gravity.RIGHT));
+        c.addView(Ui.caption(this, s.reason + " · حدود " + Ui.PersianDateDigits(s.minutes + " دقیقه")));
+        Button apply = Ui.ghostBtn(this, "انجام / شروع");
+        apply.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                if ("break".equals(s.kind)) startActivity(new Intent(MainActivity.this, FocusRoomActivity.class));
+                else {
+                    adviceUseCase.accept(s);
+                    com.hamrahman.mylife.core.ReminderScheduler.reschedule(MainActivity.this);
+                    Ui.toast(MainActivity.this, "ثبت شد");
+                    refresh.run();
+                }
+            }
+        });
+        c.addView(apply);
+        cards.addView(c);
     }
 
     private View statusCard(int icon, int color, String label, int value, final Runnable refresh) {
@@ -314,22 +374,50 @@ public class MainActivity extends BaseActivity {
         LinearLayout box = Ui.column(this);
         box.setPadding(Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_M),
                 Ui.dp(this, Ui.SPACE_L), Ui.dp(this, Ui.SPACE_L));
-        final EditText title = Ui.edit(this, "عنوان کار یا فکر", false);
-        final EditText notes = Ui.edit(this, "توضیح (اختیاری)", true);
-        box.addView(title); box.addView(notes);
+        final EditText phrase = Ui.edit(this, "مثلاً: فردا ساعت ۵ به علی زنگ بزنم", false);
+        final TextView preview = Ui.caption(this, "پیشنهاد پس از نوشتن نمایش داده میشود");
+        final EditText title = Ui.edit(this, "عنوان قابل ویرایش", false);
+        final CheckBox remind = new CheckBox(this);
+        remind.setText("یادآوری ۱۵ دقیقه قبل"); remind.setTextColor(Ui.TEXT);
+        final QuickCaptureParser.Result[] parsed = {new QuickCaptureParser.Result()};
         final Calendar cal = Calendar.getInstance();
-        Button date = Ui.ghostBtn(this, "تاریخ: " + PersianDate.formatShort(cal.getTimeInMillis()));
-        date.setOnClickListener(new View.OnClickListener() {
+        cal.setTimeInMillis(System.currentTimeMillis() + 3600000L);
+        final Button[] date = new Button[1];
+
+        phrase.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+                parsed[0] = captureUseCase.preview(s.toString());
+                preview.setText(parsed[0].display()
+                        + (parsed[0].notes.length() > 0 ? "\n" + parsed[0].notes : ""));
+                if (parsed[0].title.length() > 0) title.setText(parsed[0].title);
+                remind.setChecked(parsed[0].reminderMinutes > 0);
+                if (parsed[0].hasDate || parsed[0].hasTime) cal.setTimeInMillis(parsed[0].dueAt);
+                date[0].setText("تاریخ و ساعت: " + PersianDate.formatShort(cal.getTimeInMillis())
+                        + " " + UiDigits.time(cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE)));
+            }
+            public void afterTextChanged(android.text.Editable s) {}
+        });
+        box.addView(phrase); box.addView(preview); box.addView(title);
+        date[0] = Ui.ghostBtn(this, "تاریخ و ساعت: " + PersianDate.formatShort(cal.getTimeInMillis()));
+        date[0].setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) {
                 new DatePickerDialog(MainActivity.this, new DatePickerDialog.OnDateSetListener() {
                     public void onDateSet(android.widget.DatePicker p, int y, int m, int d) {
                         cal.set(y, m, d);
-                        date.setText("تاریخ: " + PersianDate.formatShort(cal.getTimeInMillis()));
+                        new TimePickerDialog(MainActivity.this,
+                                new TimePickerDialog.OnTimeSetListener() {
+                                    public void onTimeSet(android.widget.TimePicker p, int h, int mi) {
+                                        cal.set(Calendar.HOUR_OF_DAY, h); cal.set(Calendar.MINUTE, mi);
+                                        date[0].setText("تاریخ و ساعت: " + PersianDate.formatShort(cal.getTimeInMillis())
+                                                + " " + UiDigits.time(h, mi));
+                                    }
+                                }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), true).show();
                     }
                 }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show();
             }
         });
-        box.addView(date);
+        box.addView(date[0]); box.addView(remind);
         AlertDialog d = new AlertDialog.Builder(this).setTitle("ثبت سریع").setView(box)
                 .setPositiveButton("ذخیره", null).setNegativeButton("لغو", null).create();
         d.setOnShowListener(new android.content.DialogInterface.OnShowListener() {
@@ -339,15 +427,12 @@ public class MainActivity extends BaseActivity {
                             public void onClick(View v) {
                                 String s = title.getText().toString().trim();
                                 if (s.length() == 0) { Ui.toast(MainActivity.this, "عنوان لازم است"); return; }
-                                Models.Task t = new Models.Task();
-                                t.title = s; t.notes = notes.getText().toString();
-                                cal.set(Calendar.HOUR_OF_DAY, 9); cal.set(Calendar.MINUTE, 0);
-                                // جلوگیری از ساخت کار با سررسید گذشته بعد از ساعت ۹ صبح
                                 if (cal.getTimeInMillis() <= System.currentTimeMillis())
                                     cal.setTimeInMillis(System.currentTimeMillis() + 3600000L);
-                                t.dueAt = cal.getTimeInMillis(); t.priority = 1;
-                                db.addTask(t);
+                                captureUseCase.save(parsed[0], s, cal.getTimeInMillis(),
+                                        remind.isChecked() ? 15 : 0);
                                 com.hamrahman.mylife.core.ReminderScheduler.reschedule(MainActivity.this);
+                                Ui.toast(MainActivity.this, "ذخیره شد");
                                 d.dismiss(); refresh.run();
                             }
                         });
