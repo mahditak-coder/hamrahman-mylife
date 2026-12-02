@@ -129,13 +129,14 @@ ok("quick add prevents past due", "System.currentTimeMillis() + 3600000L" in mai
 ok("unset mood shown as empty", 'unset ? "—"' in main_src_fix)
 ok("profile has real action", "نمایه و تنظیمات" in main_src_fix)
 ok("search includes app destinations", "DESTINATIONS" in next(v for k, v in src.items() if k.endswith("SearchActivity.java")))
-ok("more screen grouped", "زندگی روزمره" in next(v for k, v in src.items() if k.endswith("MoreActivity.java")))
+ok("feature hub grouped", "زمان و برنامه" in next(v for k, v in src.items() if k.endswith("MoreActivity.java")))
+ok("feature hub searchable", "جستجو در امکانات" in next(v for k, v in src.items() if k.endswith("MoreActivity.java")))
 ok("accessibility descriptions", "setContentDescription" in ui_src_fix
    and "setContentDescription" in next(v for k, v in src.items() if k.endswith("LinearProgress.java")))
 ok("quick capture parser exists", "QuickCaptureParser" in main_src_fix and
    any(k.endswith("QuickCaptureParser.java") for k in src))
-ok("navigation has centered quick add", "addQuickAdd(nav)" in main_src_fix and
-   "ثبت سریع" in main_src_fix)
+ok("navigation has four destinations", "addAssistantNav(nav)" in main_src_fix and
+   "فضای من" in main_src_fix and "امکانات" in main_src_fix)
 ok("offline daily advisor connected", "adviceUseCase" in main_src_fix and
    any(k.endswith("DailyAdvisor.java") for k in src))
 ok("repository layer added", any(k.endswith("LifeRepository.java") for k in src))
@@ -200,9 +201,9 @@ ok("design tokens present", "SPACE_XS" in ui_src and "SPACE_XL" in ui_src)
 ok("icon components", "iconView" in ui_src and "actionButton" in ui_src)
 ok("empty states designed", "emptyState" in ui_src)
 main_src = next(v for k, v in src.items() if k.endswith("ui/MainActivity.java"))
-ok("dashboard redesigned", "R.drawable.hero_mountain" in main_src and "Ui.glass" in main_src
+ok("dashboard redesigned", '"calm"' in main_src and "Ui.glass" in main_src
    and "R.drawable.feature_daily" in main_src and "امکانات اصلی" in main_src
-   and "R.drawable.ic_home" in main_src)
+   and "دستیار همراه من" in main_src)
 ok("all main screens use themed page", all(
     "setThemedPage(" in v for k, v in src.items()
     if k.endswith(("TasksActivity.java", "HabitsActivity.java", "GoalsActivity.java",

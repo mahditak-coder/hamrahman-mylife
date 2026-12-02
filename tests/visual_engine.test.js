@@ -56,7 +56,7 @@ function ok(name, cond) {
 
 ok('bridge data reaches scene', V.Bridge.data.progress === 42);
 ok('scene manager selected dashboard', V.SceneManager.current === 'dashboard');
-const requiredScenes = ['hero', 'dashboard', 'inbox', 'daily', 'habits', 'goals', 'focus',
+const requiredScenes = ['calm', 'hero', 'dashboard', 'inbox', 'daily', 'habits', 'goals', 'focus',
   'energy', 'decisions', 'finance', 'review', 'map', 'settings', 'tasks', 'notes',
   'calendar', 'assistant', 'search'];
 ok('all required scenes registered', requiredScenes.every(s => !!V.Scenes[s]));
@@ -83,7 +83,7 @@ global.window.HamrahBridge.reducedMotion = () => true;
 V.MotionController.refresh();
 ok('reduced motion stops animation loop', V.MotionController.enabled === false);
 ok('only animated scenes enter RAF loop',
-  V.SceneManager.animatedScenes.length === 3 &&
+  V.SceneManager.animatedScenes.length === 4 &&
   V.SceneManager.animatedScenes.indexOf('habits') === -1);
 const beforeStatic = global.rafCalls;
 V.MotionController.start(function () {}, false);

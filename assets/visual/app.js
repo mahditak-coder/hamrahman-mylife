@@ -151,6 +151,10 @@
 
   /* Scenes: تصویر هنری اصل است؛ Canvas فقط نور، مه و حرکت طبیعی را تکمیل میکند. */
   var Scenes = {
+    calm: function (t) {
+      var r = CanvasRenderer;
+      r.base(null); r.mist(t, 2);
+    },
     hero: function (t) {
       var r = CanvasRenderer;
       r.base(null); r.mist(t, 3);
@@ -294,12 +298,12 @@
 
   var SceneManager = {
     current: 'dashboard',
-    animatedScenes: ['hero', 'dashboard', 'focus'],
+    animatedScenes: ['calm', 'hero', 'dashboard', 'focus'],
     set: function (name) { if (Scenes[name]) this.current = name; },
     isAnimated: function () { return this.animatedScenes.indexOf(this.current) >= 0; },
     imageNames: function () {
       var map = {
-        hero: ['hero_dawn.webp'], dashboard: ['hero_dawn.webp'],
+        calm: [], hero: ['hero_dawn.webp'], dashboard: ['hero_dawn.webp'],
         inbox: ['inbox_clean.webp'], daily: ['daily_timeline.webp'],
         habits: ['habit_garden.webp'], goals: ['goal_path.webp'],
         focus: ['focus_sea.webp'], energy: ['energy_calm.webp'],

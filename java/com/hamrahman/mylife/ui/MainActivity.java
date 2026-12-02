@@ -60,25 +60,11 @@ public class MainActivity extends BaseActivity {
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Ui.BG);
-        ImageView bg = new ImageView(this);
-        bg.setImageResource(R.drawable.hero_mountain);
-        bg.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        root.addView(bg, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        visual = new VisualView(this, "hero", 220);
+        visual = new VisualView(this, "calm", 150);
         FrameLayout.LayoutParams vp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 220));
         vp.gravity = Gravity.TOP;
         root.addView(visual, vp);
-
-        View scrim = new View(this);
-        scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.argb(40, 8, 20, 40),
-                        Color.argb(90, 8, 20, 40),
-                        Ui.isDark() ? Color.argb(210, 10, 20, 40) : Color.argb(150, 15, 30, 55)}));
-        root.addView(scrim, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         ScrollView scroll = Ui.scroll(this);
         scroll.setBackgroundColor(Color.TRANSPARENT);
@@ -98,7 +84,7 @@ public class MainActivity extends BaseActivity {
     @Override protected void onResume() {
         super.onResume();
         if (visual != null) visual.resume();
-        if (visual != null) visual.refresh("hero");
+        if (visual != null) visual.refresh("calm");
         // بازگشت از صفحات دیگر نباید کل کارتها و انیمیشنها را دوباره بسازد.
         if (cards != null && !rendered) render();
     }
@@ -121,31 +107,28 @@ public class MainActivity extends BaseActivity {
                 Ui.dp(this, Ui.SPACE_S), Ui.dp(this, Ui.SPACE_S));
         nav.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 68)));
-        addNav(nav, "امروز", R.drawable.ic_home, true, null);
-        addNav(nav, "برنامه", R.drawable.ic_calendar, false, DailyPilotActivity.class);
-        addQuickAdd(nav);
-        addNav(nav, "پیشرفت", R.drawable.ic_reports, false, ReportsActivity.class);
-        addNav(nav, "بیشتر", R.drawable.ic_forward, false, MoreActivity.class);
+        addNav(nav, "خانه", R.drawable.ic_home, true, null);
+        addNav(nav, "امکانات", R.drawable.ic_forward, false, MoreActivity.class);
+        addAssistantNav(nav);
+        addNav(nav, "فضای من", R.drawable.ic_user, false, SpaceActivity.class);
         return nav;
     }
 
-    private void addQuickAdd(LinearLayout nav) {
+    private void addAssistantNav(LinearLayout nav) {
         LinearLayout item = new LinearLayout(this);
         item.setOrientation(LinearLayout.VERTICAL);
         item.setGravity(Gravity.CENTER);
         item.setLayoutParams(new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.MATCH_PARENT, 1.25f));
-        ImageView plus = Ui.iconView(this, R.drawable.ic_add, Color.WHITE, 26);
-        plus.setBackground(Ui.shape(Ui.ACCENT, 20, this));
-        plus.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-        plus.setContentDescription("ثبت سریع");
-        plus.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) {
-                quickAddTask(new Runnable() { public void run() { rendered = false; render(); } });
-            }
+        ImageView icon = Ui.iconView(this, R.drawable.ic_assistant, Color.WHITE, 24);
+        icon.setBackground(Ui.shape(Ui.ACCENT, 20, this));
+        icon.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        icon.setContentDescription("دستیار هوشمند");
+        icon.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, AssistantActivity.class)); }
         });
-        item.addView(plus);
-        item.addView(Ui.text(this, "ثبت سریع", 12f, Color.WHITE, true, Gravity.CENTER));
+        item.addView(icon);
+        item.addView(Ui.text(this, "دستیار", 12f, Color.WHITE, true, Gravity.CENTER));
         nav.addView(item);
     }
 
@@ -234,8 +217,19 @@ public class MainActivity extends BaseActivity {
         });
         cards.addView(priorityCard);
 
+        // ورود به دستیار —important اماWithout تحتالشعاعقراردادن ماژولها
+        LinearLayout ai = Ui.glass(this);
+        ai.addView(Ui.text(this, "دستیار همراه من", 15, Color.WHITE, true, Gravity.RIGHT));
+        ai.addView(Ui.caption(this, "بپرسید، برنامه ریزی کنید یا چیزی را ذخیره کنید"));
+        Button ask = Ui.ghostBtn(this, "شروع گفتگو");
+        ask.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(MainActivity.this, AssistantActivity.class)); }
+        });
+        ai.addView(ask);
+        cards.addView(ai);
+
         // پیشنهاد آفلاین «الان چه کاری انجام بدهم؟»
-        addAdviceCard(refresh);
+        if (Prefs.getBool(this, "show_advice", true)) addAdviceCard(refresh);
 
         // سه کارت وضعیت روز
         LinearLayout stats = Ui.row(this);
@@ -263,6 +257,13 @@ public class MainActivity extends BaseActivity {
         cards.addView(quickWrap);
 
         // پنل امکانات اصلی
+        if (Prefs.getBool(this, "show_features", true)) addFeaturesPanel();
+        for (int i = 0; i < cards.getChildCount(); i++) Ui.animate(cards.getChildAt(i), i * 18);
+        if (visual != null) visual.refresh("calm");
+        rendered = true;
+    }
+
+    private void addFeaturesPanel() {
         LinearLayout panel = Ui.glass(this);
         panel.addView(Ui.text(this, "امکانات اصلی", 17, Color.WHITE, true, Gravity.RIGHT));
         LinearLayout row = Ui.row(this);
@@ -271,12 +272,8 @@ public class MainActivity extends BaseActivity {
         row.addView(featureCard(R.drawable.feature_goals, "اهداف", GoalsActivity.class));
         row.addView(featureCard(R.drawable.feature_reports, "گزارش‌ها", ReportsActivity.class));
         panel.addView(row);
-        panel.addView(Ui.caption(this, "سایر امکانات از جستجو و صفحات داخلی دردسترساند"));
+        panel.addView(Ui.caption(this, "همهٔ امکانات در مرکز امکانات قابل دسترساند"));
         cards.addView(panel);
-
-        for (int i = 0; i < cards.getChildCount(); i++) Ui.animate(cards.getChildAt(i), i * 18);
-        if (visual != null) visual.refresh("hero");
-        rendered = true;
     }
 
     private Models.Task priorityTask() {

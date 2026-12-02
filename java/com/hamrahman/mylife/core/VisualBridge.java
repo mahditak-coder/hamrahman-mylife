@@ -39,7 +39,9 @@ public final class VisualBridge {
         try {
             long now = System.currentTimeMillis();
             root.put("scene", scene);
-            if ("dashboard".equals(scene)) {
+            if ("calm".equals(scene)) {
+                root.put("title", "فضای آرام همراه من");
+            } else if ("dashboard".equals(scene)) {
                 root.put("progress", Stats.dailyProgress(c));
                 root.put("title", PersianDate.weekday(now) + " " + PersianDate.format(now));
                 JSONArray a = new JSONArray();
