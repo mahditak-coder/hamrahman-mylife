@@ -1,10 +1,10 @@
-# همراه من (MyLife) 2.3.0
+# همراه من (MyLife) 2.4.0
 
 دستیار شخصی فارسی، RTL، آفلاینمحور و امن برای مدیریت زندگی روزمره — اپلیکیشن بومی Android مبتنی بر Java framework.
 
 ![داشبورد همراه من](tests/browser/screenshots/after_dashboard_393.png)
 
-نسخهٔ 2.3.0 (`versionCode=7`) با همان گواهی امضای نسخههای قبل ساخته شد تا ارتقا بدون حذف اطلاعات ممکن باشد. تمام قابلیتها و مهاجرتهای قبلی حفظ شدند.
+نسخهٔ 2.4.0 (`versionCode=8`) با همان گواهی امضای نسخههای قبل ساخته شد تا ارتقا بدون حذف اطلاعات ممکن باشد. تمام قابلیتها و مهاجرتهای قبلی حفظ شدند.
 
 ## هدف و قابلیت‌ها
 
@@ -31,7 +31,8 @@ aapt2 compile --dir res -A assets → javac (android.jar API 35) → d8 (minSdk 
 ## ساخت و تست
 
 ```bash
-bash scripts/build-apk.sh          # artifacts/hamrahman-mylife-2.3.0.apk
+bash scripts/build-apk.sh          # artifacts/hamrahman-mylife-2.4.0.apk
+bash tools/verify.sh               # JVM + migration + JS + static
 java -cp tests/jvm/out tests.TestRunner
 python3 tests/test_migration.py
 node tests/visual_engine.test.js

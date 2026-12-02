@@ -4,7 +4,7 @@ import os, re, sqlite3, subprocess, sys, tempfile, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA = os.path.join(ROOT, "java")
-APK = os.environ.get("APK_PATH") or os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.3.0.apk")
+APK = os.environ.get("APK_PATH") or os.path.join(ROOT, "artifacts", "hamrahman-mylife-2.4.0.apk")
 PASS = FAIL = 0
 
 def ok(name, cond, extra=""):
@@ -100,8 +100,8 @@ ok("inexact fallback present", "setAndAllowWhileIdle" in rem_src)
 ok("task reminder cancellation", "cancelTask" in rem_src and "cancelTask" in all_java)
 ok("duplicate notification prevented", "nm.cancel(nid)" in recv_src)
 build_src = open(os.path.join(ROOT, "scripts", "build-apk.sh")).read()
-ok("version bumped to 2.3.0", 'VNAME="${VNAME:-2.3.0}"' in build_src
-   and 'VCODE="${VCODE:-7}"' in build_src)
+ok("version bumped to 2.4.0", 'VNAME="${VNAME:-2.4.0}"' in build_src
+   and 'VCODE="${VCODE:-8}"' in build_src)
 visual_activities = ["MainActivity", "InboxActivity", "DailyPilotActivity", "TasksActivity",
                      "HabitsActivity", "GoalsActivity", "LifeMapActivity", "FocusRoomActivity",
                      "EnergyActivity", "DecisionsActivity", "ReportsActivity", "FinanceActivity",
@@ -147,6 +147,11 @@ ok("visual views limited to useful scenes", len(visual_views) <= 7,
 ok("no global pauseTimers", "pauseTimers()" not in visual_src_early)
 ok("lazy image loading", "ensure(" in open(os.path.join(ROOT, "assets", "visual", "app.js")).read())
 ok("touch targets", "minTouch" in ui_src_fix and "minTouch" in next(v for k, v in src.items() if k.endswith("BaseActivity.java")))
+backup_src_new = next(v for k, v in src.items() if k.endswith("BackupManager.java"))
+ok("JSON export/import added", "exportJson" in backup_src_new and "importJson" in backup_src_new
+   and "previewJson" in backup_src_new)
+ok("duplicate handling defined", "CONFLICT_IGNORE" in backup_src_new)
+ok("HMB backup preserved", "encryptBackup" in backup_src_new and "decryptBackup" in backup_src_new)
 ok("local Persian font bundled", all(os.path.exists(os.path.join(ROOT, "assets", "fonts", f))
    for f in ("NotoNaskhArabic-Regular.ttf", "NotoNaskhArabic-Bold.ttf", "NOTICE.md")))
 ui_src_early = next(v for k, v in src.items() if k.endswith("ui/Ui.java"))

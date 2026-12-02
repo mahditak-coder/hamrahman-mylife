@@ -16,6 +16,8 @@ import android.widget.Spinner;
 import android.widget.ArrayAdapter;
 import android.widget.TextView;
 
+import org.json.JSONObject;
+
 import com.hamrahman.mylife.core.AiClient;
 import com.hamrahman.mylife.core.BackupManager;
 import com.hamrahman.mylife.core.Crypto;
@@ -318,6 +320,16 @@ public class SettingsActivity extends BaseActivity {
             askPassword(false);
         } });
         c.addView(imp);
+        Button expJson = Ui.ghostBtn(this, "خروجی JSON (قابل خواندن)");
+        expJson.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            BackupManager.pickExportJson(SettingsActivity.this);
+        } });
+        c.addView(expJson);
+        Button impJson = Ui.ghostBtn(this, "وارد کردن JSON با پیشنمایش");
+        impJson.setOnClickListener(new View.OnClickListener() { public void onClick(View v) {
+            BackupManager.pickImportJson(SettingsActivity.this);
+        } });
+        c.addView(impJson);
         List<Models.BackupInfo> list = Db.get(this).backups();
         if (list.isEmpty()) c.addView(Ui.tv(this, "هنوز پشتیبانی ساخته نشده است", 13, Ui.MUTED, false));
         for (final Models.BackupInfo b : list) {
@@ -362,13 +374,33 @@ public class SettingsActivity extends BaseActivity {
                 BackupManager.validate(this, uri, pendingPassword.toCharArray());
                 final Uri target = uri;
                 new AlertDialog.Builder(this).setTitle("تأیید بازیابی")
-                        .setMessage("همهٔ اطلاعات فعلی با پشتیبان جایگزین میشوند. ادامه؟")
+                        .setMessage("جدولهای موجود در فایل پشتیبان جایگزین میشوند. ادامه؟")
                         .setPositiveButton("بازیابی", new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int i) {
                                 try {
                                     String r = BackupManager.restore(SettingsActivity.this, target, pendingPassword.toCharArray());
                                     Ui.toast(SettingsActivity.this, r); render();
                                 } catch (Exception ex) { Ui.toast(SettingsActivity.this, "بازیابی ناموفق: " + ex.getMessage()); }
+                            }
+                        }).setNegativeButton("لغو", null).show();
+            } else if (req == BackupManager.REQ_EXPORT_JSON) {
+                String r = BackupManager.exportJson(this, uri, exportGroups);
+                Ui.toast(this, r);
+            } else if (req == BackupManager.REQ_IMPORT_JSON) {
+                final JSONObject preview = BackupManager.previewJson(this, uri);
+                final Uri target = uri;
+                new AlertDialog.Builder(this).setTitle("پیشنمایش وارد کردن JSON")
+                        .setMessage("تعداد رکوردها: " + Ui.PersianDateDigits(
+                                String.valueOf(preview.optInt("_records")))
+                                + "\nرکوردهای تکراری نادیدهگرفته میشوند.")
+                        .setPositiveButton("وارد کردن", new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int i) {
+                                try {
+                                    String r = BackupManager.importJson(SettingsActivity.this, target);
+                                    Ui.toast(SettingsActivity.this, r); render();
+                                } catch (Exception ex) {
+                                    Ui.toast(SettingsActivity.this, "وارد کردن ناموفق: " + ex.getMessage());
+                                }
                             }
                         }).setNegativeButton("لغو", null).show();
             }
@@ -382,7 +414,7 @@ public class SettingsActivity extends BaseActivity {
     private View info() {
         LinearLayout c = Ui.card(this);
         c.addView(Ui.tv(this, "همراه من", 17, Ui.TEXT, true));
-        c.addView(Ui.tv(this, "دستیار شخصی آفلاین — نسخه ۱.۰.۰", 13, Ui.MUTED, false));
+        c.addView(Ui.tv(this, "دستیار شخصی آفلاین — نسخه ۲.۴.۰", 13, Ui.MUTED, false));
         c.addView(Ui.tv(this, "تمام اطلاعات در فضای خصوصی همین دستگاه نگهداری میشود.", 12, Ui.MUTED, false));
         c.addView(Ui.tv(this, "هیچ حساب کاربری، سرور اجباری یا ارسال خودکار داده وجود ندارد.", 12, Ui.MUTED, false));
         return c;
